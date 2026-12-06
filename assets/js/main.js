@@ -181,18 +181,6 @@ function scenes(gl) {
     },
   });
 
-  // Ticker: endless marquee that speeds up with scroll velocity
-  const track = $('[data-ticker]');
-  track.innerHTML += track.innerHTML;
-  const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 });
-  ScrollTrigger.create({
-    onUpdate: (s) => {
-      const v = s.getVelocity() / 300;
-      gsap.to(loop, { timeScale: Math.sign(v || 1) * Math.min(Math.max(Math.abs(v), 1), 6), duration: 0.2, overwrite: true });
-      gsap.to(loop, { timeScale: Math.sign(v || 1), duration: 1.2, delay: 0.2 });
-    },
-  });
-
   // Manifesto: words light up as you read
   const words = splitWords($('[data-words]'));
   gsap.to(words, {

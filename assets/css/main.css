@@ -220,17 +220,6 @@ svg { width: 1em; height: 1em; }
 .search--xl .search__icon { color: var(--bone); }
 .search--xl .btn { --h: 56px; }
 
-/* ---------- Ticker ---------- */
-.ticker {
-  overflow: hidden; border-block: 1px solid var(--line); background: var(--red);
-  transform: rotate(-2deg) scale(1.04); margin: 40px 0 0;
-}
-.ticker__track {
-  display: flex; width: max-content; align-items: center; gap: 36px; padding: 18px 0;
-  font: 800 clamp(32px, 4.4vw, 64px)/1 var(--f-display); text-transform: uppercase; white-space: nowrap;
-}
-.ticker__track i { font-style: normal; font-size: .45em; color: var(--ink); }
-
 /* ---------- Manifesto ---------- */
 .manifesto { padding: clamp(120px, 16vw, 240px) var(--pad) clamp(80px, 10vw, 160px); display: grid; gap: 48px; }
 .manifesto__text {
