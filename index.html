@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Little Prexies — High School &amp; Youth Sports Photography</title>
+  <meta name="description" content="Game-day photo galleries for high school and youth sports. Find your athlete, crop for social, and download in any size.">
+  <meta name="theme-color" content="#0b0b0c">
+  <meta property="og:title" content="Little Prexies — Every snap. Every sprint. Every senior night.">
+  <meta property="og:description" content="Game-day photo galleries for high school and youth sports.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/main.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js",
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/index.js",
+      "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/",
+      "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs"
+    }
+  }
+  </script>
+  <script type="module" src="assets/js/main.js"></script>
+</head>
+<body class="is-loading">
+
+  <!-- ========== PRELOADER ========== -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <svg class="loader__mark" viewBox="0 0 64 64"><use href="#crest"/></svg>
+      <div class="loader__count"><span data-loader-count>000</span><sup>%</sup></div>
+      <div class="loader__label">Warming up</div>
+    </div>
+    <div class="loader__bar"><span></span></div>
+  </div>
+
+  <!-- Shared SVG symbols -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="crest" viewBox="0 0 64 64">
+      <path d="M32 2 62 32 32 62 2 32Z" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="M32 10 54 32 32 54 10 32Z" fill="currentColor" opacity=".14"/>
+      <path d="M22 20h4v20h8v4H22Z M36 20h7.5a7 7 0 0 1 0 14H40v10h-4Zm4 4v6h3.5a3 3 0 0 0 0-6Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+    </symbol>
+  </svg>
+
+  <div class="cursor" aria-hidden="true"><span class="cursor__label">View</span></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ========== HEADER ========== (WP: header.php) -->
+  <header class="nav" data-nav>
+    <a class="nav__brand" href="#top" aria-label="Little Prexies home">
+      <svg class="nav__crest"><use href="#crest"/></svg>
+      <span class="nav__word">Little<b>Prexies</b></span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="#sports">Sports</a>
+      <a href="#galleries">Galleries</a>
+      <a href="#tools">Downloads</a>
+      <a href="#how">How it works</a>
+    </nav>
+    <a class="btn btn--sm btn--red" href="#find">
+      <span>Find your athlete</span><svg><use href="#arrow"/></svg>
+    </a>
+    <button class="nav__menu" aria-label="Open menu" data-menu-toggle><span></span><span></span></button>
+  </header>
+
+  <main id="top">
+
+    <!-- ========== HERO ========== (WP: template-parts/hero.php) -->
+    <section class="hero" data-hero>
+      <canvas class="hero__gl" data-hero-gl aria-hidden="true"></canvas>
+      <div class="hero__vignette" aria-hidden="true"></div>
+
+      <div class="hero__meta hero__meta--tl">
+        <span class="dot"></span> Live · Fall 2026 season
+      </div>
+      <div class="hero__meta hero__meta--tr">
+        <span>40.17° N</span><span>80.24° W</span>
+      </div>
+
+      <h1 class="hero__title" aria-label="Little Prexies">
+        <span class="hero__line"><span class="hero__word" data-split>Little</span></span>
+        <span class="hero__line"><span class="hero__word hero__word--outline" data-split>Prexies</span></span>
+      </h1>
+
+      <div class="hero__foot">
+        <p class="hero__lede" data-fade>
+          Game-day galleries for high school &amp; youth sports.<br>
+          <em>Every snap. Every sprint. Every senior night.</em>
+        </p>
+        <form class="search" role="search" data-fade onsubmit="return false">
+          <label class="sr-only" for="hero-search">Search athletes, teams or schools</label>
+          <svg class="search__icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg>
+          <input id="hero-search" type="search" placeholder="Search a name, team, or jersey #" autocomplete="off">
+          <button class="btn btn--red" type="submit"><span>Search</span><svg><use href="#arrow"/></svg></button>
+        </form>
+      </div>
+
+      <div class="hero__scroll" aria-hidden="true">
+        <span>Scroll</span><i></i>
+      </div>
+    </section>
+
+    <!-- ========== TICKER ========== -->
+    <section class="ticker" aria-label="Sports covered">
+      <div class="ticker__track" data-ticker>
+        <span>Football</span><i>◆</i><span>Basketball</span><i>◆</i><span>Volleyball</span><i>◆</i><span>Soccer</span><i>◆</i><span>Softball</span><i>◆</i><span>Baseball</span><i>◆</i><span>Track &amp; Field</span><i>◆</i><span>Wrestling</span><i>◆</i><span>Cheer &amp; Dance</span><i>◆</i>
+      </div>
+    </section>
+
+    <!-- ========== MANIFESTO ========== -->
+    <section class="manifesto">
+      <div class="eyebrow"><span>01</span> The Game Plan</div>
+      <p class="manifesto__text" data-words>
+        The games are short. The seasons fly by. Little Prexies is there from
+        the first whistle to the final buzzer, so the moments your athlete earned
+        never end up lost in a camera roll.
+      </p>
+      <div class="manifesto__stats">
+        <div class="stat"><b data-count="48000">0</b><span>Photos this season</span></div>
+        <div class="stat"><b data-count="226">0</b><span>Game-day galleries</span></div>
+        <div class="stat"><b data-count="9">0</b><span>Sports covered</span></div>
+        <div class="stat"><b data-count="48" data-suffix="h">0</b><span>Gallery turnaround</span></div>
+      </div>
+    </section>
+
+    <!-- ========== SPORTS INDEX ========== (WP: taxonomy list "sport") -->
+    <section class="sports" id="sports">
+      <header class="section-head">
+        <div class="eyebrow"><span>02</span> Pick your sport</div>
+        <h2 class="section-title" data-split-lines>Every field.<br>Every court.<br>Every mat.</h2>
+      </header>
+      <ul class="sports__list" data-sports></ul>
+      <div class="sports__float" data-sports-float aria-hidden="true"><img alt=""></div>
+    </section>
+
+    <!-- ========== FEATURED GALLERIES (pinned horizontal) ========== -->
+    <section class="reel" id="galleries">
+      <div class="reel__pin" data-reel>
+        <header class="reel__head">
+          <div class="eyebrow"><span>03</span> Fresh off the sideline</div>
+          <h2 class="section-title">Latest<br><span class="outline">galleries</span></h2>
+          <p class="reel__hint">Keep scrolling to see the latest galleries <svg><use href="#arrow"/></svg></p>
+        </header>
+        <div class="reel__track" data-reel-track></div>
+      </div>
+    </section>
+
+    <!-- ========== TOOLS: CROP + DOWNLOAD ========== -->
+    <section class="tools" id="tools">
+      <header class="section-head section-head--split">
+        <div>
+          <div class="eyebrow"><span>04</span> Yours to keep</div>
+          <h2 class="section-title" data-split-lines>Crop it.<br>Post it.<br>Print it.</h2>
+        </div>
+        <p class="section-sub">Every photo comes ready for the feed and the frame.
+          One click crops to any social format. Downloads come in every size, up to the full-resolution original.</p>
+      </header>
+
+      <div class="tools__grid">
+        <div class="crop" data-crop>
+          <div class="crop__stage">
+            <img class="crop__img" alt="Cheerleaders in red uniforms performing" data-crop-img>
+            <div class="crop__frame" data-crop-frame>
+              <i class="h h1"></i><i class="h h2"></i><i class="v v1"></i><i class="v v2"></i>
+              <b class="k k1"></b><b class="k k2"></b><b class="k k3"></b><b class="k k4"></b>
+            </div>
+            <div class="crop__dims" data-crop-dims>4000 × 6000 px</div>
+          </div>
+          <div class="crop__controls">
+            <div class="crop__label">Social media sizes</div>
+            <div class="crop__chips" data-crop-chips role="radiogroup" aria-label="Crop preset"></div>
+          </div>
+        </div>
+
+        <div class="sizes">
+          <div class="crop__label">Download sizes</div>
+          <ul class="sizes__list" data-sizes></ul>
+          <a class="btn btn--ghost" href="#find"><span>Try it on your athlete's photos</span><svg><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== HOW IT WORKS ========== -->
+    <section class="how" id="how">
+      <header class="section-head">
+        <div class="eyebrow"><span>05</span> How it works</div>
+        <h2 class="section-title" data-split-lines>From the bleachers<br>to your phone.</h2>
+      </header>
+      <ol class="how__steps">
+        <li class="step">
+          <span class="step__num">01</span>
+          <h3>We shoot the game</h3>
+          <p>Sideline, courtside and mat-side coverage, plus team and senior portraits shot on red.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">02</span>
+          <h3>Galleries drop fast</h3>
+          <p>Culled, color-graded and posted within 48 hours, sorted by school, sport and date.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">03</span>
+          <h3>You find &amp; download</h3>
+          <p>Search by name or jersey number. Crop for any platform. Download any size, or order prints.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ========== CTA ========== -->
+    <section class="cta" id="find">
+      <div class="cta__bg" aria-hidden="true" data-cta-bg></div>
+      <div class="cta__inner">
+        <div class="eyebrow eyebrow--light"><span>06</span> Game time</div>
+        <h2 class="cta__title">
+          <span data-cta-line>Find</span>
+          <span data-cta-line>your</span>
+          <span data-cta-line class="outline">athlete.</span>
+        </h2>
+        <form class="search search--xl" role="search" onsubmit="return false">
+          <label class="sr-only" for="cta-search">Search athletes, teams or schools</label>
+          <svg class="search__icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg>
+          <input id="cta-search" type="search" placeholder="Name, team, school or jersey #" autocomplete="off">
+          <button class="btn btn--light" type="submit"><span>Search galleries</span><svg><use href="#arrow"/></svg></button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER ========== (WP: footer.php) -->
+  <footer class="footer">
+    <div class="footer__top">
+      <div class="footer__col">
+        <svg class="footer__crest"><use href="#crest"/></svg>
+        <p>High school &amp; youth sports photography.<br>Proud little sibling of the Prexies.</p>
+      </div>
+      <div class="footer__col">
+        <h4>Explore</h4>
+        <a href="#sports">Sports</a><a href="#galleries">Galleries</a><a href="#tools">Downloads</a><a href="#how">How it works</a>
+      </div>
+      <div class="footer__col">
+        <h4>Help</h4>
+        <a href="#">Contact</a><a href="#">Photo removal request</a><a href="#">Usage &amp; licensing</a><a href="#">Log in</a>
+      </div>
+      <div class="footer__col">
+        <h4>Follow</h4>
+        <a href="#">Instagram</a><a href="#">Facebook</a><a href="#">X / Twitter</a>
+      </div>
+    </div>
+    <div class="footer__word" aria-hidden="true" data-footer-word>Little Prexies</div>
+    <div class="footer__bottom">
+      <span>© <span data-year>2026</span> Little Prexies</span>
+      <span>Development preview: stand-in photography via Unsplash</span>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,52 @@
+# Little Prexies
+
+Landing page for the Little Prexies photo collection: game-day galleries for high school and youth sports.
+
+**Live preview (GitHub Pages):** https://c2wd.github.io/little-prexies/
+
+This repo is the design/build stage. It's a static site served straight from `main` by GitHub Pages, and it will be converted into a WordPress theme afterwards.
+
+## Stack
+
+No build step. Everything loads as native ES modules through an import map in `index.html`.
+
+| Piece | Library |
+| --- | --- |
+| Hero "jumbotron ring" (curved photo cards, duotone + RGB-split shader) | [Three.js](https://threejs.org) 0.187 |
+| Intro, scroll scenes, pinned horizontal galleries, crop demo | [GSAP](https://gsap.com) 3.15 + ScrollTrigger |
+| Smooth scrolling | [Lenis](https://lenis.darkroom.engineering) 1.3 |
+| Type | Big Shoulders Display, Inter Tight, JetBrains Mono (Google Fonts) |
+
+## Run locally
+
+ES modules need http, so don't open the file directly:
+
+```bash
+node scripts/serve.mjs        # http://localhost:5173
+```
+
+## Layout
+
+```
+index.html            markup; each section is commented with its future WP template part
+assets/css/main.css   tokens at the top, then one block per section
+assets/js/data.js     sports, galleries, crop presets, download sizes, photo IDs
+assets/js/hero-gl.js  Three.js hero
+assets/js/main.js     content rendering, preloader/intro, scroll scenes, interactions
+```
+
+## Photos
+
+The photos are **stand-ins** from Unsplash (free license), hotlinked by ID in `assets/js/data.js`.
+Swap them for real Little Prexies galleries before launch. The hero ring needs CORS-enabled image
+URLs, because WebGL textures can't load cross-origin images without it. The WordPress media library
+on the same domain will be fine.
+
+## WordPress conversion notes
+
+- `header.php` / `footer.php`: the `<header class="nav">` and `<footer>` blocks.
+- Hero, sports index, galleries reel, tools, how-it-works and CTA each become a template part (marked in comments).
+- `data.js` has the shape the theme should output: sports as a taxonomy, galleries as a CPT or the photo plugin's API.
+  Pass it to the page with `wp_add_inline_script()` (or a REST endpoint) and keep `main.js` unchanged.
+- Enqueue the scripts as `type="module"`. On WP 6.5+, use `wp_register_script_module()` / `wp_enqueue_script_module()`
+  plus the import map.
