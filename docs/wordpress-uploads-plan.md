@@ -2,21 +2,23 @@
 
 How the Little Prexies site will handle the photographer's uploads once it moves from this static GitHub Pages build to WordPress.
 
-**Status:** planned, not built. Decisions below were made on 2026-12-07.
+**Status:** planned, not built. Decisions below were made on 2026-12-07; storage choice and costs updated the same day.
 
 ## Decisions
 
 | Question | Decision |
 |---|---|
 | Editing app | **Lightroom Classic.** Jersey numbers and photo types are tagged as keywords and read from each JPEG on upload. |
-| Hosting | **Not chosen yet.** Recommendation: a managed WordPress host plus Cloudflare R2 for photo storage (see [Hosting](#hosting)). |
+| Hosting | **Web host not chosen yet.** A managed WordPress host for the site itself (see [Hosting](#hosting)). |
+| Photo storage + CDN | **Cloudflare R2 + Cloudflare CDN**, chosen over Amazon S3 + CloudFront (see [Storage: R2 vs. S3](#storage-r2-vs-s3)). |
 | "Original" download | **Full resolution (4000 × 6000), JPEG quality 85**, about 4–6 MB each instead of about 11 MB. |
 | Visibility | **Public and indexed.** Galleries, sports and the galleries list can appear in Google. Individual attachment pages stay off. |
 
 ## Scale
 
 - **One game:** about 200–400 keepers. At quality 85 that's about 1–2.4 GB.
-- **One season:** 9 sports, home and away. That's 100+ galleries and 40,000+ photos, roughly 100+ GB of originals.
+- **One season:** 9 sports, home and away. That's 100+ galleries and 40,000+ photos: about **200 GB of originals** (about 5 MB each) plus about 30 GB of grid and viewer sizes, so **about 230 GB stored per season**. Old seasons stay online, so storage grows every year.
+- **Traffic:** about 200–500 GB/month delivered in season, with spikes when a big game is shared.
 
 At that volume the plain media library isn't enough. The plan needs its own data model, upload path and storage.
 
@@ -81,7 +83,34 @@ The plugin is kept separate from the theme, so the content survives a redesign.
   All other WordPress sizes are switched off for these attachments (filter `intermediate_image_sizes_advanced` when the parent is a `prexies_gallery`). That's about 70% less processing and disk.
 - **Download sizes, made on demand:** `GET /prexies/v1/download/{id}?size=S|M|L|XL|original`. The resize happens with `WP_Image_Editor` on first request and is then cached. Long edges: S 600, M 1200, L 2400, XL 4800. The response sets `Content-Disposition: attachment` with the original filename.
 - **Social crops:** these stay client-side (canvas), as in the current gallery page. That needs the images served from the site's own domain or with CORS headers.
-- <a id="hosting"></a>**Hosting:** a managed WordPress host (e.g. Cloudways, SiteGround GrowBig, Kinsta) with an upload limit of at least 64 MB, SSH/WP-CLI access and PHP 8.2+. Offload media to **Cloudflare R2** (WP Offload Media or similar) behind the Cloudflare CDN. That's about $0.015/GB-month with no download fees, roughly $1–3/month for a season.
+- <a id="hosting"></a>**Web hosting:** a managed WordPress host (e.g. Cloudways, SiteGround GrowBig, Kinsta) with an upload limit of at least 64 MB, SSH/WP-CLI access and PHP 8.2+. Photos don't live on the host, so it doesn't need much disk.
+- **Photo storage:** offload uploads to **Cloudflare R2** with a media-offload plugin that supports R2 (R2 speaks the S3 API; confirm R2 support in the plugin's current version before buying). Serve them from a subdomain like `photos.<domain>` through the Cloudflare CDN, which needs the domain's DNS on Cloudflare (free plan).
+- **Backups:** R2 is not the only copy. Keep the Lightroom originals on a local drive **plus** one cold cloud backup (Backblaze B2, or S3 Glacier Deep Archive at about $1/TB-month).
+
+### Storage: R2 vs. S3
+
+**Decision: Cloudflare R2 + Cloudflare CDN.**
+
+Estimated monthly cost (list prices checked 2026-12-07; confirm current rates before signing up):
+
+| | Cloudflare R2 + Cloudflare CDN | Amazon S3 + CloudFront (pay-as-you-go) |
+|---|---|---|
+| Storage, first season (~230 GB) | $0.015/GB-month, first 10 GB free → **≈ $3.30** | ~$0.023/GB-month → **≈ $5.30** |
+| Uploads (~150k writes a season) | Free (1M Class A ops/month included) | ≈ $0.75 a season |
+| Delivery to visitors | **$0: no egress fees** | $0 up to 1 TB/month (free tier), then ~$0.085/GB |
+| CDN | Free plan | Included above |
+| **Typical month, first season** | **≈ $2–4** | **≈ $5–6** |
+| **Typical month, second season (~460 GB)** | **≈ $7** | **≈ $11** |
+
+Why R2:
+1. **No delivery bill, ever.** The site exists for parents to view and download full-res photos. A playoff gallery that goes viral costs nothing extra; on AWS, going past 1 TB in a month bills about $8.50 per 100 GB.
+2. **About 35% cheaper storage**, and the gap widens every season because old galleries stay online.
+3. **Simpler setup:** one dashboard. The free Cloudflare plan also caches and protects the WordPress site.
+4. **Room to grow:** Cloudflare can resize images at the edge, which could later replace the WordPress-side download resizer.
+
+When S3 would win instead: an existing AWS account, a need for Glacier-class cold storage in the same place, or CloudFront's flat-rate plans (no overages; Pro is $15/month, and the Free plan only includes 100 GB of transfer).
+
+Sources: [Cloudflare R2 pricing](https://developers.cloudflare.com/r2/pricing/), [R2 calculator](https://r2-calculator.cloudflare.com/), [CloudFront pricing](https://aws.amazon.com/cloudfront/pricing), [CloudFront flat-rate plans](https://aws.amazon.com/about-aws/whats-new/2025/11/aws-flat-rate-pricing-plans).
 
 ## 5. Front end
 
@@ -123,6 +152,8 @@ The plugin is kept separate from the theme, so the content survives a redesign.
 
 ## Open items
 
-- Choose a host. The recommendation above has the requirements.
+- Choose a web host. The requirements are under [Hosting](#hosting). Photo storage is decided: Cloudflare R2.
+- Pick the media-offload plugin and confirm its R2 support.
+- Set up a cold backup of originals (Backblaze B2 or S3 Glacier Deep Archive).
 - Confirm Docker is available for `wp-env`, or pick another local WordPress setup.
 - Decide whether JV and freshman galleries share a season page with varsity or get their own filters by default.
