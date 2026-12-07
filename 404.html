@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- 404s are served at any missing path, so pin relative URLs to the site root (GitHub Pages project path or /). WP: not needed. -->
+  <script>
+    (function () {
+      var root = location.pathname.indexOf('/little-prexies/') === 0 ? '/little-prexies/' : '/';
+      document.write('<base href="' + root + '">' +
+        '<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">' +
+        '<link rel="stylesheet" href="assets/css/main.css">' +
+        '<link rel="stylesheet" href="assets/css/pages.css">');
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found — Little Prexies</title>
+  <meta name="description" content="This page is out of bounds.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0b0c">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+
+  <script type="importmap">
+  {
+    "imports": {
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/index.js",
+      "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/",
+      "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs"
+    }
+  }
+  </script>
+  <script>document.write('<script type="module" src="assets/js/404.js"><\/script>');</script>
+</head>
+<body class="page-404">
+
+  <div class="curtain is-closed" aria-hidden="true"><svg class="curtain__mark"><use href="#crest"/></svg></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="crest" viewBox="0 0 64 64">
+      <path d="M32 2 62 32 32 62 2 32Z" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="M32 10 54 32 32 54 10 32Z" fill="currentColor" opacity=".14"/>
+      <path d="M22 20h4v20h8v4H22Z M36 20h7.5a7 7 0 0 1 0 14H40v10h-4Zm4 4v6h3.5a3 3 0 0 0 0-6Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-crop" viewBox="0 0 24 24">
+      <path d="M6 2v16h16M2 6h16v16" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24">
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="m5 5 14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24">
+      <circle cx="18" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+  </svg>
+
+  <div class="cursor" aria-hidden="true"><span class="cursor__label">View</span></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ========== HEADER ========== (WP: header.php) -->
+  <header class="nav" data-nav>
+    <a class="nav__brand" href="index.html" aria-label="Little Prexies home">
+      <svg class="nav__crest"><use href="#crest"/></svg>
+      <span class="nav__word">Little<b>Prexies</b></span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="sports.html">Sports</a>
+      <a href="galleries.html">Galleries</a>
+      <a href="downloads.html">Downloads</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <a class="btn btn--sm btn--red" href="search.html">
+      <span>Find your athlete</span><svg><use href="#arrow"/></svg>
+    </a>
+    <button class="nav__menu" aria-label="Open menu" data-menu-toggle><span></span><span></span></button>
+  </header>
+
+  <main id="top">
+
+    <!-- ========== 404 ========== (WP: 404.php) -->
+    <section class="nf">
+      <div class="nf__flag" aria-hidden="true" data-flag></div>
+
+      <div class="board" role="img" aria-label="Scoreboard reading 4, 0, 4" data-board>
+        <div class="board__top">
+          <span>Little Prexies</span>
+          <span class="board__clock"><i data-clock>00:00</i></span>
+          <span>Final</span>
+        </div>
+        <div class="board__row">
+          <div class="board__team"><span class="board__label">Home</span><b class="board__digit" data-digit="4">4</b></div>
+          <div class="board__team board__team--mid"><span class="board__label">Period</span><b class="board__digit" data-digit="0">0</b></div>
+          <div class="board__team"><span class="board__label">Away</span><b class="board__digit" data-digit="4">4</b></div>
+        </div>
+        <div class="board__ticker"><span data-ticker>FLAG ON THE PLAY · PAGE OUT OF BOUNDS · FLAG ON THE PLAY · PAGE OUT OF BOUNDS ·</span></div>
+      </div>
+
+      <div class="nf__copy">
+        <h1 class="nf__title">
+          <span class="phero__line"><span data-hero-word>Out of</span></span>
+          <span class="phero__line"><span class="outline" data-hero-word>bounds.</span></span>
+        </h1>
+        <p class="nf__lede" data-hero-fade>Flag on the play: there's no page at <code data-path>this address</code>. The link may be old, or the gallery may have moved. Try a search, or head back to the field.</p>
+
+        <form class="search nf__search" role="search" action="search.html" method="get" data-hero-fade>
+          <label class="sr-only" for="nf-q">Search galleries, sports or jersey numbers</label>
+          <svg class="search__icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg>
+          <input id="nf-q" name="q" type="search" placeholder="Team, sport, event or jersey #" autocomplete="off" data-nf-q>
+          <button class="btn btn--red" type="submit"><span>Search</span><svg><use href="#arrow"/></svg></button>
+        </form>
+
+        <ul class="nf__links" data-hero-fade>
+          <li><a href="index.html"><span>01</span>Home<svg><use href="#arrow"/></svg></a></li>
+          <li><a href="galleries.html"><span>02</span>All galleries<svg><use href="#arrow"/></svg></a></li>
+          <li><a href="sports.html"><span>03</span>Sports<svg><use href="#arrow"/></svg></a></li>
+          <li><a href="contact.html"><span>04</span>Report a broken link<svg><use href="#arrow"/></svg></a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER ========== (WP: footer.php) -->
+  <footer class="footer">
+    <div class="footer__top">
+      <div class="footer__col">
+        <svg class="footer__crest"><use href="#crest"/></svg>
+        <p>High school &amp; youth sports photography.<br>Proud little sibling of the Prexies.</p>
+      </div>
+      <div class="footer__col">
+        <h4>Explore</h4>
+        <a href="sports.html">Sports</a><a href="galleries.html">Galleries</a><a href="downloads.html">Downloads</a><a href="how-it-works.html">How it works</a>
+      </div>
+      <div class="footer__col">
+        <h4>Help</h4>
+        <a href="contact.html">Contact</a><a href="contact.html?topic=removal#message">Photo removal request</a><a href="#">Usage &amp; licensing</a><a href="#">Log in</a>
+      </div>
+      <div class="footer__col">
+        <h4>Follow</h4>
+        <a href="#">Instagram</a><a href="#">Facebook</a><a href="#">X / Twitter</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© <span data-year>2026</span> Little Prexies</span>
+      <span>Development preview: stand-in photography via Unsplash</span>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -18,5 +18,9 @@ createServer(async (req, res) => {
     const body = await readFile(file);
     res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(body);
-  } catch { res.writeHead(404).end('Not found'); }
+  } catch {
+    // mirror GitHub Pages: serve 404.html with a 404 status
+    try { res.writeHead(404, { 'Content-Type': 'text/html' }).end(await readFile(join(root, '404.html'))); }
+    catch { res.writeHead(404).end('Not found'); }
+  }
 }).listen(port, () => console.log(`Little Prexies → http://localhost:${port}`));
