@@ -22,6 +22,7 @@ const LP_PAGES = [
 	'contact'   => [ 'css' => [ 'pages.css' ], 'js' => 'contact.js' ],
 	'search'    => [ 'css' => [ 'search.css' ], 'js' => 'search.js' ],
 	'404'       => [ 'css' => [ 'pages.css' ], 'js' => '404.js' ],
+	'favorites' => [ 'css' => [ 'pages.css', 'favorites.css' ], 'js' => 'favorites-page.js' ],
 ];
 
 /** Pages the theme needs, created on activation if missing: slug => title. */
@@ -30,6 +31,7 @@ const LP_REQUIRED_PAGES = [
 	'how-it-works' => 'How it works',
 	'downloads'    => 'Downloads',
 	'contact'      => 'Contact',
+	'favorites'    => 'Favorites',
 ];
 
 $GLOBALS['lp_page'] = 'index';
@@ -97,6 +99,7 @@ function lp_url( string $key ): string {
 			'how'       => home_url( '/how-it-works/' ),
 			'downloads' => home_url( '/downloads/' ),
 			'contact'   => home_url( '/contact/' ),
+			'favorites' => home_url( '/favorites/' ),
 		];
 	}
 	if ( 'search' === $key ) {
@@ -235,7 +238,7 @@ add_filter(
 add_filter(
 	'wp_robots',
 	function ( array $robots ): array {
-		if ( is_search() || is_404() ) {
+		if ( is_search() || is_404() || is_page( 'favorites' ) ) {
 			$robots['noindex'] = true;
 		}
 		return $robots;

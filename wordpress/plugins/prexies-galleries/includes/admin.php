@@ -71,6 +71,8 @@ function photo_card_data( int $id ): array {
 		'jerseys' => $terms['jerseys'],
 		'types'   => $terms['types'],
 		'hidden'  => (bool) get_post_meta( $id, '_prexies_hidden', true ),
+		'suggest' => array_column( ai_suggestion( $id ), 'number' ),
+		'ai'      => (string) ( ( get_post_meta( $id, AI_META, true ) ?: [] )['status'] ?? ( get_post_meta( $id, '_px_ai_queued', true ) ? 'queued' : '' ) ),
 	];
 }
 
@@ -85,6 +87,8 @@ function render_photos_box( \WP_Post $post ): void {
 		'photos'    => $cards,
 		'types'     => PHOTO_TYPES,
 		'chunk'     => '1mb',
+		'downloads' => (object) photo_download_counts( $post->ID ),
+		'ai'        => ai_enabled(),
 	];
 	?>
 	<div class="pxg" data-pxg>
@@ -101,6 +105,10 @@ function render_photos_box( \WP_Post $post ): void {
 			<div class="pxg-progress__bar"><i data-bar></i></div>
 			<p class="pxg-progress__text" data-progress-text></p>
 			<ul class="pxg-errors" data-errors></ul>
+		</div>
+		<div class="pxg-ai" data-ai-bar>
+			<button type="button" class="button" data-ai-run><?php esc_html_e( 'Suggest jersey numbers', 'prexies-galleries' ); ?></button>
+			<span class="pxg-ai__status" data-ai-status><?php esc_html_e( 'Claude reads the numbers on untagged photos. Nothing is tagged until you accept.', 'prexies-galleries' ); ?></span>
 		</div>
 		<div class="pxg-toolbar">
 			<strong data-count></strong>
@@ -127,6 +135,9 @@ function render_photos_box( \WP_Post $post ): void {
 					<?php endforeach; ?>
 				</select>
 				<button type="button" class="button" data-bulk="set_type"><?php esc_html_e( 'Set type', 'prexies-galleries' ); ?></button>
+			</span>
+			<span class="pxg-bulk__group" data-ai-only>
+				<button type="button" class="button" data-bulk="ai_accept"><?php esc_html_e( 'Accept suggestions', 'prexies-galleries' ); ?></button>
 			</span>
 			<span class="pxg-bulk__group">
 				<button type="button" class="button" data-bulk="hide"><?php esc_html_e( 'Hide', 'prexies-galleries' ); ?></button>

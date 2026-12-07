@@ -6,6 +6,8 @@
     <div class="lb__top">
       <span class="lb__count" data-lb-count>001 / 412</span>
       <span class="lb__file" data-lb-file>filename.jpg</span>
+      <button class="lb__follow" type="button" data-lb-follow hidden></button>
+      <button class="lb__icon lb__fav" type="button" data-lb-fav aria-pressed="false" aria-label="Save to favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.4-4.5-9.3-9.1C1.3 7.8 3.5 4.6 7 4.6c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.5 0 5.7 3.2 4.3 6.8-1.9 4.6-9.3 9.1-9.3 9.1z" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
       <button class="lb__icon" type="button" data-lb-close aria-label="Close viewer"><svg><use href="#i-close"/></svg></button>
     </div>
 

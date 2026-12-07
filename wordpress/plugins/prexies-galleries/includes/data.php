@@ -232,5 +232,6 @@ function site_urls(): array {
 		'contact'   => $page( 'contact' ),
 		'downloads' => $page( 'downloads' ),
 		'how'       => $page( 'how-it-works' ),
+		'favorites' => $page( 'favorites' ),
 	];
 }

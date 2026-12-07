@@ -28,6 +28,7 @@ defined( 'ABSPATH' ) || exit;
 			lp_nav_link( 'contact', __( 'Contact', 'little-prexies' ) );
 			?>
 		</nav>
+		<a class="nav__fav" href="<?php echo esc_url( lp_url( 'favorites' ) ); ?>" aria-label="<?php esc_attr_e( 'Favorites', 'little-prexies' ); ?>" <?php echo 'favorites' === lp_page() ? 'aria-current="page"' : ''; ?>><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.4-4.5-9.3-9.1C1.3 7.8 3.5 4.6 7 4.6c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.5 0 5.7 3.2 4.3 6.8-1.9 4.6-9.3 9.1-9.3 9.1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="nav__fav-count" data-fav-count hidden>0</span></a>
 		<a class="btn btn--sm btn--red" href="<?php echo esc_url( lp_url( 'search' ) ); ?>">
 			<span><?php esc_html_e( 'Find your athlete', 'little-prexies' ); ?></span><svg><use href="#arrow"/></svg>
 		</a>

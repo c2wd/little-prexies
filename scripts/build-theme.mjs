@@ -27,6 +27,7 @@ const pages = {
   contact: 'contact.html',
   search: 'search.html',
   '404': '404.html',
+  favorites: 'favorites.html',
 };
 
 /* static page file → key understood by lp_url() in the theme */
@@ -38,6 +39,7 @@ const linkKeys = {
   'downloads.html': 'downloads',
   'contact.html': 'contact',
   'search.html': 'search',
+  'favorites.html': 'favorites',
 };
 
 const php = (code) => `<?php ${code} ?>`;

@@ -22,12 +22,20 @@
 .pxg-card__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pxg-badge { position: absolute; left: 6px; top: 6px; background: #c8102e; color: #fff; font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 2px; }
 .pxg-badge--muted { background: #50575e; left: auto; right: 6px; }
+.pxg-badge--dl { background: #1d2327; top: auto; bottom: 6px; }
 .pxg-card__name { font-size: 11px; color: #50575e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pxg-card__field { display: grid; gap: 2px; font-size: 11px; color: #646970; }
 .pxg-card__field input, .pxg-card__field select { width: 100%; min-height: 28px; font-size: 13px; }
 .pxg-card__actions { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; }
 .pxg-card__actions .button-link { font-size: 12px; }
 .pxg-danger { color: #b32d2e !important; }
+.pxg-ai { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 16px 0 0; }
+.pxg-ai__status { color: #50575e; }
+.pxg-suggest { display: flex; align-items: center; gap: 6px; font-size: 12px; background: #f0f6fc; border: 1px solid #c5d9ed; border-radius: 3px; padding: 4px 6px; }
+.pxg-suggest span { font-weight: 600; color: #1d2327; margin-right: auto; }
+.pxg-suggest .button-link { font-size: 12px; }
+.pxg-suggest--muted { color: #646970; background: #f6f7f7; border-color: #dcdcde; }
+[data-ai-only][hidden] { display: none !important; }
 .pxg-bulk {
   position: sticky; top: 32px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
   padding: 10px 12px; margin: 0 0 12px; background: #f6f7f7; border: 1px solid #dcdcde; border-radius: 4px;

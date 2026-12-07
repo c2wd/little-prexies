@@ -1,7 +1,8 @@
 import {
   photo, galleries, findGallery, galleryUrl, buildGallery, photoTags, socialSizes, downloadFormats, sportUrl, findSport,
-  currentGallerySlug,
+  currentGallerySlug, restBase,
 } from './data.js';
+import { favorites, follows, favKey, followKey, initSavedBadge } from './favorites.js';
 import {
   gsap, ScrollTrigger, $, $$, reduced, lenis,
   splitChars, splitLines, initScroll, navScroll, cursor, menu, pageTransitions,
@@ -15,6 +16,14 @@ const state = { tag: 'All', q: initialQ.toLowerCase(), list: all, shown: 0 };
 
 /* Sized stand-in URL for a photo; keeps the photo's own aspect. */
 const src = (p, w) => photo(p.id, w, `&h=${Math.round((w * p.h) / p.w)}`);
+const sport = findSport(g.sport);
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.4-4.5-9.3-9.1C1.3 7.8 3.5 4.6 7 4.6c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.5 0 5.7 3.2 4.3 6.8-1.9 4.6-9.3 9.1-9.3 9.1z" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+
+/* What a favorite remembers about a photo (enough to show and link it without reloading the gallery). */
+const favItem = (p) => ({
+  key: favKey(g.slug, p.n), gallery: g.slug, title: g.title, sport: g.sport, date: g.date, n: p.n, file: p.file,
+  jersey: jerseysOf(p)[0] || '', img: p.id, w: p.w, h: p.h, pid: p.pid || null, url: galleryUrl(g),
+});
 
 /* ------------------------------------------------------------------ */
 /* Hero + meta                                                         */
@@ -107,9 +116,10 @@ function itemHTML(p, i) {
   return `
     <li class="gitem">
       <button class="gitem__btn" type="button" data-i="${i}" data-cursor="view" aria-label="Open ${p.file}">
-        <img src="${src(p, 720)}" width="${p.w}" height="${p.h}" alt="${g.title}, ${p.tag.toLowerCase()} photo ${p.n}" loading="lazy" decoding="async">
-        <span class="gitem__over"><span class="gitem__name">${p.file}</span><span class="gitem__tag">#${p.jersey}</span></span>
+        <img src="${src(p, 720)}" width="${p.w}" height="${p.h}" alt="${g.title}, ${(p.tag || 'game').toLowerCase()} photo ${p.n}" loading="lazy" decoding="async">
+        <span class="gitem__over"><span class="gitem__name">${p.file}</span>${jerseysOf(p).length ? `<span class="gitem__tag">#${jerseysOf(p).join(' #')}</span>` : ''}</span>
       </button>
+      <button class="gitem__fav" type="button" data-fav="${i}" aria-pressed="${favorites.has(favKey(g.slug, p.n))}" aria-label="Save photo ${p.n} to favorites">${HEART}</button>
     </li>`;
 }
 
@@ -139,6 +149,14 @@ function appendPage() {
 
 function gridEvents() {
   $('[data-ggrid]').addEventListener('click', (e) => {
+    const fav = e.target.closest('[data-fav]');
+    if (fav) {
+      const on = favorites.toggle(favItem(state.list[+fav.dataset.fav]));
+      fav.setAttribute('aria-pressed', String(on));
+      fav.classList.remove('is-pop'); void fav.offsetWidth; fav.classList.add('is-pop');
+      toast(on ? 'Saved to favorites' : 'Removed from favorites');
+      return;
+    }
     const b = e.target.closest('.gitem__btn');
     if (b) openLightbox(+b.dataset.i);
   });
@@ -207,6 +225,7 @@ function showPhoto(i, dir = 0) {
   $('[data-lb-file]').textContent = p.file;
   $('[data-lb-filename]').textContent = p.file;
   updateDownload();
+  updateSaved();
 
   const next = new Image();
   next.crossOrigin = 'anonymous';
@@ -221,6 +240,25 @@ function showPhoto(i, dir = 0) {
   else next.decode().then(swap, swap);
   // warm the neighbours
   [1, -1].forEach((d) => { const q = state.list[(lb.i + d + state.list.length) % state.list.length]; if (q) { const im = new Image(); im.src = src(q, 1800); } });
+}
+
+/* Lightbox heart + follow button for the current photo. */
+function followTarget(p) {
+  const js = jerseysOf(p);
+  const q = state.q.replace(/^#/, '');
+  return js.includes(q) ? q : js[0] || '';
+}
+function updateSaved() {
+  const p = cur();
+  $('[data-lb-fav]').setAttribute('aria-pressed', String(favorites.has(favKey(g.slug, p.n))));
+  const jersey = followTarget(p);
+  const btn = $('[data-lb-follow]');
+  btn.hidden = !jersey || !sport.slug;
+  if (!btn.hidden) {
+    const on = follows.has(followKey(sport.slug, jersey));
+    btn.setAttribute('aria-pressed', String(on));
+    btn.textContent = on ? `Following #${jersey}` : `Follow #${jersey} · ${g.sport}`;
+  }
 }
 
 function openLightbox(i) {
@@ -360,6 +398,11 @@ async function finishCrop() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast(`Saved ${a.download}`);
+    // WordPress: count the crop in the download stats (no personal data is sent)
+    if (restBase && p.pid && navigator.sendBeacon) {
+      const kind = `crop:${lb.out ? lb.out.label : 'Custom'}`;
+      navigator.sendBeacon(`${restBase}stat`, new Blob([JSON.stringify({ photo: p.pid, kind })], { type: 'application/json' }));
+    }
   } catch {
     toast('This photo can’t be cropped in the browser. Try downloading it instead.');
   }
@@ -379,6 +422,19 @@ function lightboxEvents() {
   $('[data-lb-next]').addEventListener('click', () => showPhoto(lb.i + 1, 1));
   $('[data-lb-crop-cancel]').addEventListener('click', () => setTab('download'));
   $('[data-lb-crop-done]').addEventListener('click', finishCrop);
+  $('[data-lb-fav]').addEventListener('click', () => {
+    const on = favorites.toggle(favItem(cur()));
+    updateSaved();
+    const gridBtn = document.querySelector(`[data-fav="${lb.i}"]`);
+    if (gridBtn) gridBtn.setAttribute('aria-pressed', String(on));
+    toast(on ? 'Saved to favorites' : 'Removed from favorites');
+  });
+  $('[data-lb-follow]').addEventListener('click', () => {
+    const jersey = followTarget(cur());
+    const on = follows.toggle({ sport: sport.slug, sportName: g.sport, jersey });
+    updateSaved();
+    toast(on ? `Following #${jersey} in ${g.sport}. New photos show on your Favorites page.` : `Stopped following #${jersey}`);
+  });
   lb.el.addEventListener('close', () => { lenis && lenis.start(); lb.rect = null; });
   lb.el.addEventListener('keydown', (e) => {
     if (e.target.matches('select, input')) return;
@@ -453,6 +509,7 @@ function scenes() {
 renderHero();
 renderFilters();
 renderRelated();
+initSavedBadge();
 menu();
 cursor();
 initScroll();
@@ -465,3 +522,10 @@ gridEvents();
 lightboxEvents();
 share();
 scenes();
+
+// ?photo=012 opens that photo (used by links from the Favorites page)
+const wanted = new URLSearchParams(location.search).get('photo');
+if (wanted) {
+  const i = state.list.findIndex((p) => p.n === wanted.padStart(3, '0'));
+  if (i >= 0) openLightbox(i);
+}

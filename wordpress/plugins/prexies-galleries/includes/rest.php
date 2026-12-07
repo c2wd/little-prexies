@@ -129,6 +129,8 @@ function serve_download( \WP_REST_Request $r ) {
 		return new \WP_Error( 'not_found', 'Photo not available.', [ 'status' => 404 ] );
 	}
 
+	record_download( $id, (string) $r['size'] );
+
 	// Photos in the bucket: redirect there (sizes are made once and kept in the bucket).
 	if ( is_offloaded( $id ) && storage_enabled() ) {
 		$size = (string) $r['size'];

@@ -20,8 +20,10 @@
       <div class="pxg-card__img" data-pick>${p.thumb ? `<img src="${p.thumb}" alt="" loading="lazy">` : ''}
         <label class="pxg-card__check"><input type="checkbox" data-select ${sel ? 'checked' : ''} aria-label="Select ${esc(p.file)}"></label>
         ${p.id === state.coverId ? '<span class="pxg-badge">Cover</span>' : ''}
-        ${p.hidden ? '<span class="pxg-badge pxg-badge--muted">Hidden</span>' : ''}</div>
+        ${p.hidden ? '<span class="pxg-badge pxg-badge--muted">Hidden</span>' : ''}
+        ${cfg.downloads && cfg.downloads[p.id] ? `<span class="pxg-badge pxg-badge--dl" title="Downloads and crops">↓ ${cfg.downloads[p.id]}</span>` : ''}</div>
       <div class="pxg-card__name" title="${esc(p.file)}">${esc(p.file)}</div>
+      ${p.suggest && p.suggest.length ? `<div class="pxg-suggest"><span title="Suggested by Claude">AI: ${p.suggest.map((n) => '#' + n).join(' ')}</span><button type="button" class="button-link" data-ai="accept">Accept</button><button type="button" class="button-link" data-ai="dismiss" aria-label="Dismiss suggestion">&times;</button></div>` : (p.ai === 'queued' ? '<div class="pxg-suggest pxg-suggest--muted">Reading numbers…</div>' : '')}
       <label class="pxg-card__field"><span>Jersey #</span>
         <input type="text" inputmode="numeric" value="${p.jerseys.join(', ')}" placeholder="e.g. 13, 7" data-jerseys></label>
       <label class="pxg-card__field"><span>Type</span>
@@ -89,15 +91,17 @@
     const action = btn.dataset.bulk;
     const n = state.selected.size;
     if (action === 'delete' && !window.confirm(`Delete ${n} photo${n === 1 ? '' : 's'} permanently? This removes the files and can't be undone.`)) return;
-    const data = { action: 'prexies_bulk', gallery_id: cfg.galleryId, do: action };
+    const data = action === 'ai_accept'
+      ? { action: 'prexies_ai', gallery_id: cfg.galleryId, do: 'accept' }
+      : { action: 'prexies_bulk', gallery_id: cfg.galleryId, do: action };
     if (action.endsWith('_jerseys')) data.jerseys = $('[data-bulk-jerseys]').value;
     if (action === 'set_type') data.type = $('[data-bulk-type]').value;
     root.classList.add('is-busy');
     try {
       const res = await post(data, [...state.selected]);
       res.photos.forEach(upsert);
-      if (res.deleted.length) state.photos = state.photos.filter((p) => !res.deleted.includes(p.id));
-      state.coverId = res.coverId;
+      if (res.deleted && res.deleted.length) state.photos = state.photos.filter((p) => !res.deleted.includes(p.id));
+      if (res.coverId !== undefined) state.coverId = res.coverId;
       if (action === 'delete') state.selected.clear();
       render();
     } catch (err) { window.alert(err.message); }
@@ -118,6 +122,18 @@
     if (!json.success) throw new Error(json.data?.message || 'Request failed');
     return json.data;
   }
+
+  // Accept / dismiss one AI suggestion
+  grid.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-ai]');
+    if (!b) return;
+    b.disabled = true;
+    try {
+      const res = await post({ action: 'prexies_ai', gallery_id: cfg.galleryId, do: b.dataset.ai }, [+b.closest('.pxg-card').dataset.id]);
+      res.photos.forEach(upsert);
+      render();
+    } catch (err) { window.alert(err.message); b.disabled = false; }
+  });
 
   grid.addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-do]');
@@ -240,6 +256,32 @@
     errors.append(li);
   }
   function parse(s) { try { return JSON.parse(s); } catch { return null; } }
+
+  /* ---------- AI jersey suggestions ---------- */
+  const aiBar = $('[data-ai-bar]');
+  root.querySelectorAll('[data-ai-only]').forEach((el) => { el.hidden = !cfg.ai; });
+  if (!cfg.ai) {
+    aiBar.querySelector('[data-ai-run]').disabled = true;
+    $('[data-ai-status]').textContent = 'Jersey suggestions are off. Add PREXIES_ANTHROPIC_API_KEY to wp-config.php to turn them on.';
+  }
+  aiBar.querySelector('[data-ai-run]').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const status = $('[data-ai-status]');
+    btn.disabled = true;
+    let read = 0;
+    try {
+      for (;;) {
+        const res = await post({ action: 'prexies_ai', gallery_id: cfg.galleryId, do: 'run' });
+        res.photos.forEach(upsert);
+        read += res.photos.length;
+        render();
+        status.textContent = res.remaining ? `Read ${read} photos… ${res.remaining} to go` : `Done: read ${read} photo${read === 1 ? '' : 's'}. Review the suggestions below.`;
+        if (res.errors && res.errors.length) status.textContent += ` (${res.errors.length} failed: ${res.errors[0]})`;
+        if (!res.remaining || !res.photos.length) break;
+      }
+    } catch (err) { status.textContent = err.message; }
+    btn.disabled = false;
+  });
 
   render();
 })();

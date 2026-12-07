@@ -4,6 +4,7 @@ import {
   gsap, ScrollTrigger, $, $$, reduced, finePointer, lenis,
   splitChars, splitWords, splitLines, initScroll, navScroll, cursor, menu, pageTransitions,
 } from './common.js';
+import { initSavedBadge } from './favorites.js';
 
 /* ------------------------------------------------------------------ */
 /* Render data-driven sections                                         */
@@ -297,6 +298,7 @@ function cropDemo() {
 /* Boot                                                                */
 /* ------------------------------------------------------------------ */
 renderContent();
+initSavedBadge();
 menu();
 cursor();
 

@@ -28,7 +28,7 @@ export const photo = (ref, w = 900, extra = '') => {
 /* Page URLs. */
 export const urls = WP ? WP.urls : {
   home: 'index.html', sports: 'sports.html', galleries: 'galleries.html', search: 'search.html',
-  contact: 'contact.html', downloads: 'downloads.html', how: 'how-it-works.html',
+  contact: 'contact.html', downloads: 'downloads.html', how: 'how-it-works.html', favorites: 'favorites.html',
 };
 /* Search query parameter: WordPress uses ?s=, the static search page ?q=. */
 export const searchParam = WP ? 's' : 'q';

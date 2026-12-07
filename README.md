@@ -46,7 +46,12 @@ Plugin commands (WP-CLI):
 npm run wp -- prexies import wp-content/prexies-dev/fixtures --title="Senior Night" --sport=football --level=Varsity --date=2026-10-24 --publish
 npm run wp -- prexies offload          # move existing photos to the storage bucket
 npm run wp -- prexies storage-test     # check the bucket
+npm run wp -- prexies suggest --gallery=senior-night   # read jersey numbers with Claude (needs an API key)
 ```
+
+The plugin's PHP dependencies (the official Anthropic SDK, for jersey suggestions) live in a git-ignored `vendor/`: run `npm run plugin:deps` after cloning (uses Composer's Docker image). Everything else works without it.
+
+Jersey suggestions are off until wp-config.php has `PREXIES_ANTHROPIC_API_KEY` (optional: `PREXIES_AI_MODEL`, `PREXIES_AI_TEAM_HINT`, `PREXIES_AI_AUTO`). `npm run wp -- eval-file wp-content/prexies-dev/ai-mock-test.php <photo-id>` tests the whole path against canned responses, with no API calls.
 
 Testing R2 storage locally: run an S3-compatible server (SeaweedFS) and point the plugin at it with a git-ignored `.wp-env.override.json`:
 
@@ -87,7 +92,8 @@ contact.html          contact: quick-route cards, topic-aware form with validati
 search.html           search results: jersey-number photo search + galleries, sports, help (search.html?q=...)
 galleries.html        galleries index: search, sport/level filters, sort, grid/list views, grouped by month (state in the URL)
 sports.html           sports index: season filter, sport tiles, latest galleries per sport (sports.html#<sport>)
-gallery.html          inner page: one gallery (gallery.html?g=<slug>) with filters, lightbox, download + crop
+gallery.html          inner page: one gallery (gallery.html?g=<slug>&photo=<n>) with filters, lightbox, download + crop, favorites
+favorites.html        saved photos + followed athletes (browser-only storage), share links
 assets/css/main.css   tokens at the top, then one block per section (shared by every page)
 assets/css/gallery.css  gallery page only
 assets/css/sports.css   sports index only
@@ -101,6 +107,8 @@ assets/js/main.js     landing page: content, preloader/intro, scroll scenes
 assets/js/gallery.js  gallery page: grid, filters/search, lightbox, download + crop-to-social export
 assets/js/how.js      how it works: sticky story, clock line
 assets/js/downloads.js  downloads: size boxes, picker, crop shapes, print table
+assets/js/favorites.js  favorites/follows store (localStorage) + nav badge
+assets/js/favorites-page.js  favorites page
 assets/js/contact.js  contact form: topics, extra fields, validation, success state (no backend yet)
 assets/js/404.js      404: scoreboard roll, path echo, search guess
 assets/js/search.js   search: query parsing (jersey numbers + words), tabs, result groups
@@ -121,7 +129,8 @@ on the same domain will be fine.
 wordpress/plugins/prexies-galleries/   the plugin: galleries, sports/levels/seasons, jersey + photo-type tags,
                                        chunked uploads + bulk tagging, Lightroom keyword import, GPS stripping,
                                        on-demand download sizes, REST API (/wp-json/prexies/v1/...),
-                                       contact form + removal queue, R2/S3 storage, `wp prexies` commands
+                                       contact form + removal queue, R2/S3 storage, download stats,
+                                       Claude jersey suggestions, `wp prexies` commands
 wordpress/themes/little-prexies/       the theme: hand-written head/nav/footer/functions.php around page parts
                                        generated from the static pages (scripts/build-theme.mjs)
 ```

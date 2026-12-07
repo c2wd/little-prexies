@@ -5,6 +5,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger.js';
 import Lenis from 'lenis';
+import { initSavedBadge } from './favorites.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -178,6 +179,7 @@ export function accordion(root = document) {
 
 /* ---------- boot shared chrome for an inner page ---------- */
 export function bootChrome() {
+  initSavedBadge();
   menu();
   cursor();
   initScroll();

@@ -6,3 +6,4 @@ ref/
 scripts/wp/fixtures/
 .wp-env.override.json
 scripts/wp/s3-dev.json
+wordpress/plugins/prexies-galleries/vendor/

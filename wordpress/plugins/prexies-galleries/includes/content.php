@@ -131,6 +131,7 @@ function activate(): void {
 	register_content();
 	seed_terms();
 	update_option( 'wp_attachment_pages_enabled', 0 );
+	install_stats_table();
 	flush_rewrite_rules();
 }
 

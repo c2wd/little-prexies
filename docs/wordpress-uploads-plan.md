@@ -2,7 +2,7 @@
 
 How the Little Prexies site will handle the photographer's uploads once it moves from this static GitHub Pages build to WordPress.
 
-**Status:** Phases 1 and 2 built and tested locally (wp-env) on 2026-12-07. Phase 3 not started. Decisions below were made on 2026-12-07; storage choice and costs updated the same day.
+**Status:** Phases 1–3 built and tested locally (wp-env) on 2026-12-07. Jersey suggestions are tested offline only (no live API calls yet). Decisions below were made on 2026-12-07; storage choice and costs updated the same day.
 
 ## Decisions
 
@@ -176,15 +176,27 @@ What Phase 2 testing found and fixed:
 6. WordPress → **Galleries → Storage → Test connection**, then **Move existing photos to the bucket**.
 7. Keep your own backup of originals (local drive + Backblaze B2 or S3 Glacier Deep Archive): with `REMOVE_LOCAL`, the bucket is the only online copy.
 
-**Phase 3: nice to have**
+**Phase 3: nice to have** (done; details below)
 - Automatic jersey-number suggestions (number detection on photos, confirmed by the photographer)
 - Download stats per gallery and photo
 - Favorites per athlete
 - Evaluate WP/LR Sync for publishing straight from Lightroom
 
+### Phase 3 as built
+
+- **Download stats.** Each download (S/M/L/XL/original) and each social crop is counted per photo, per size, per day, in a small table (`wp_prexies_downloads`). No visitor data is stored (no IPs, no cookies); downloads by logged-in editors and obvious bots aren't counted. Shown in a **Downloads** box on each gallery, a column on the galleries list, a "downloads this week" dashboard widget, and a ↓ count on each photo card.
+- **Favorites and followed athletes.** Visitors heart photos (grid and lightbox) and follow an athlete (sport + jersey #) from the lightbox. Everything is saved in their own browser (localStorage): no accounts, nothing on the server. The **Favorites** page (`/favorites/`, `noindex`) shows followed athletes' newest photos across that sport's galleries (with a "new games" badge), the saved photos, and a share link that someone else can open and save. A heart in the nav shows the count. Gallery links accept `?photo=012` to open a photo directly.
+- **Jersey-number suggestions (Claude API).** Uses the official Anthropic PHP SDK (`npm run plugin:deps` installs it; requests go through WordPress's HTTP API, no Guzzle). Off until `PREXIES_ANTHROPIC_API_KEY` is set in wp-config.php. New photos without a jersey keyword are read in the background (WP-Cron); there's also **Suggest jersey numbers** in the Photos panel and `wp prexies suggest`. Suggestions show on each card with **Accept** / **✕** and a bulk **Accept suggestions**; nothing is tagged until accepted. Opponents' numbers and low-confidence guesses are dropped; a `PREXIES_AI_TEAM_HINT` (e.g. "The Prexies wear red and black.") helps tell teams apart.
+  - Model: `claude-opus-5-5` by default (change with `PREXIES_AI_MODEL`), low effort, structured JSON output, server-side refusal fallback. Sends the 1800 px viewer copy.
+  - Rough cost: about $0.01 per photo on Claude Opus 5.5, about $400 for a 40,000-photo season if every photo needs it. Photos already tagged from Lightroom keywords aren't sent. Claude Haiku 5.5 would be roughly 1/40th of that.
+  - **Privacy:** photos of students are sent to Anthropic's API for this. Check this fits the school's photo policy before turning it on.
+  - Tested offline: real SDK requests against canned responses (normal, refusal, repeated 429). Not yet run against the live API.
+- **WP/LR Sync:** evaluated, not adopted for now. See [wplr-sync-evaluation.md](wplr-sync-evaluation.md).
+
 ## Open items
 
 - Choose a web host. The requirements are under [Hosting](#hosting), plus Imagick or 256–512 MB PHP memory for resizing. Photo storage is decided: Cloudflare R2.
 - Do the R2 setup steps above once the web host and domain are chosen.
+- Jersey suggestions: confirm with the school that sending photos to the Claude API is OK, pick the model (Opus 5.5 default vs Haiku 5.5), add the API key, and run a live test on one gallery.
 - Set up a cold backup of originals (Backblaze B2 or S3 Glacier Deep Archive).
 - Decide whether JV and freshman galleries share a season page with varsity or get their own filters by default.

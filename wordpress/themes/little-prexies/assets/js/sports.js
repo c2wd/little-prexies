@@ -1,4 +1,5 @@
 import { photo, sports, galleries, galleryUrl, urls } from './data.js';
+import { initSavedBadge } from './favorites.js';
 import {
   gsap, ScrollTrigger, $, $$, reduced, lenis,
   splitChars, splitLines, initScroll, navScroll, cursor, menu, pageTransitions,
@@ -167,6 +168,7 @@ renderTotals();
 renderSeasons();
 renderTiles();
 renderSections();
+initSavedBadge();
 menu();
 cursor();
 initScroll();   // after rendering, so tile #anchors get smooth scrolling

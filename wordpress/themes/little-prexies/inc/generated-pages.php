@@ -9,5 +9,6 @@ return [
   'how' => 'page-how',
   'downloads' => 'page-downloads',
   'contact' => 'page-contact',
-  'search' => 'page-search'
+  'search' => 'page-search',
+  'favorites' => 'page-favorites'
 ];

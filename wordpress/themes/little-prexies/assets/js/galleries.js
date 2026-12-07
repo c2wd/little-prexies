@@ -1,4 +1,5 @@
 import { photo, sports, galleries, galleryUrl } from './data.js';
+import { initSavedBadge } from './favorites.js';
 import {
   gsap, ScrollTrigger, $, $$, reduced, finePointer, lenis,
   splitChars, initScroll, navScroll, cursor, menu, pageTransitions,
@@ -228,6 +229,7 @@ function footer() {
 /* ------------------------------------------------------------------ */
 /* Boot                                                                */
 /* ------------------------------------------------------------------ */
+initSavedBadge();
 menu();
 cursor();
 initScroll();

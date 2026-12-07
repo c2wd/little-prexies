@@ -203,6 +203,60 @@ class CLI {
 		is_wp_error( $res ) ? WP_CLI::error( $res->get_error_message() ) : WP_CLI::success( 'Storage works.' );
 	}
 
+	/**
+	 * Read jersey numbers with Claude for photos that have none, and store them as suggestions.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--gallery=<id|slug>]
+	 * : Only this gallery (default: every gallery).
+	 *
+	 * [--limit=<n>]
+	 * : Stop after this many photos.
+	 *
+	 * [--accept]
+	 * : Tag the suggested numbers right away instead of leaving them for review.
+	 *
+	 * @when after_wp_load
+	 */
+	public function suggest( array $args, array $assoc ): void {
+		if ( ! ai_enabled() ) {
+			WP_CLI::error( 'Jersey suggestions are off: define PREXIES_ANTHROPIC_API_KEY in wp-config.php and run composer install in the plugin folder.' );
+		}
+		$gallery = 0;
+		if ( ! empty( $assoc['gallery'] ) ) {
+			$g       = $assoc['gallery'];
+			$post    = ctype_digit( (string) $g ) ? get_post( (int) $g ) : get_page_by_path( $g, OBJECT, CPT );
+			$gallery = $post && CPT === $post->post_type ? (int) $post->ID : 0;
+			if ( ! $gallery ) {
+				WP_CLI::error( "No gallery found for --gallery=$g" );
+			}
+		}
+		$ids = ai_pending_ids( $gallery, (int) ( $assoc['limit'] ?? -1 ) );
+		WP_CLI::log( sprintf( '%d untagged photo%s to read with %s.', count( $ids ), 1 === count( $ids ) ? '' : 's', ai_config()['model'] ) );
+		$accept = (bool) Utils\get_flag_value( $assoc, 'accept', false );
+		$in      = 0;
+		$out     = 0;
+		$found   = 0;
+		foreach ( $ids as $id ) {
+			$res = suggest_jerseys( $id );
+			if ( is_wp_error( $res ) ) {
+				WP_CLI::warning( "#$id: " . $res->get_error_message() );
+				continue;
+			}
+			$in  += $res['usage']['in'] ?? 0;
+			$out += $res['usage']['out'] ?? 0;
+			$nums = array_column( $res['numbers'], 'number' );
+			$found += count( $nums );
+			if ( $accept ) {
+				ai_accept( $id );
+			}
+			WP_CLI::log( sprintf( '  %-32s %s', source_name( $id ), $nums ? '#' . implode( ' #', $nums ) : ( 'refused' === $res['status'] ? '(declined)' : '(none)' ) ) );
+		}
+		bust_cache();
+		WP_CLI::success( sprintf( '%d numbers found. Tokens: %s in, %s out.', $found, number_format( $in ), number_format( $out ) ) );
+	}
+
 	/** Existing gallery from --gallery, or a new draft from --title and friends. */
 	private function resolve_gallery( array $assoc, bool $dry ): int {
 		if ( ! empty( $assoc['gallery'] ) ) {

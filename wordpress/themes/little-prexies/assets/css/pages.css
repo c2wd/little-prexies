@@ -244,6 +244,7 @@ section:not(.phero):not(.pcta):not(.story):not(.schools) { padding-block: clamp(
   .phero__ghost { opacity: .5; }
 }
 @media (max-width: 640px) {
+  .phero__title { font-size: clamp(56px, 16.5vw, 88px); }
   .crops__grid { grid-template-columns: repeat(2, 1fr); }
   .picker__uses { grid-template-columns: 1fr; }
   .sizes2__item { grid-template-columns: 90px 1fr; }
