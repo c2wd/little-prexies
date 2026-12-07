@@ -66,6 +66,8 @@ on the same domain will be fine.
 
 ## WordPress conversion notes
 
+The photo upload workflow, data model, storage and build phases are planned in [docs/wordpress-uploads-plan.md](docs/wordpress-uploads-plan.md).
+
 - `header.php` / `footer.php`: the `<header class="nav">` and `<footer>` blocks.
 - Hero, sports index, galleries reel, tools, how-it-works and CTA each become a template part (marked in comments).
 - `data.js` has the shape the theme should output: sports as a taxonomy, galleries as a CPT or the photo plugin's API.
