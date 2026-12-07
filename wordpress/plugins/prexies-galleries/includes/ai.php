@@ -6,7 +6,7 @@
  * the photographer accepts them (Photos panel or `wp prexies suggest`). Off until an API key is configured:
  *
  *   define( 'PREXIES_ANTHROPIC_API_KEY', 'sk-ant-...' );   // or the ANTHROPIC_API_KEY environment variable
- *   define( 'PREXIES_AI_MODEL', 'claude-opus-5-5' );        // optional
+ *   define( 'PREXIES_AI_MODEL', 'claude-haiku-5-5' );       // optional
  *   define( 'PREXIES_AI_TEAM_HINT', 'The Prexies wear red and black.' );  // optional, helps skip opponents
  *   define( 'PREXIES_AI_AUTO', true );                       // optional: queue new untagged uploads automatically
  *
@@ -18,7 +18,7 @@ namespace Prexies\Galleries;
 
 defined( 'ABSPATH' ) || exit;
 
-const AI_DEFAULT_MODEL = 'claude-opus-5-5';
+const AI_DEFAULT_MODEL = 'claude-haiku-5-5';
 const AI_META          = '_px_ai';
 const AI_CRON          = 'prexies_ai_run';
 const AI_BATCH         = 12; // photos per background run
@@ -147,8 +147,16 @@ function suggest_jerseys( int $id ) {
 	}
 	$context .= ' Home team: the Prexies. ' . ( $cfg['team_hint'] ?: '' );
 
+	// Server-side refusal fallback exists on Opus/Sonnet-class models only; Haiku rejects a fallback list and
+	// ignores "default", so for Haiku (the default) refusals are handled below, client-side.
+	$fallback = str_contains( $cfg['model'], 'haiku' ) ? [] : [
+		'fallbacks' => 'default',
+		'betas'     => [ 'server-side-fallback-2026-07-01' ],
+	];
+
 	try {
 		$message = ai_client()->beta->messages->create(
+			...$fallback,
 			model: $cfg['model'],
 			maxTokens: 4000,
 			system: AI_SYSTEM,
@@ -165,8 +173,6 @@ function suggest_jerseys( int $id ) {
 				'effort' => 'low', // a quick visual read, not a reasoning task
 				'format' => [ 'type' => 'json_schema', 'schema' => ai_schema() ],
 			],
-			fallbacks: 'default', // if the model declines for policy reasons, retry on the server's default fallback
-			betas: [ 'server-side-fallback-2026-07-01' ],
 		);
 	} catch ( \Anthropic\Core\Exceptions\APIStatusException $e ) {
 		return ai_store_error( $id, 'API error (' . $e->getType() . '): ' . $e->getMessage() );

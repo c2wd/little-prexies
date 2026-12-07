@@ -45,7 +45,7 @@ add_filter(
 				'id'            => 'msg_mock',
 				'type'          => 'message',
 				'role'          => 'assistant',
-				'model'         => 'claude-opus-5-5',
+				'model'         => $captured['body']['model'],
 				'content'       => 'refusal' === $mode ? [] : [ [ 'type' => 'text', 'text' => $text ] ],
 				'stop_reason'   => 'refusal' === $mode ? 'refusal' : 'end_turn',
 				'stop_sequence' => null,
