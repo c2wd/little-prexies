@@ -31,7 +31,7 @@ function renderContent() {
     </article>`).join('') + `
     <article class="card card--end">
       <h3>Every<br>game.<br><span class="outline">Every<br>season.</span></h3>
-      <a class="btn btn--red" href="#find"><span>All galleries</span><svg><use href="#arrow"/></svg></a>
+      <a class="btn btn--red" href="galleries.html"><span>All galleries</span><svg><use href="#arrow"/></svg></a>
     </article>`;
 
   $('[data-crop-chips]').innerHTML = cropPresets.map((p, i) => `

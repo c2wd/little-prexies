@@ -76,6 +76,7 @@ function renderSections() {
           <div><dt>Photos posted</dt><dd>${photos.toLocaleString()}</dd></div>
         </dl>
         <p class="ssec__note">Showing the ${list.length} latest of ${s.galleries} galleries this season.</p>
+        <a class="btn btn--ghost ssec__all" href="galleries.html?sport=${s.slug}"><span>All ${s.name} galleries</span><svg><use href="#arrow"/></svg></a>
       </aside>
       <div class="ssec__list">${list.map(cardHTML).join('')}</div>
     </section>`;

@@ -17,10 +17,6 @@
     linear-gradient(to right, rgba(122,7,22,.55), transparent 60%);
 }
 .ghero__inner { position: relative; z-index: 1; display: grid; gap: 28px; max-width: 1200px; }
-.crumbs { display: flex; flex-wrap: wrap; gap: 10px; font: 500 11px/1 var(--f-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--bone-dim); }
-.crumbs a:hover { color: var(--bone); }
-.crumbs span { color: var(--mute); }
-.crumbs [aria-current] { color: var(--red-hot); }
 .ghero__title {
   font: 900 clamp(72px, 13vw, 232px)/.82 var(--f-display); text-transform: uppercase; letter-spacing: -.02em;
 }
@@ -172,14 +168,6 @@ body.nav-hidden .gbar { top: 0; }
 .field__label { font: 500 11px/1 var(--f-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--mute); }
 .field__value { font-size: 16px; word-break: break-word; }
 .field__value--mono { font: 500 14px/1.3 var(--f-mono); color: var(--bone); }
-.select { position: relative; }
-.select::after { content: ""; position: absolute; right: 16px; top: 50%; margin-top: -3px; border: 6px solid transparent; border-top-color: var(--bone-dim); border-bottom: 0; pointer-events: none; }
-.select select {
-  width: 100%; height: 50px; padding: 0 40px 0 14px; appearance: none; -webkit-appearance: none;
-  background: var(--ink-2); color: var(--bone); border: 1px solid var(--line); font: 400 15px/1 var(--f-body); cursor: pointer;
-}
-.select select:focus { outline: 0; border-color: var(--red); }
-.select option { background: var(--ink-2); }
 .aspects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .aspects button {
   display: grid; justify-items: center; gap: 10px; padding: 16px 8px; background: none; border: 1px solid var(--line); color: var(--bone-dim); cursor: pointer;

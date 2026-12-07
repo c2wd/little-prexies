@@ -446,3 +446,18 @@ svg { width: 1em; height: 1em; }
 .nav__links a[aria-current="page"] { color: var(--bone); }
 .nav__links a[aria-current="page"]::after { transform: scaleX(1); }
 .sports__all { padding: 40px var(--pad) 0; }
+
+/* ---------- Shared inner-page bits: breadcrumbs, selects ---------- */
+.crumbs { display: flex; flex-wrap: wrap; gap: 10px; font: 500 11px/1 var(--f-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--bone-dim); }
+.crumbs a:hover { color: var(--bone); }
+.crumbs span { color: var(--mute); }
+.crumbs [aria-current] { color: var(--red-hot); }
+.select { position: relative; }
+.select::after { content: ""; position: absolute; right: 16px; top: 50%; margin-top: -3px; border: 6px solid transparent; border-top-color: var(--bone-dim); border-bottom: 0; pointer-events: none; }
+.select select {
+  width: 100%; height: 50px; padding: 0 40px 0 14px; appearance: none; -webkit-appearance: none;
+  background: var(--ink-2); color: var(--bone); border: 1px solid var(--line); font: 400 15px/1 var(--f-body); cursor: pointer;
+}
+.select select:focus { outline: 0; border-color: var(--red); }
+.select option { background: var(--ink-2); }
+.select--sm select { height: 44px; font-size: 14px; }
