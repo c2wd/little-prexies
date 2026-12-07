@@ -1,0 +1,174 @@
+<?php
+/**
+ * Media handling for gallery photos: sizes, keyword tagging, ordering, GPS stripping.
+ * Only applies to attachments whose parent is a gallery; the rest of the media library is untouched.
+ */
+
+namespace Prexies\Galleries;
+
+defined( 'ABSPATH' ) || exit;
+
+const SIZE_GRID = 'prexies-grid'; // thumbnails in the gallery grid
+const SIZE_VIEW = 'prexies-view'; // full-screen viewer
+
+add_action(
+	'after_setup_theme',
+	function (): void {
+		add_image_size( SIZE_GRID, 720, 720, false );
+		add_image_size( SIZE_VIEW, 1800, 1800, false );
+	}
+);
+
+/** Gallery photos get only our two sizes (WordPress normally makes 6+). */
+add_filter(
+	'intermediate_image_sizes_advanced',
+	function ( array $sizes, array $meta, int $attachment_id = 0 ): array {
+		if ( ! $attachment_id || ! attachment_gallery_id( $attachment_id ) ) {
+			return $sizes;
+		}
+		$keep = [];
+		foreach ( [ SIZE_GRID, SIZE_VIEW, 'thumbnail' ] as $name ) {
+			if ( isset( $sizes[ $name ] ) ) {
+				$keep[ $name ] = $sizes[ $name ];
+			}
+		}
+		return $keep; // 'thumbnail' stays so the admin media grid has a small preview
+	},
+	10,
+	3
+);
+
+/** Keep the full-res export as the original: no "-scaled" copy for gallery photos. */
+add_filter(
+	'big_image_size_threshold',
+	function ( $threshold, $imagesize, $file, $attachment_id = 0 ) {
+		return $attachment_id && attachment_gallery_id( (int) $attachment_id ) ? false : $threshold;
+	},
+	10,
+	4
+);
+
+/**
+ * After WordPress has read the file's metadata (EXIF/IPTC), tag and order the photo,
+ * then strip GPS from the original as a backstop to Lightroom's "Remove Location Info".
+ */
+add_filter(
+	'wp_generate_attachment_metadata',
+	function ( array $metadata, int $attachment_id, string $context = 'create' ): array {
+		if ( 'create' !== $context || ! attachment_gallery_id( $attachment_id ) ) {
+			return $metadata;
+		}
+		$file     = get_attached_file( $attachment_id );
+		$keywords = (array) ( $metadata['image_meta']['keywords'] ?? [] );
+		apply_keywords( $attachment_id, $keywords );
+		set_order( $attachment_id, $file, (int) ( $metadata['image_meta']['created_timestamp'] ?? 0 ) );
+		if ( $file && strip_gps( $file ) ) {
+			update_post_meta( $attachment_id, '_prexies_gps_stripped', 1 );
+		}
+		return $metadata;
+	},
+	20,
+	3
+);
+
+/**
+ * Map Lightroom keywords to taxonomies.
+ *   "13", "#13", "Jersey 13" → jersey 13   (Lightroom exports the leaf of "Prexies Jersey › 13")
+ *   "Action" | "Sideline" | "Team" | "Portraits" → photo_type
+ * Everything else is ignored.
+ */
+function apply_keywords( int $attachment_id, array $keywords ): array {
+	$jerseys = [];
+	$types   = [];
+	$known   = array_change_key_case( array_combine( PHOTO_TYPES, PHOTO_TYPES ), CASE_LOWER );
+	foreach ( $keywords as $kw ) {
+		$kw = trim( wp_strip_all_tags( (string) $kw ) );
+		// Lightroom may export hierarchy as "Prexies Jersey|13".
+		if ( str_contains( $kw, '|' ) ) {
+			$parts = explode( '|', $kw );
+			$kw    = trim( end( $parts ) );
+		}
+		if ( preg_match( '/^(?:jersey\s*)?#?(\d{1,2})$/i', $kw, $m ) ) {
+			$jerseys[] = (string) (int) $m[1];
+		} elseif ( isset( $known[ strtolower( $kw ) ] ) ) {
+			$types[] = $known[ strtolower( $kw ) ];
+		}
+	}
+	$jerseys = array_values( array_unique( $jerseys ) );
+	$types   = array_values( array_unique( $types ) );
+	if ( $jerseys ) {
+		wp_set_object_terms( $attachment_id, $jerseys, 'jersey', true );
+	}
+	if ( $types ) {
+		wp_set_object_terms( $attachment_id, $types, 'photo_type', true );
+	}
+	return [ 'jerseys' => $jerseys, 'types' => $types ];
+}
+
+/**
+ * Order by the export sequence ("012, Senior Night_LP_0424.jpg" → 12): that's the order
+ * the photographer arranged in Lightroom. Falls back to capture time.
+ */
+function set_order( int $attachment_id, string $file, int $taken ): void {
+	$name  = wp_basename( $file );
+	$order = preg_match( '/^(\d{1,5})\b/', $name, $m ) ? (int) $m[1] : ( $taken ? (int) ( $taken % 100000000 ) : 0 );
+	wp_update_post( [ 'ID' => $attachment_id, 'menu_order' => $order ] );
+	if ( $taken ) {
+		update_post_meta( $attachment_id, '_px_taken', $taken );
+	}
+}
+
+/**
+ * Remove the EXIF (APP1) segment from a JPEG if it carries GPS data. Lossless: pixel data is untouched.
+ * Returns true when something was removed.
+ */
+function strip_gps( string $file ): bool {
+	if ( ! is_readable( $file ) || ! preg_match( '/\.jpe?g$/i', $file ) ) {
+		return false;
+	}
+	if ( function_exists( 'exif_read_data' ) ) {
+		$gps = @exif_read_data( $file, 'GPS', false ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		if ( empty( $gps ) || empty( array_filter( array_keys( $gps ), fn( $k ) => str_starts_with( (string) $k, 'GPS' ) ) ) ) {
+			return false;
+		}
+	}
+	$data = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	if ( false === $data || "\xFF\xD8" !== substr( $data, 0, 2 ) ) {
+		return false;
+	}
+	$out     = "\xFF\xD8";
+	$pos     = 2;
+	$len     = strlen( $data );
+	$removed = false;
+	while ( $pos + 4 <= $len && "\xFF" === $data[ $pos ] ) {
+		$marker = ord( $data[ $pos + 1 ] );
+		if ( 0xDA === $marker ) { // start of scan: copy the rest verbatim
+			break;
+		}
+		$seg_len = unpack( 'n', substr( $data, $pos + 2, 2 ) )[1];
+		$segment = substr( $data, $pos, 2 + $seg_len );
+		if ( 0xE1 === $marker && str_starts_with( substr( $segment, 4, 6 ), "Exif\0\0" ) ) {
+			$removed = true; // drop EXIF (incl. GPS); IPTC (APP13) and XMP stay
+		} else {
+			$out .= $segment;
+		}
+		$pos += 2 + $seg_len;
+	}
+	if ( ! $removed ) {
+		return false;
+	}
+	$out .= substr( $data, $pos );
+	return false !== file_put_contents( $file, $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+}
+
+/** Photo taxonomies' term lists, for one attachment. */
+function photo_terms( int $attachment_id ): array {
+	$jerseys = wp_get_object_terms( $attachment_id, 'jersey', [ 'fields' => 'names' ] );
+	$types   = wp_get_object_terms( $attachment_id, 'photo_type', [ 'fields' => 'names' ] );
+	$jerseys = is_wp_error( $jerseys ) ? [] : $jerseys;
+	usort( $jerseys, fn( $a, $b ) => (int) $a <=> (int) $b );
+	return [
+		'jerseys' => array_values( $jerseys ),
+		'types'   => is_wp_error( $types ) ? [] : array_values( $types ),
+	];
+}

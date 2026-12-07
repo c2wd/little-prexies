@@ -1,4 +1,4 @@
-import { photo, heroPhotos, sports, galleries, cropPresets, downloadSizes, galleryUrl, sportUrl } from './data.js';
+import { photo, heroPhotos, sports, galleries, cropPresets, downloadSizes, galleryUrl, sportUrl, urls, siteStats } from './data.js';
 import { createHeroGL } from './hero-gl.js';
 import {
   gsap, ScrollTrigger, $, $$, reduced, finePointer, lenis,
@@ -31,7 +31,7 @@ function renderContent() {
     </article>`).join('') + `
     <article class="card card--end">
       <h3>Every<br>game.<br><span class="outline">Every<br>season.</span></h3>
-      <a class="btn btn--red" href="galleries.html"><span>All galleries</span><svg><use href="#arrow"/></svg></a>
+      <a class="btn btn--red" href="${urls.galleries}"><span>All galleries</span><svg><use href="#arrow"/></svg></a>
     </article>`;
 
   $('[data-crop-chips]').innerHTML = cropPresets.map((p, i) => `
@@ -130,7 +130,13 @@ function scenes(gl) {
     scrollTrigger: { trigger: '[data-words]', start: 'top 80%', end: 'bottom 45%', scrub: true },
   });
 
-  // Count-ups
+  // Count-ups (WordPress: real totals for photos, galleries and sports)
+  if (siteStats) {
+    const [photosEl, galleriesEl, sportsEl] = $$('[data-count]');
+    if (photosEl) photosEl.dataset.count = siteStats.photos;
+    if (galleriesEl) galleriesEl.dataset.count = siteStats.galleries;
+    if (sportsEl) sportsEl.dataset.count = siteStats.sports;
+  }
   $$('[data-count]').forEach((el) => {
     const end = +el.dataset.count;
     const suffix = el.dataset.suffix || (end >= 1000 ? '+' : '');
@@ -238,7 +244,9 @@ function cropDemo() {
   const frame = $('[data-crop-frame]', root);
   const dims = $('[data-crop-dims]', root);
   const chips = $$('.chip', root);
-  img.src = photo('1786093471879-73ff8b4ba54c', 1000, '&h=1500');
+  // WordPress: crop a real portrait photo once there are some; otherwise the stand-in
+  const real = heroPhotos.find((h) => typeof h === 'object' && h && h.h > h.w);
+  img.src = real ? photo(real, 1000) : photo('1786093471879-73ff8b4ba54c', 1000, '&h=1500');
   const SRC_W = 4000, SRC_H = 6000;
   let current = 0, auto = true, timer;
 

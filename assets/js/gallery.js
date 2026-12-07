@@ -1,5 +1,6 @@
 import {
   photo, galleries, findGallery, galleryUrl, buildGallery, photoTags, socialSizes, downloadFormats, sportUrl, findSport,
+  currentGallerySlug,
 } from './data.js';
 import {
   gsap, ScrollTrigger, $, $$, reduced, lenis,
@@ -7,7 +8,7 @@ import {
 } from './common.js';
 
 const PAGE = 24;
-const g = findGallery(new URLSearchParams(location.search).get('g'));
+const g = findGallery(currentGallerySlug());
 const all = buildGallery(g);
 const initialQ = (new URLSearchParams(location.search).get('q') || '').trim();
 const state = { tag: 'All', q: initialQ.toLowerCase(), list: all, shown: 0 };
@@ -20,7 +21,7 @@ const src = (p, w) => photo(p.id, w, `&h=${Math.round((w * p.h) / p.w)}`);
 /* ------------------------------------------------------------------ */
 function renderHero() {
   document.title = `${g.title} · ${g.meta} — Little Prexies`;
-  $('[data-ghero-img]').src = photo(g.img, 2000);
+  $('[data-ghero-img]').src = photo(g.img, 1800, '&w=2000');
   $('[data-gtitle]').textContent = g.title;
   $('[data-crumb-title]').textContent = g.title;
   $('[data-crumb-sport]').textContent = g.sport;
@@ -60,7 +61,7 @@ function heroIntro() {
 /* ------------------------------------------------------------------ */
 function renderFilters() {
   if (initialQ) { $('[data-gsearch]').value = initialQ; state.list = all.filter(matches); }
-  const counts = Object.fromEntries(photoTags.map((t) => [t, all.filter((p) => p.tag === t).length]));
+  const counts = Object.fromEntries(photoTags.map((t) => [t, all.filter((p) => typesOf(p).includes(t)).length]));
   $('[data-gfilters]').innerHTML = ['All', ...photoTags].map((t) => `
     <button class="fchip" role="tab" type="button" aria-selected="${t === state.tag}" data-tag="${t}">
       ${t}<small>${t === 'All' ? all.length : counts[t]}</small>
@@ -78,12 +79,16 @@ function renderFilters() {
   });
 }
 
+/* A photo can carry several jersey numbers and types (WordPress); stand-ins carry one. */
+const jerseysOf = (p) => p.jerseys || (p.jersey ? [p.jersey] : []);
+const typesOf = (p) => p.types || (p.tag ? [p.tag] : []);
+
 function matches(p) {
-  if (state.tag !== 'All' && p.tag !== state.tag) return false;
+  if (state.tag !== 'All' && !typesOf(p).includes(state.tag)) return false;
   const q = state.q.replace(/^#/, '');
   if (!q) return true;
-  if (/^\d+$/.test(q) && q.length <= 2) return p.jersey === q;
-  return p.file.toLowerCase().includes(q) || p.tag.toLowerCase().includes(q) || `#${p.jersey}` === state.q;
+  if (/^\d+$/.test(q) && q.length <= 2) return jerseysOf(p).includes(String(+q));
+  return p.file.toLowerCase().includes(q) || typesOf(p).some((t) => t.toLowerCase().includes(q));
 }
 
 function applyFilter() {
@@ -172,7 +177,7 @@ function fmtMB(px) { return (px * 4.56e-7).toFixed(2); }
 function formatDims(p, f) {
   if (!f.long) return [p.w, p.h];
   const long = Math.max(p.w, p.h);
-  const k = f.long / long;
+  const k = Math.min(1, f.long / long); // never larger than the original
   return [Math.round(p.w * k), Math.round(p.h * k)];
 }
 
@@ -182,9 +187,17 @@ function updateDownload() {
   const [w, h] = formatDims(p, f);
   const mb = f.original ? fmtMB(w * h) : (w * h * 2.1e-7).toFixed(2);
   $('[data-lb-size]').textContent = `${w} × ${h} / ${mb} MB`;
-  // Development stand-in: link to a sized copy on Unsplash. WP: point at the real attachment / resize endpoint.
-  const linkW = Math.min(p.w >= p.h ? w : w, 4000);
-  $('[data-lb-download]').href = photo(p.id, linkW, `&h=${Math.round((linkW * p.h) / p.w)}&dl=${encodeURIComponent(p.file)}`);
+  const link = $('[data-lb-download]');
+  if (p.download) {
+    // WordPress: the plugin's download endpoint (sizes made on first request, then cached)
+    link.href = `${p.download}${p.download.includes('?') ? '&' : '?'}size=${f.key}`;
+    link.setAttribute('download', '');
+    link.removeAttribute('target');
+  } else {
+    // Static build: a sized stand-in copy on Unsplash
+    const linkW = Math.min(w, 4000);
+    link.href = photo(p.id, linkW, `&h=${Math.round((linkW * p.h) / p.w)}&dl=${encodeURIComponent(p.file)}`);
+  }
 }
 
 function showPhoto(i, dir = 0) {

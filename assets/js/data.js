@@ -1,18 +1,49 @@
 /**
- * Content data for the landing page.
+ * Site data.
  *
- * During development these are free-license Unsplash photos used as stand-ins.
- * When this moves to WordPress, this file becomes the output of a REST call or
- * a localized script (wp_localize_script / wp_add_inline_script), so keep the shape stable.
+ * On the WordPress theme, window.PREXIES (printed by the theme from the Prexies Galleries plugin)
+ * provides real sports, galleries and photos. On the static GitHub Pages build it's absent, and
+ * the free-license Unsplash stand-ins below are used. Both have the same shapes.
  */
+
+const WP = globalThis.PREXIES && !globalThis.PREXIES.missingPlugin ? globalThis.PREXIES : null;
+export const isWP = !!WP;
 
 const U = (id, w = 900, extra = '') =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=72${extra}`;
 
-export const photo = U;
+/* A 1×1 dark pixel for missing images (e.g. a sport with no galleries yet). */
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAsLDAAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==';
+
+/**
+ * URL for a photo at roughly width w.
+ * ref is an Unsplash ID (static build) or a WordPress image ref { grid, view, full } (720 / 1800 / original).
+ */
+export const photo = (ref, w = 900, extra = '') => {
+  if (!ref) return BLANK;
+  if (typeof ref === 'object') return w <= 760 ? ref.grid : w <= 1900 ? ref.view : ref.full;
+  return U(ref, w, extra);
+};
+
+/* Page URLs. */
+export const urls = WP ? WP.urls : {
+  home: 'index.html', sports: 'sports.html', galleries: 'galleries.html', search: 'search.html',
+  contact: 'contact.html', downloads: 'downloads.html', how: 'how-it-works.html',
+};
+/* Search query parameter: WordPress uses ?s=, the static search page ?q=. */
+export const searchParam = WP ? 's' : 'q';
+export const restBase = WP ? WP.rest : null;
+export const siteStats = WP ? WP.stats : null;
+
+/** Add/replace a query parameter on a URL that may or may not already have a query string. */
+export function withParam(url, key, value) {
+  const u = new URL(url, location.href);
+  u.searchParams.set(key, value);
+  return u.origin === location.origin ? u.pathname + u.search + u.hash : u.href;
+}
 
 /* Photos used on the 3D "jumbotron" ring in the hero. */
-export const heroPhotos = [
+const staticHero = [
   '1760046994492-039d6663abaa',
   '1786093471879-73ff8b4ba54c',
   '1579487685737-e435a87b2518',
@@ -28,8 +59,10 @@ export const heroPhotos = [
   '1774285947015-885edb5e04a7',
   '1770237711807-10f1d12d0e9c',
 ];
+/* WordPress: covers from the latest galleries, once there are enough to fill the ring. */
+export const heroPhotos = WP && (WP.heroPhotos || []).length >= 6 ? WP.heroPhotos : staticHero;
 
-export const sports = [
+const staticSports = [
   { slug: 'football', name: 'Football',      season: 'Fall',   galleries: 38, img: '1760046994492-039d6663abaa' },
   { slug: 'basketball', name: 'Basketball',    season: 'Winter', galleries: 41, img: '1579487685737-e435a87b2518' },
   { slug: 'volleyball', name: 'Volleyball',    season: 'Fall',   galleries: 22, img: '1547347298-4074fc3086f0' },
@@ -40,6 +73,7 @@ export const sports = [
   { slug: 'wrestling', name: 'Wrestling',     season: 'Winter', galleries: 12, img: '1770772670002-0f4247fd3000' },
   { slug: 'cheer-and-dance', name: 'Cheer & Dance', season: 'All Year', galleries: 27, img: '1786093471879-73ff8b4ba54c' },
 ];
+export const sports = WP ? WP.sports : staticSports;
 
 /* Featured galleries. The first six appear in the landing-page reel; every sport has one. */
 const featured = [
@@ -54,10 +88,12 @@ const featured = [
   { slug: 'duals-night',         title: 'Duals Night',         sport: 'Wrestling',     level: 'Varsity',       meta: 'Wrestling · Varsity',    date: 'Jan 15, 2026', count: 172, venue: 'Aux Gym',             img: '1770772670002-0f4247fd3000' },
 ];
 
-export const galleryUrl = (g) => `gallery.html?g=${g.slug}`;
+export const galleryUrl = (g) => (WP ? g.url : `gallery.html?g=${g.slug}`);
 export const findGallery = (slug) => galleries.find((g) => g.slug === slug) || galleries[0];
-export const sportUrl = (s) => `sports.html#${s.slug}`;
-export const findSport = (name) => sports.find((s) => s.name === name);
+export const sportUrl = (s) => `${urls.sports}#${s.slug}`;
+export const findSport = (name) => sports.find((s) => s.name === name) || { slug: '', name };
+/** The gallery this page shows: WordPress tells us; the static build uses ?g=. */
+export const currentGallerySlug = () => (WP ? WP.current : new URLSearchParams(location.search).get('g'));
 
 /* Stand-in photo pools per sport (Unsplash IDs). */
 const pools = {
@@ -85,7 +121,7 @@ const levels = ['Varsity', 'JV', 'Varsity', 'Varsity', 'Varsity'];
 
 function extraGalleries() {
   const out = [];
-  sports.forEach((s, si) => {
+  staticSports.forEach((s, si) => {
     const pool = pools[s.name];
     (extraTitles[s.name] || defaultTitles).forEach((t, k) => {
       const o = opponents[(si * 3 + (k === 4 ? 2 : k)) % opponents.length];
@@ -105,7 +141,7 @@ function extraGalleries() {
   return out;
 }
 
-export const galleries = [...featured, ...extraGalleries()];
+export const galleries = WP ? WP.galleries : [...featured, ...extraGalleries()];
 
 export const photoTags = ['Action', 'Sideline', 'Team', 'Portraits'];
 
@@ -115,6 +151,7 @@ export const photoTags = ['Action', 'Sideline', 'Team', 'Portraits'];
  * In WordPress this becomes the attachment list for the gallery post.
  */
 export function buildGallery(g) {
+  if (WP) return (WP.photos && WP.photos[g.slug]) || [];
   const pool = pools[g.sport] || pools.Football;
   let seed = [...g.slug].reduce((a, c) => a + c.charCodeAt(0), 0);
   const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
@@ -175,10 +212,10 @@ export const socialSizes = [
 
 /* Download formats (long edge in px; null = original). */
 export const downloadFormats = [
-  { label: 'Original file',        long: null, original: true },
-  { label: 'JPEG - original size', long: null },
-  { label: 'JPEG - XL (4800 px)',  long: 4800 },
-  { label: 'JPEG - L (2400 px)',   long: 2400 },
-  { label: 'JPEG - M (1200 px)',   long: 1200 },
-  { label: 'JPEG - S (600 px)',    long: 600 },
+  { label: 'Original file',        long: null, original: true, key: 'original' },
+  { label: 'JPEG - original size', long: null, key: 'full' },
+  { label: 'JPEG - XL (4800 px)',  long: 4800, key: 'XL' },
+  { label: 'JPEG - L (2400 px)',   long: 2400, key: 'L' },
+  { label: 'JPEG - M (1200 px)',   long: 1200, key: 'M' },
+  { label: 'JPEG - S (600 px)',    long: 600, key: 'S' },
 ];

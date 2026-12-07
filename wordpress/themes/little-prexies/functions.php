@@ -1,0 +1,288 @@
+<?php
+/**
+ * Little Prexies theme.
+ *
+ * Each template calls lp_render( '<key>' ), which prints the shared head/nav/footer around the
+ * page parts generated from the static design build. Page scripts are the same ES modules the
+ * static build uses; they read window.PREXIES (printed here) instead of the stand-in data.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+const LP_VERSION = '0.1.0';
+
+/** Per page: stylesheets (after main.css) and the page script. */
+const LP_PAGES = [
+	'index'     => [ 'css' => [], 'js' => 'main.js' ],
+	'gallery'   => [ 'css' => [ 'gallery.css' ], 'js' => 'gallery.js' ],
+	'sports'    => [ 'css' => [ 'sports.css' ], 'js' => 'sports.js' ],
+	'galleries' => [ 'css' => [ 'galleries.css' ], 'js' => 'galleries.js' ],
+	'how'       => [ 'css' => [ 'pages.css' ], 'js' => 'how.js' ],
+	'downloads' => [ 'css' => [ 'pages.css' ], 'js' => 'downloads.js' ],
+	'contact'   => [ 'css' => [ 'pages.css' ], 'js' => 'contact.js' ],
+	'search'    => [ 'css' => [ 'search.css' ], 'js' => 'search.js' ],
+	'404'       => [ 'css' => [ 'pages.css' ], 'js' => '404.js' ],
+];
+
+/** Pages the theme needs, created on activation if missing: slug => title. */
+const LP_REQUIRED_PAGES = [
+	'sports'       => 'Sports',
+	'how-it-works' => 'How it works',
+	'downloads'    => 'Downloads',
+	'contact'      => 'Contact',
+];
+
+$GLOBALS['lp_page'] = 'index';
+
+/* ------------------------------------------------------------------ */
+/* Setup                                                               */
+/* ------------------------------------------------------------------ */
+add_action(
+	'after_setup_theme',
+	function (): void {
+		add_theme_support( 'title-tag' );
+		add_theme_support( 'post-thumbnails' );
+		add_theme_support( 'html5', [ 'search-form', 'gallery', 'caption', 'style', 'script' ] );
+	}
+);
+
+add_action(
+	'after_switch_theme',
+	function (): void {
+		foreach ( LP_REQUIRED_PAGES as $slug => $title ) {
+			if ( ! get_page_by_path( $slug ) ) {
+				wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $title ] );
+			}
+		}
+		flush_rewrite_rules();
+	}
+);
+
+/** Render a page: header (head, body-start parts, nav), main, footer, post parts. */
+function lp_render( string $key ): void {
+	$GLOBALS['lp_page'] = isset( LP_PAGES[ $key ] ) ? $key : 'index';
+	get_header();
+	lp_part( 'main' );
+	get_footer();
+}
+
+function lp_page(): string {
+	return $GLOBALS['lp_page'];
+}
+
+/** Include parts/generated/<page>-<slot>.php. */
+function lp_part( string $slot ): void {
+	$file = get_theme_file_path( 'parts/generated/' . lp_page() . '-' . $slot . '.php' );
+	if ( is_readable( $file ) ) {
+		include $file;
+	}
+}
+
+/** Body class from the static page (e.g. "is-loading" on the home page). */
+function lp_body_class(): string {
+	static $map = null;
+	$map = $map ?? (array) include get_theme_file_path( 'inc/generated-pages.php' );
+	return (string) ( $map[ lp_page() ] ?? '' );
+}
+
+/** URLs for the static page names used in the generated parts. */
+function lp_url( string $key ): string {
+	if ( function_exists( 'Prexies\\Galleries\\site_urls' ) ) {
+		$urls = Prexies\Galleries\site_urls();
+	} else {
+		$urls = [
+			'home'      => home_url( '/' ),
+			'sports'    => home_url( '/sports/' ),
+			'galleries' => home_url( '/galleries/' ),
+			'how'       => home_url( '/how-it-works/' ),
+			'downloads' => home_url( '/downloads/' ),
+			'contact'   => home_url( '/contact/' ),
+		];
+	}
+	if ( 'search' === $key ) {
+		return add_query_arg( 's', '', home_url( '/' ) );
+	}
+	return $urls[ $key ] ?? home_url( '/' );
+}
+
+/** Nav link with aria-current on the page you're on. */
+function lp_nav_link( string $key, string $label ): void {
+	$current = [ 'sports' => 'sports', 'galleries' => 'galleries', 'downloads' => 'downloads', 'how' => 'how', 'contact' => 'contact' ];
+	$is      = lp_page() === ( $current[ $key ] ?? '' ) || ( 'galleries' === $key && 'gallery' === lp_page() );
+	printf( '<a href="%s"%s>%s</a>', esc_url( lp_url( $key ) ), $is ? ' aria-current="page"' : '', esc_html( $label ) );
+}
+
+/* ------------------------------------------------------------------ */
+/* Assets                                                              */
+/* ------------------------------------------------------------------ */
+add_action(
+	'wp_enqueue_scripts',
+	function (): void {
+		$page = LP_PAGES[ lp_page() ];
+		$ver  = LP_VERSION . '-' . filemtime( get_theme_file_path( 'assets/js/' . $page['js'] ) );
+		wp_enqueue_style( 'lp-fonts', 'https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap', [], null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
+		wp_enqueue_style( 'lp-main', get_theme_file_uri( 'assets/css/main.css' ), [], $ver );
+		foreach ( $page['css'] as $css ) {
+			wp_enqueue_style( 'lp-' . basename( $css, '.css' ), get_theme_file_uri( 'assets/css/' . $css ), [ 'lp-main' ], $ver );
+		}
+		wp_enqueue_script( 'lp-page', get_theme_file_uri( 'assets/js/' . $page['js'] ), [], $ver, [ 'in_footer' => false ] );
+		wp_add_inline_script( 'lp-page', 'window.PREXIES = ' . wp_json_encode( lp_frontend_data() ) . ';', 'before' );
+	},
+	// after core, so lp_page() is set: templates call lp_render() before get_header() fires wp_head
+	20
+);
+
+/** Page scripts are ES modules. */
+add_filter(
+	'script_loader_tag',
+	function ( string $tag, string $handle ): string {
+		return 'lp-page' === $handle ? str_replace( '<script ', '<script type="module" ', $tag ) : $tag;
+	},
+	10,
+	2
+);
+
+/** Import map for the libraries the modules import (printed before any module). */
+add_action(
+	'wp_head',
+	function (): void {
+		$map = [
+			'imports' => [
+				'three' => 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js',
+				'gsap'  => 'https://cdn.jsdelivr.net/npm/gsap@3.15.1/index.js',
+				'gsap/' => 'https://cdn.jsdelivr.net/npm/gsap@3.15.1/',
+				'lenis' => 'https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs',
+			],
+		];
+		echo '<script type="importmap">' . wp_json_encode( $map, JSON_UNESCAPED_SLASHES ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput
+	},
+	1
+);
+
+add_action(
+	'wp_head',
+	function (): void {
+		echo '<meta name="theme-color" content="#0b0b0c">' . "\n";
+		printf( '<link rel="icon" href="%s" type="image/svg+xml">' . "\n", esc_url( get_theme_file_uri( 'assets/img/favicon.svg' ) ) );
+		foreach ( [ 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://cdn.jsdelivr.net' ] as $origin ) {
+			printf( '<link rel="preconnect" href="%s" crossorigin>' . "\n", esc_url( $origin ) );
+		}
+	},
+	2
+);
+
+/* ------------------------------------------------------------------ */
+/* Data for the page scripts (window.PREXIES)                          */
+/* ------------------------------------------------------------------ */
+function lp_frontend_data(): array {
+	$ns = 'Prexies\\Galleries\\';
+	if ( ! function_exists( $ns . 'galleries_data' ) ) {
+		return [ 'missingPlugin' => true ]; // scripts fall back to the static stand-in data
+	}
+	$galleries = Prexies\Galleries\galleries_data();
+	$data      = [
+		'urls'      => array_merge( Prexies\Galleries\site_urls(), [ 'search' => home_url( '/' ) ] ),
+		'rest'      => esc_url_raw( rest_url( 'prexies/v1/' ) ),
+		'sports'    => Prexies\Galleries\sports_data(),
+		'galleries' => $galleries,
+		'stats'     => [
+			'photos'    => array_sum( array_column( $galleries, 'count' ) ),
+			'galleries' => count( $galleries ),
+			'sports'    => count( array_unique( array_filter( array_column( $galleries, 'sportSlug' ) ) ) ),
+		],
+	];
+
+	if ( 'index' === lp_page() ) {
+		// Hero ring: a photo from each of the latest galleries.
+		$data['heroPhotos'] = array_values( array_filter( array_map( fn( $g ) => $g['img'], array_slice( $galleries, 0, 14 ) ) ) );
+	}
+	if ( 'gallery' === lp_page() && is_singular( Prexies\Galleries\CPT ) ) {
+		$id              = get_queried_object_id();
+		$slug            = get_post_field( 'post_name', $id );
+		$data['current'] = $slug;
+		$data['photos']  = [ $slug => Prexies\Galleries\photos_data( $id ) ];
+		// Drafts/previews aren't in galleries_data(): add this one so the page can render.
+		if ( ! array_filter( $galleries, fn( $g ) => $g['slug'] === $slug ) ) {
+			$data['galleries'][] = Prexies\Galleries\gallery_data( $id );
+		}
+	}
+	return $data;
+}
+
+/* ------------------------------------------------------------------ */
+/* Search & SEO                                                        */
+/* ------------------------------------------------------------------ */
+// The search page is rendered by search.js; skip WordPress's own post query work.
+add_action(
+	'pre_get_posts',
+	function ( WP_Query $q ): void {
+		if ( $q->is_main_query() && ! is_admin() && $q->is_search() ) {
+			$q->set( 'posts_per_page', 1 );
+			$q->set( 'post_type', 'page' );
+		}
+	}
+);
+// An empty ?s= still shows the search page instead of the home page.
+add_filter(
+	'request',
+	function ( array $vars ): array {
+		if ( isset( $_GET['s'] ) && '' === $_GET['s'] ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$vars['s'] = ' ';
+		}
+		return $vars;
+	}
+);
+add_filter(
+	'wp_robots',
+	function ( array $robots ): array {
+		if ( is_search() || is_404() ) {
+			$robots['noindex'] = true;
+		}
+		return $robots;
+	}
+);
+
+/**
+ * Body classes: only the page's own class plus a few WordPress state classes.
+ * WordPress adds generic ones like "search" and "page" that collide with the theme's components
+ * (e.g. .search is the search-box component).
+ */
+add_filter(
+	'body_class',
+	function ( array $classes, array $extra ): array {
+		$keep = [ 'admin-bar', 'logged-in', 'no-customize-support', 'customize-support' ];
+		return array_values( array_unique( array_merge( $extra, array_intersect( $classes, $keep ) ) ) );
+	},
+	99,
+	2
+);
+
+/** Titles: "Senior Night · Football · Varsity — Little Prexies". */
+add_filter(
+	'document_title_parts',
+	function ( array $parts ): array {
+		if ( is_singular( 'prexies_gallery' ) && function_exists( 'Prexies\\Galleries\\gallery_data' ) ) {
+			$g              = Prexies\Galleries\gallery_data( get_queried_object_id() );
+			$parts['title'] = trim( $g['title'] . ' · ' . $g['meta'], ' ·' );
+		} elseif ( is_post_type_archive( 'prexies_gallery' ) ) {
+			$parts['title'] = 'Galleries';
+		} elseif ( is_search() ) {
+			$parts['title'] = 'Search';
+		}
+		return $parts;
+	}
+);
+add_filter( 'document_title_separator', fn() => '—' );
+
+/* Keep the front end lean: no emoji script, no block library CSS (no blocks are used). */
+remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+remove_action( 'wp_print_styles', 'print_emoji_styles' );
+add_action(
+	'wp_enqueue_scripts',
+	function (): void {
+		wp_dequeue_style( 'wp-block-library' );
+		wp_dequeue_style( 'global-styles' );
+		wp_dequeue_style( 'classic-theme-styles' );
+	},
+	100
+);

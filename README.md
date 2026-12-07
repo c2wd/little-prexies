@@ -19,11 +19,35 @@ No build step. Everything loads as native ES modules through an import map in `i
 
 ## Run locally
 
+### Static design build
+
 ES modules need http, so don't open the file directly:
 
 ```bash
-node scripts/serve.mjs        # http://localhost:5173
+npm run serve        # http://localhost:5173
 ```
+
+### WordPress (plugin + theme)
+
+Needs Docker Desktop (WSL 2 backend on Windows). Work from a normal local folder, not a Google Drive folder: Docker can't reliably share Drive's virtual drive.
+
+```bash
+npm install
+npm run wp:start     # builds the theme parts, then starts WordPress at http://localhost:8888 (admin / password)
+npm run wp -- plugin list   # any WP-CLI command
+npm run wp:stop
+```
+
+On Git Bash, set `MSYS_NO_PATHCONV=1` before WP-CLI commands that take paths like `/%postname%/`.
+
+Dev helpers (mapped into the container at `wp-content/prexies-dev`):
+
+```bash
+npm run wp -- eval-file wp-content/prexies-dev/make-fixtures.php      # Lightroom-style test JPEGs (git-ignored)
+npm run wp -- eval-file wp-content/prexies-dev/check-gallery.php 5    # what the plugin did with gallery 5's photos
+```
+
+**The static pages are the source of truth for page content.** After editing an `.html` page or anything in `assets/`, run `npm run theme` to regenerate the theme's page parts and copy the assets. Don't edit `wordpress/themes/little-prexies/parts/generated/` or the theme's `assets/` by hand.
 
 ## Layout
 
@@ -64,7 +88,19 @@ Swap them for real Little Prexies galleries before launch. The hero ring needs C
 URLs, because WebGL textures can't load cross-origin images without it. The WordPress media library
 on the same domain will be fine.
 
-## WordPress conversion notes
+## WordPress
+
+```
+wordpress/plugins/prexies-galleries/   the plugin: galleries, sports/levels/seasons, jersey + photo-type tags,
+                                       chunked uploads, Lightroom keyword import, GPS stripping,
+                                       on-demand download sizes, REST API (/wp-json/prexies/v1/...)
+wordpress/themes/little-prexies/       the theme: hand-written head/nav/footer/functions.php around page parts
+                                       generated from the static pages (scripts/build-theme.mjs)
+```
+
+The page scripts are shared. On WordPress the theme prints `window.PREXIES` (sports, galleries, photos, URLs, REST base), and `assets/js/data.js` uses it instead of the Unsplash stand-ins. On GitHub Pages it's absent, so the static build behaves as before.
+
+### WordPress conversion notes
 
 The photo upload workflow, data model, storage and build phases are planned in [docs/wordpress-uploads-plan.md](docs/wordpress-uploads-plan.md).
 

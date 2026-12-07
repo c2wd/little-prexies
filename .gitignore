@@ -3,3 +3,4 @@ desktop.ini
 node_modules/
 .claude/settings.local.json
 ref/
+scripts/wp/fixtures/

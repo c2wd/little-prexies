@@ -2,7 +2,7 @@
 
 How the Little Prexies site will handle the photographer's uploads once it moves from this static GitHub Pages build to WordPress.
 
-**Status:** planned, not built. Decisions below were made on 2026-12-07; storage choice and costs updated the same day.
+**Status:** Phase 1 built and tested locally (wp-env) on 2026-12-07. Phases 2–3 not started. Decisions below were made on 2026-12-07; storage choice and costs updated the same day.
 
 ## Decisions
 
@@ -133,10 +133,16 @@ Sources: [Cloudflare R2 pricing](https://developers.cloudflare.com/r2/pricing/),
 
 ## 7. Build phases
 
-**Phase 1: working site**
-1. `prexies-galleries` plugin: post type, taxonomies, keyword import, chunked upload panel, the two image sizes, the on-demand download endpoint, and the REST endpoints.
-2. Theme: convert the current static pages to templates, with `data.js` replaced by REST calls.
-3. Local development with `wp-env` (needs Docker; not yet checked on the dev machine).
+**Phase 1: working site** (done)
+1. `prexies-galleries` plugin: post type, taxonomies, keyword import, chunked upload panel, the two image sizes, the on-demand download endpoint, and the REST endpoints. Also: GPS stripping on upload, skip-duplicates on re-drop, inline jersey/type editing, cover/hide/delete per photo.
+2. Theme: page parts generated from the static pages (`scripts/build-theme.mjs`); `data.js` reads `window.PREXIES` printed by the theme, and site search uses `/prexies/v1/photos` for jersey lookups.
+3. Local development with `wp-env` (Docker Desktop, WSL 2), from a local clone outside Google Drive.
+
+What Phase 1 testing showed:
+- Uploads: 9 test photos including a 6.5 MB file in 1 MB chunks. All Lightroom keyword styles parsed (`13`, `#4`, `Prexies Jersey|13`).
+- Processing time: a few seconds per 24 MP photo under Docker on Windows. A real host with Imagick should be faster; a 400-photo game takes a while either way, so leave the tab open while it uploads.
+- **Hosting requirement found:** resizing 24 MP originals needs **Imagick, or 256–512 MB of PHP memory** for GD. Add this to the host checklist.
+- The contact form is still the front-end preview (no email sent); wiring a form plugin is still open.
 
 **Phase 2: scale and workflow**
 - Cloudflare R2 offload and the CDN
@@ -152,8 +158,7 @@ Sources: [Cloudflare R2 pricing](https://developers.cloudflare.com/r2/pricing/),
 
 ## Open items
 
-- Choose a web host. The requirements are under [Hosting](#hosting). Photo storage is decided: Cloudflare R2.
+- Choose a web host. The requirements are under [Hosting](#hosting), plus Imagick or 256–512 MB PHP memory for resizing. Photo storage is decided: Cloudflare R2.
 - Pick the media-offload plugin and confirm its R2 support.
 - Set up a cold backup of originals (Backblaze B2 or S3 Glacier Deep Archive).
-- Confirm Docker is available for `wp-env`, or pick another local WordPress setup.
 - Decide whether JV and freshman galleries share a season page with varsity or get their own filters by default.

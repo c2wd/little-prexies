@@ -1,9 +1,9 @@
 /**
- * Site search. Runs entirely in the browser against data.js for now.
- * In WordPress this page becomes search.php (galleries, sports, pages via WP_Query)
- * plus a REST endpoint for jersey-number photo lookups.
+ * Site search. Galleries, sports and help topics are matched in the browser.
+ * Jersey-number photo lookups use the plugin's REST API on WordPress (/prexies/v1/photos),
+ * and the stand-in data on the static build.
  */
-import { photo, sports, galleries, galleryUrl, sportUrl, buildGallery } from './data.js';
+import { photo, sports, galleries, galleryUrl, sportUrl, buildGallery, urls, searchParam, restBase, withParam } from './data.js';
 import { gsap, ScrollTrigger, $, $$, reduced, lenis, heroIn, reveals, bootChrome } from './common.js';
 
 const PHOTO_PAGE = 24;
@@ -11,17 +11,17 @@ const GAL_PAGE = 9;
 
 /* Help topics that point into the content pages. */
 const help = [
-  { title: 'Download sizes', text: 'S, M, L, XL and original. Which one to pick.', url: 'downloads.html', k: 'download size sizes resolution original jpeg xl large small medium px pixels file' },
-  { title: 'Crop for Instagram', text: 'Portrait, square, story and profile crops at exact sizes.', url: 'downloads.html#picker', k: 'crop instagram ig story portrait square social reel' },
-  { title: 'Crop for Facebook & X', text: 'Cover photos, profile pictures, cards and in-stream sizes.', url: 'downloads.html#picker', k: 'crop facebook fb cover x twitter header social' },
-  { title: 'Print guide', text: '4×6 to 20×30, and the download to use for each.', url: 'downloads.html', k: 'print prints printing frame poster banner 4x6 5x7 8x10 11x14 16x20 dpi' },
-  { title: 'Saving to your phone', text: 'Where downloads go on iPhone and Android.', url: 'downloads.html', k: 'phone iphone android save camera roll photos files download' },
-  { title: 'How galleries are posted', text: 'From the final whistle to live in about 48 hours.', url: 'how-it-works.html', k: 'when posted how long turnaround 48 hours edit upload live soon' },
-  { title: 'Finding your athlete', text: 'Search any gallery by jersey number and filter by type.', url: 'how-it-works.html#steps', k: 'find athlete jersey number search filter name kid son daughter' },
-  { title: 'Photo removal request', text: 'Ask me to take a photo down.', url: 'contact.html?topic=removal#message', k: 'remove removal take down delete privacy photo request' },
-  { title: 'Request a game', text: 'Ask me to cover a Prexies game, meet or event.', url: 'contact.html?topic=game#message', k: 'request game coverage cover shoot schedule media day senior night book booking' },
-  { title: 'Usage & sharing', text: 'What you can do with the photos.', url: 'downloads.html', k: 'usage license licensing share sharing commercial sell rights copyright credit' },
-  { title: 'Contact', text: 'Questions, ideas or anything else.', url: 'contact.html', k: 'contact email message help question support' },
+  { title: 'Download sizes', text: 'S, M, L, XL and original. Which one to pick.', url: urls.downloads, k: 'download size sizes resolution original jpeg xl large small medium px pixels file' },
+  { title: 'Crop for Instagram', text: 'Portrait, square, story and profile crops at exact sizes.', url: `${urls.downloads}#picker`, k: 'crop instagram ig story portrait square social reel' },
+  { title: 'Crop for Facebook & X', text: 'Cover photos, profile pictures, cards and in-stream sizes.', url: `${urls.downloads}#picker`, k: 'crop facebook fb cover x twitter header social' },
+  { title: 'Print guide', text: '4×6 to 20×30, and the download to use for each.', url: urls.downloads, k: 'print prints printing frame poster banner 4x6 5x7 8x10 11x14 16x20 dpi' },
+  { title: 'Saving to your phone', text: 'Where downloads go on iPhone and Android.', url: urls.downloads, k: 'phone iphone android save camera roll photos files download' },
+  { title: 'How galleries are posted', text: 'From the final whistle to live in about 48 hours.', url: urls.how, k: 'when posted how long turnaround 48 hours edit upload live soon' },
+  { title: 'Finding your athlete', text: 'Search any gallery by jersey number and filter by type.', url: `${urls.how}#steps`, k: 'find athlete jersey number search filter name kid son daughter' },
+  { title: 'Photo removal request', text: 'Ask me to take a photo down.', url: `${urls.contact}?topic=removal#message`, k: 'remove removal take down delete privacy photo request' },
+  { title: 'Request a game', text: 'Ask me to cover a Prexies game, meet or event.', url: `${urls.contact}?topic=game#message`, k: 'request game coverage cover shoot schedule media day senior night book booking' },
+  { title: 'Usage & sharing', text: 'What you can do with the photos.', url: urls.downloads, k: 'usage license licensing share sharing commercial sell rights copyright credit' },
+  { title: 'Contact', text: 'Questions, ideas or anything else.', url: urls.contact, k: 'contact email message help question support' },
 ];
 
 const suggestions = ['#13', 'Football', 'Senior Night', 'Varsity', 'Playoffs', 'Ridgeview', 'Crop'];
@@ -62,7 +62,16 @@ function search(raw) {
 
   // photos: only when a jersey number is in the query. Scope to matching galleries if words were given.
   let photoHits = [];
-  if (jerseys.length) {
+  let loading = false;
+  if (jerseys.length && restBase) {
+    // WordPress: ask the REST API (cached per query)
+    if (!words.length || galHits.length) {
+      const scope = words.length ? galHits.map((g) => g.slug).join(',') : '';
+      const key = `${jerseys.join(',')}|${scope}`;
+      if (remote.has(key)) photoHits = remote.get(key);
+      else { loading = true; fetchPhotos(key, jerseys, scope); }
+    }
+  } else if (jerseys.length) {
     const scope = words.length ? galHits : galleries;
     scope.forEach((g) => {
       photosOf(g).forEach((p) => { if (jerseys.includes(p.jersey)) photoHits.push({ g, p }); });
@@ -74,7 +83,28 @@ function search(raw) {
     ? help.filter((h) => words.every((w) => `${h.title} ${h.text} ${h.k}`.toLowerCase().includes(w)))
     : [];
 
-  return { q, jerseys, words, sports: sportHits, galleries: galHits, photos: photoHits, help: helpHits };
+  return { q, jerseys, words, sports: sportHits, galleries: galHits, photos: photoHits, help: helpHits, loading };
+}
+
+/* WordPress jersey lookups: fetch once per query, then re-render if it's still the current one. */
+const remote = new Map();
+const inflight = new Set();
+async function fetchPhotos(key, jerseys, scope) {
+  if (inflight.has(key)) return;
+  inflight.add(key);
+  try {
+    const qs = new URLSearchParams({ jersey: jerseys.join(',') });
+    if (scope) qs.set('galleries', scope);
+    const rows = await fetch(`${restBase}photos?${qs}`).then((r) => (r.ok ? r.json() : []));
+    const bySlug = new Map(galleries.map((g) => [g.slug, g]));
+    remote.set(key, rows.filter((r) => bySlug.has(r.gallery)).map((r) => ({ g: bySlug.get(r.gallery), p: r.photo })));
+  } catch {
+    remote.set(key, []);
+  } finally {
+    inflight.delete(key);
+  }
+  const cur = parse($('[data-sq]').value);
+  if (cur.jerseys.join(',') === jerseys.join(',')) render();
 }
 
 function mark(text, words) {
@@ -93,7 +123,9 @@ const order = ['photos', 'sports', 'galleries', 'help'];
 const labels = { photos: 'Photos', galleries: 'Galleries', sports: 'Sports', help: 'Help' };
 
 function photoHTML({ g, p }) {
-  const url = `${galleryUrl(g)}&q=${encodeURIComponent('#' + p.jersey)}`;
+  const want = state.res ? state.res.jerseys : [];
+  const jersey = (p.jerseys || [p.jersey]).find((j) => want.includes(j)) || p.jersey;
+  const url = withParam(galleryUrl(g), 'q', `#${jersey}`);
   return `
     <li class="sphoto">
       <a href="${url}" data-cursor="view" aria-label="#${p.jersey} in ${esc(g.title)}, photo ${p.n}">
@@ -126,7 +158,7 @@ function render() {
   state.galShown = 0;
 
   const url = new URL(location.href);
-  if (raw.trim()) url.searchParams.set('q', raw.trim()); else url.searchParams.delete('q');
+  if (raw.trim()) url.searchParams.set(searchParam, raw.trim()); else url.searchParams.delete(searchParam);
   history.replaceState(null, '', url);
   document.title = raw.trim() ? `“${raw.trim()}” — Search — Little Prexies` : 'Search — Little Prexies';
 
@@ -146,6 +178,14 @@ function render() {
   const counts = Object.fromEntries(order.map((k) => [k, res[k].length]));
   const total = order.reduce((n, k) => n + counts[k], 0);
 
+  if (!total && res.loading) {
+    sres.hidden = true; tabsWrap.hidden = true; empty.hidden = false;
+    $('.sempty__big').textContent = '#';
+    $('[data-empty-title]').textContent = 'Searching photos…';
+    $('[data-empty-text]').textContent = `Looking for #${res.jerseys.join(', #')} in every gallery.`;
+    $('[data-empty-chips]').innerHTML = '';
+    return;
+  }
   if (!total) {
     sres.hidden = true; tabsWrap.hidden = true; empty.hidden = false;
     $('.sempty__big').textContent = '0';
@@ -272,7 +312,7 @@ function events() {
 
 bootChrome();
 const input = $('[data-sq]');
-input.value = new URLSearchParams(location.search).get('q') || '';
+input.value = (new URLSearchParams(location.search).get(searchParam) || '').trim();
 events();
 render();
 await (document.fonts ? document.fonts.ready : Promise.resolve());

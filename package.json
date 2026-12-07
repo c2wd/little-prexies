@@ -1,0 +1,15 @@
+{
+  "name": "little-prexies",
+  "private": true,
+  "description": "Little Prexies: static design build (GitHub Pages) and the WordPress plugin + theme.",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "theme": "node scripts/build-theme.mjs",
+    "wp:start": "npm run theme && wp-env start",
+    "wp:stop": "wp-env stop",
+    "wp": "wp-env run cli wp"
+  },
+  "devDependencies": {
+    "@wordpress/env": "^12.3.0"
+  }
+}

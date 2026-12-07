@@ -1,0 +1,130 @@
+/* ==========================================================================
+   Little Prexies — sports index page
+   Loaded after main.css; reuses its tokens, buttons, cards, nav and footer.
+   ========================================================================== */
+
+/* ---------- Hero ---------- */
+.shero { position: relative; padding: 160px var(--pad) clamp(56px, 7vw, 96px); overflow: hidden; }
+.shero::before {
+  content: ""; position: absolute; right: -10vw; top: -20vw; width: 60vw; aspect-ratio: 1; transform: rotate(45deg);
+  border: 1px solid rgba(200, 16, 46, .35); pointer-events: none;
+}
+.shero::after {
+  content: ""; position: absolute; right: -2vw; top: -12vw; width: 44vw; aspect-ratio: 1; transform: rotate(45deg);
+  background: radial-gradient(circle at 50% 50%, rgba(200,16,46,.22), transparent 65%); pointer-events: none;
+}
+.shero__inner { position: relative; z-index: 1; display: grid; gap: 32px; }
+.shero__title { font: 900 clamp(96px, 19vw, 340px)/.8 var(--f-display); text-transform: uppercase; letter-spacing: -.02em; }
+.shero__line { display: block; overflow: hidden; padding-bottom: .02em; }
+.shero__word { display: inline-block; }
+.shero__word.outline { -webkit-text-stroke: clamp(1.5px, .25vw, 3px) var(--bone); }
+.shero__title .char { display: inline-block; }
+.shero__foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; flex-wrap: wrap; }
+.shero__lede { color: var(--bone-dim); max-width: 44ch; font-size: clamp(16px, 1.3vw, 19px); }
+.shero__totals { display: flex; margin: 0; }
+.shero__totals div { display: grid; gap: 8px; padding: 0 28px; border-left: 1px solid var(--line); }
+.shero__totals div:first-child { padding-left: 0; border-left: 0; }
+.shero__totals dt { font: 500 10px/1 var(--f-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--mute); order: 2; }
+.shero__totals dd { margin: 0; font: 800 clamp(40px, 4.4vw, 72px)/.9 var(--f-display); font-variant-numeric: tabular-nums; }
+
+/* ---------- Season filter + tiles ---------- */
+.sindex { padding: 0 var(--pad) clamp(80px, 10vw, 140px); }
+.sindex__bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  padding: 20px 0; border-block: 1px solid var(--line); margin-bottom: clamp(24px, 3vw, 40px);
+}
+.sindex__seasons { display: flex; gap: 6px; flex-wrap: wrap; }
+.schip {
+  height: 44px; padding: 0 18px; border: 1px solid var(--line); background: none; color: var(--bone-dim); cursor: pointer;
+  font: 500 12px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 8px;
+  transition: color .3s, background .3s, border-color .3s;
+}
+.schip small { color: var(--mute); font-size: 11px; }
+.schip:hover { color: var(--bone); border-color: rgba(243,239,232,.3); }
+.schip[aria-selected="true"] { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+.schip[aria-selected="true"] small { color: var(--red); }
+.schip:focus-visible { outline: 2px solid var(--red-hot); outline-offset: 2px; }
+
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 1.2vw, 18px); }
+.tile[hidden] { display: none; }
+.tile a {
+  position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-3); isolation: isolate;
+  clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+}
+.tiles.is-all .tile:nth-child(1) a { aspect-ratio: auto; height: 100%; }
+.tile img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2;
+  transform: scale(1.02); transition: transform 1.2s var(--ease), filter .8s; filter: grayscale(.55) contrast(1.05) brightness(.8);
+}
+.tile a::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(to top, rgba(11,11,12,.95) 0%, rgba(11,11,12,.25) 55%, rgba(11,11,12,.5) 100%);
+}
+.tile a::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--red); mix-blend-mode: multiply;
+  transform: translateY(101%); transition: transform .8s var(--ease);
+}
+.tile a:hover img, .tile a:focus-visible img { transform: scale(1.1); filter: none; }
+.tile a:hover::after, .tile a:focus-visible::after { transform: translateY(0); }
+.tile a:focus-visible { outline: 2px solid var(--red-hot); outline-offset: 3px; }
+.tile__idx { position: absolute; left: 22px; top: 22px; font: 500 12px/1 var(--f-mono); letter-spacing: .14em; color: var(--bone-dim); }
+.tile__season {
+  position: absolute; right: 18px; top: 18px; font: 500 10px/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase;
+  padding: 7px 9px; border: 1px solid rgba(243,239,232,.35);
+}
+.tile__body { position: absolute; left: 22px; right: 22px; bottom: 22px; display: grid; gap: 14px; }
+.tile__name { font: 800 clamp(44px, 4.6vw, 84px)/.86 var(--f-display); text-transform: uppercase; letter-spacing: -.01em; }
+.tiles.is-all .tile:nth-child(1) .tile__name { font-size: clamp(64px, 7.4vw, 136px); }
+.tile__row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 500 11px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--bone-dim); }
+.tile__row b { color: var(--bone); font-weight: 500; }
+.tile__go { display: inline-flex; align-items: center; gap: 8px; color: var(--bone); }
+.tile__go svg { width: 16px; height: 16px; transition: transform .5s var(--ease); }
+.tile a:hover .tile__go svg { transform: translateX(6px); }
+
+/* First tile is the feature: spans two rows */
+.tiles.is-all .tile:nth-child(1) { grid-row: span 2; grid-column: span 2; }
+
+/* ---------- Per-sport sections ---------- */
+.ssecs { border-top: 1px solid var(--line); }
+.ssec { display: grid; grid-template-columns: minmax(280px, 1fr) 2fr; gap: clamp(28px, 4vw, 72px); padding: clamp(64px, 8vw, 120px) var(--pad); border-bottom: 1px solid var(--line); }
+.ssec[hidden] { display: none; }
+.ssec__aside { align-self: start; position: sticky; top: 110px; display: grid; gap: 22px; }
+.ssec__idx { font: 900 clamp(90px, 10vw, 180px)/.8 var(--f-display); color: transparent; -webkit-text-stroke: 1.5px var(--red); }
+.ssec__name { font: 800 clamp(52px, 6vw, 104px)/.86 var(--f-display); text-transform: uppercase; letter-spacing: -.01em; }
+.ssec__facts { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+.ssec__facts div { padding: 16px 0; display: grid; gap: 6px; }
+.ssec__facts div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+.ssec__facts dt { font: 500 10px/1 var(--f-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--mute); }
+.ssec__facts dd { margin: 0; font: 800 28px/1 var(--f-display); text-transform: uppercase; }
+.ssec__facts { margin: 0; }
+.ssec__note { color: var(--bone-dim); font-size: 15px; }
+.ssec__list { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(20px, 2.4vw, 40px) clamp(16px, 2vw, 28px); }
+.ssec__list .card { width: auto; }
+.ssec__list .card:first-child { grid-column: 1 / -1; }
+.ssec__list .card:first-child .card__media { aspect-ratio: 16 / 9; }
+.card__title a { transition: color .3s; }
+.card__title a:hover { color: var(--red-hot); }
+
+/* ---------- CTA ---------- */
+.sfind { padding: clamp(100px, 12vw, 200px) var(--pad); position: relative; overflow: hidden; }
+.sfind::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 70% at 85% 60%, rgba(200,16,46,.25), transparent 70%); pointer-events: none; }
+.sfind__inner { position: relative; display: grid; gap: 32px; max-width: 900px; }
+.sfind__actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .ssec { grid-template-columns: 1fr; }
+  .ssec__aside { position: static; grid-template-columns: auto 1fr; align-items: end; column-gap: 24px; }
+  .ssec__idx { grid-row: span 2; }
+  .ssec__facts, .ssec__note { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .tiles { grid-template-columns: 1fr; }
+  .tiles.is-all .tile:nth-child(1) { grid-row: auto; grid-column: auto; }
+  .tiles.is-all .tile:nth-child(1) a { aspect-ratio: 4 / 5; height: auto; }
+  .ssec__list { grid-template-columns: 1fr; }
+  .shero__totals div { padding: 0 16px; }
+}
+.ssec__all { justify-self: start; }
+@media (max-width: 1100px) { .ssec__all { grid-column: 1 / -1; } }

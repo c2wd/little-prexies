@@ -456,3 +456,7 @@ svg { width: 1em; height: 1em; }
 .select select:focus { outline: 0; border-color: var(--red); }
 .select option { background: var(--ink-2); }
 .select--sm select { height: 44px; font-size: 14px; }
+
+/* Logged-in WordPress users: keep the fixed nav below the admin bar */
+.admin-bar .nav { top: 32px; }
+@media (max-width: 782px) { .admin-bar .nav { top: 46px; } }

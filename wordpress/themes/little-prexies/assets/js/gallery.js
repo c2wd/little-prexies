@@ -1,0 +1,467 @@
+import {
+  photo, galleries, findGallery, galleryUrl, buildGallery, photoTags, socialSizes, downloadFormats, sportUrl, findSport,
+  currentGallerySlug,
+} from './data.js';
+import {
+  gsap, ScrollTrigger, $, $$, reduced, lenis,
+  splitChars, splitLines, initScroll, navScroll, cursor, menu, pageTransitions,
+} from './common.js';
+
+const PAGE = 24;
+const g = findGallery(currentGallerySlug());
+const all = buildGallery(g);
+const initialQ = (new URLSearchParams(location.search).get('q') || '').trim();
+const state = { tag: 'All', q: initialQ.toLowerCase(), list: all, shown: 0 };
+
+/* Sized stand-in URL for a photo; keeps the photo's own aspect. */
+const src = (p, w) => photo(p.id, w, `&h=${Math.round((w * p.h) / p.w)}`);
+
+/* ------------------------------------------------------------------ */
+/* Hero + meta                                                         */
+/* ------------------------------------------------------------------ */
+function renderHero() {
+  document.title = `${g.title} · ${g.meta} — Little Prexies`;
+  $('[data-ghero-img]').src = photo(g.img, 1800, '&w=2000');
+  $('[data-gtitle]').textContent = g.title;
+  $('[data-crumb-title]').textContent = g.title;
+  $('[data-crumb-sport]').textContent = g.sport;
+  $('[data-crumb-sport]').href = sportUrl(findSport(g.sport));
+  $('[data-gindex]').textContent = String(galleries.indexOf(g) + 1).padStart(2, '0');
+  $('[data-gmeta]').innerHTML = [
+    ['Sport', g.sport], ['Level', g.level], ['Date', g.date], ['Venue', g.venue], ['Photos', g.count],
+  ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  $('[data-year]').textContent = new Date().getFullYear();
+}
+
+function heroIntro() {
+  const title = $('[data-gtitle]');
+  // wrap each word in a mask so its letters rise from below
+  title.innerHTML = title.textContent.split(' ')
+    .map((w) => `<span class="wmask"><span class="w">${w}</span></span>`).join(' ');
+  const chars = $$('.w', title).flatMap(splitChars);
+  if (reduced) return;
+  const tl = gsap.timeline({ delay: 0.55, defaults: { ease: 'expo.out' } });
+  tl.from('[data-ghero-img]', { scale: 1.25, duration: 2.2 })
+    .from(chars, { yPercent: 110, duration: 1.3, stagger: 0.03 }, 0.2)
+    .from('.crumbs, .ghero__meta div, .ghero__actions .btn', { autoAlpha: 0, y: 24, duration: 1, stagger: 0.06 }, 0.5)
+    .from('[data-gindex]', { autoAlpha: 0, x: 60, duration: 1.4 }, 0.4);
+
+  gsap.to('[data-ghero-img]', {
+    yPercent: -12, ease: 'none',
+    scrollTrigger: { trigger: '[data-ghero]', start: 'top top', end: 'bottom top', scrub: true },
+  });
+  gsap.to('.ghero__inner', {
+    yPercent: -20, autoAlpha: 0.3, ease: 'none',
+    scrollTrigger: { trigger: '[data-ghero]', start: 'center center', end: 'bottom top', scrub: true },
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Filters + search                                                    */
+/* ------------------------------------------------------------------ */
+function renderFilters() {
+  if (initialQ) { $('[data-gsearch]').value = initialQ; state.list = all.filter(matches); }
+  const counts = Object.fromEntries(photoTags.map((t) => [t, all.filter((p) => typesOf(p).includes(t)).length]));
+  $('[data-gfilters]').innerHTML = ['All', ...photoTags].map((t) => `
+    <button class="fchip" role="tab" type="button" aria-selected="${t === state.tag}" data-tag="${t}">
+      ${t}<small>${t === 'All' ? all.length : counts[t]}</small>
+    </button>`).join('');
+  $$('.fchip').forEach((b) => b.addEventListener('click', () => {
+    state.tag = b.dataset.tag;
+    $$('.fchip').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    applyFilter();
+  }));
+
+  let t;
+  $('[data-gsearch]').addEventListener('input', (e) => {
+    clearTimeout(t);
+    t = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); applyFilter(); }, 180);
+  });
+}
+
+/* A photo can carry several jersey numbers and types (WordPress); stand-ins carry one. */
+const jerseysOf = (p) => p.jerseys || (p.jersey ? [p.jersey] : []);
+const typesOf = (p) => p.types || (p.tag ? [p.tag] : []);
+
+function matches(p) {
+  if (state.tag !== 'All' && !typesOf(p).includes(state.tag)) return false;
+  const q = state.q.replace(/^#/, '');
+  if (!q) return true;
+  if (/^\d+$/.test(q) && q.length <= 2) return jerseysOf(p).includes(String(+q));
+  return p.file.toLowerCase().includes(q) || typesOf(p).some((t) => t.toLowerCase().includes(q));
+}
+
+function applyFilter() {
+  state.list = all.filter(matches);
+  state.shown = 0;
+  $('[data-ggrid]').innerHTML = '';
+  appendPage();
+  ScrollTrigger.refresh();
+  if (lenis && window.scrollY > $('[data-gbar]').offsetTop) lenis.scrollTo('#photos', { offset: -70, duration: 0.8 });
+}
+
+/* ------------------------------------------------------------------ */
+/* Grid                                                                */
+/* ------------------------------------------------------------------ */
+function itemHTML(p, i) {
+  return `
+    <li class="gitem">
+      <button class="gitem__btn" type="button" data-i="${i}" data-cursor="view" aria-label="Open ${p.file}">
+        <img src="${src(p, 720)}" width="${p.w}" height="${p.h}" alt="${g.title}, ${p.tag.toLowerCase()} photo ${p.n}" loading="lazy" decoding="async">
+        <span class="gitem__over"><span class="gitem__name">${p.file}</span><span class="gitem__tag">#${p.jersey}</span></span>
+      </button>
+    </li>`;
+}
+
+function appendPage() {
+  const grid = $('[data-ggrid]');
+  const next = state.list.slice(state.shown, state.shown + PAGE);
+  const start = state.shown;
+  grid.insertAdjacentHTML('beforeend', next.map((p, k) => itemHTML(p, start + k)).join(''));
+  state.shown += next.length;
+
+  const els = $$('.gitem', grid).slice(start);
+  if (!reduced && els.length) {
+    gsap.set(els, { autoAlpha: 0, y: 60 });
+    ScrollTrigger.batch(els, {
+      start: 'top 95%', once: true,
+      onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, duration: 1, ease: 'expo.out', stagger: 0.06 }),
+    });
+  }
+
+  const total = state.list.length;
+  $('[data-gcount]').textContent = `${Math.min(state.shown, total)} of ${total} photo${total === 1 ? '' : 's'}`;
+  $('[data-gempty]').hidden = total > 0;
+  $('.gmore').hidden = state.shown >= total;
+  $('[data-gprogress]').style.width = `${total ? (state.shown / total) * 100 : 0}%`;
+  ScrollTrigger.refresh();
+}
+
+function gridEvents() {
+  $('[data-ggrid]').addEventListener('click', (e) => {
+    const b = e.target.closest('.gitem__btn');
+    if (b) openLightbox(+b.dataset.i);
+  });
+  $('[data-gmore]').addEventListener('click', appendPage);
+  // auto-load as the button comes into view
+  ScrollTrigger.create({
+    trigger: '.gmore', start: 'top bottom+=400',
+    onEnter: () => !$('.gmore').hidden && appendPage(),
+  });
+
+  $$('[data-density]').forEach((b) => b.addEventListener('click', () => {
+    $$('[data-density]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const grid = $('[data-ggrid]');
+    gsap.to(grid, {
+      autoAlpha: 0, duration: 0.25, onComplete: () => {
+        grid.style.setProperty('--cols', b.dataset.density);
+        ScrollTrigger.refresh();
+        gsap.to(grid, { autoAlpha: 1, duration: 0.4 });
+      },
+    });
+  }));
+}
+
+/* ------------------------------------------------------------------ */
+/* Lightbox                                                            */
+/* ------------------------------------------------------------------ */
+const lb = {
+  el: $('[data-lb]'), img: $('[data-lb-img]'), frame: $('[data-lb-frame]'), crop: $('[data-lb-crop]'),
+  dims: $('[data-lb-dims]'), i: 0, cropping: false,
+  ratio: null, out: null, rect: null, // crop state (rect in displayed-image px)
+};
+const cur = () => state.list[lb.i];
+
+function fmtMB(px) { return (px * 4.56e-7).toFixed(2); }
+
+function formatDims(p, f) {
+  if (!f.long) return [p.w, p.h];
+  const long = Math.max(p.w, p.h);
+  const k = Math.min(1, f.long / long); // never larger than the original
+  return [Math.round(p.w * k), Math.round(p.h * k)];
+}
+
+function updateDownload() {
+  const p = cur();
+  const f = downloadFormats[+$('[data-lb-format]').value];
+  const [w, h] = formatDims(p, f);
+  const mb = f.original ? fmtMB(w * h) : (w * h * 2.1e-7).toFixed(2);
+  $('[data-lb-size]').textContent = `${w} × ${h} / ${mb} MB`;
+  const link = $('[data-lb-download]');
+  if (p.download) {
+    // WordPress: the plugin's download endpoint (sizes made on first request, then cached)
+    link.href = `${p.download}${p.download.includes('?') ? '&' : '?'}size=${f.key}`;
+    link.setAttribute('download', '');
+    link.removeAttribute('target');
+  } else {
+    // Static build: a sized stand-in copy on Unsplash
+    const linkW = Math.min(w, 4000);
+    link.href = photo(p.id, linkW, `&h=${Math.round((linkW * p.h) / p.w)}&dl=${encodeURIComponent(p.file)}`);
+  }
+}
+
+function showPhoto(i, dir = 0) {
+  lb.i = (i + state.list.length) % state.list.length;
+  const p = cur();
+  $('[data-lb-count]').innerHTML = `<b>${p.n}</b> / ${String(state.list.length).padStart(3, '0')}`;
+  $('[data-lb-file]').textContent = p.file;
+  $('[data-lb-filename]').textContent = p.file;
+  updateDownload();
+
+  const next = new Image();
+  next.crossOrigin = 'anonymous';
+  next.src = src(p, 1800);
+  const swap = () => {
+    lb.img.src = next.src;
+    lb.img.alt = `${g.title}, photo ${p.n}`;
+    if (!reduced) gsap.fromTo(lb.img, { autoAlpha: 0, x: dir * 60, scale: 0.98 }, { autoAlpha: 1, x: 0, scale: 1, duration: 0.7, ease: 'expo.out' });
+    if (lb.cropping) requestAnimationFrame(resetCrop);
+  };
+  if (!reduced && dir) gsap.to(lb.img, { autoAlpha: 0, x: -dir * 40, duration: 0.2, onComplete: () => next.decode().then(swap, swap) });
+  else next.decode().then(swap, swap);
+  // warm the neighbours
+  [1, -1].forEach((d) => { const q = state.list[(lb.i + d + state.list.length) % state.list.length]; if (q) { const im = new Image(); im.src = src(q, 1800); } });
+}
+
+function openLightbox(i) {
+  lenis && lenis.stop();
+  lb.el.showModal();
+  setTab('download');
+  showPhoto(i);
+  if (!reduced) gsap.from('.lb__panel', { x: 60, autoAlpha: 0, duration: 0.8, ease: 'expo.out' });
+}
+function closeLightbox() {
+  lb.el.close();
+}
+
+function setTab(name) {
+  $$('[data-lb-tab]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.lbTab === name)));
+  $$('[data-lb-pane]').forEach((p) => { p.hidden = p.dataset.lbPane !== name; });
+  lb.cropping = name === 'crop';
+  lb.el.classList.toggle('is-cropping', lb.cropping);
+  lb.crop.hidden = !lb.cropping;
+  lb.dims.hidden = !lb.cropping;
+  if (lb.cropping) {
+    if (!lb.ratio && !lb.out) setAspect('original');
+    requestAnimationFrame(resetCrop);
+  }
+}
+
+/* ---------- crop ---------- */
+function imgBox() { return { w: lb.img.clientWidth, h: lb.img.clientHeight }; }
+
+function setAspect(kind) {
+  $$('[data-aspect]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.aspect === kind)));
+  const p = cur();
+  lb.out = null;
+  $('[data-lb-social]').value = '';
+  lb.ratio = kind === 'original' ? p.w / p.h : kind === 'custom' ? null : +kind;
+  resetCrop();
+}
+
+function setSocial(idx) {
+  if (idx === '') return setAspect('original');
+  const s = socialSizes[+idx];
+  $$('[data-aspect]').forEach((b) => b.setAttribute('aria-checked', 'false'));
+  lb.ratio = s.w / s.h;
+  lb.out = s;
+  resetCrop();
+}
+
+function resetCrop() {
+  if (!lb.cropping) return;
+  const { w, h } = imgBox();
+  if (!w) return;
+  const r = lb.ratio || (cur().w / cur().h);
+  let cw = w, ch = cw / r;
+  if (ch > h) { ch = h; cw = ch * r; }
+  if (!lb.ratio) { cw *= 0.8; ch *= 0.8; }
+  const target = { x: (w - cw) / 2, y: (h - ch) / 2, w: cw, h: ch };
+  if (lb.rect && !reduced) {
+    gsap.to(lb.rect, { ...target, duration: 0.6, ease: 'expo.inOut', onUpdate: drawCrop });
+  } else {
+    lb.rect = target; drawCrop();
+  }
+}
+
+function drawCrop() {
+  const r = lb.rect;
+  // the image is centred inside the frame
+  const ox = lb.img.offsetLeft, oy = lb.img.offsetTop;
+  Object.assign(lb.crop.style, { left: `${ox + r.x}px`, top: `${oy + r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
+  const p = cur();
+  const k = p.w / imgBox().w;
+  const sw = Math.round(r.w * k), sh = Math.round(r.h * k);
+  lb.dims.textContent = lb.out ? `${lb.out.w} × ${lb.out.h} px · ${lb.out.label}` : `${sw} × ${sh} px`;
+}
+
+function cropDrag() {
+  let mode = null, start, startRect;
+  lb.crop.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    mode = e.target.dataset.k || 'move';
+    start = { x: e.clientX, y: e.clientY };
+    startRect = { ...lb.rect };
+    lb.crop.setPointerCapture(e.pointerId);
+  });
+  lb.crop.addEventListener('pointermove', (e) => {
+    if (!mode) return;
+    const { w: W, h: H } = imgBox();
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    const r = { ...startRect };
+    if (mode === 'move') {
+      r.x = gsap.utils.clamp(0, W - r.w, startRect.x + dx);
+      r.y = gsap.utils.clamp(0, H - r.h, startRect.y + dy);
+    } else {
+      const west = mode.includes('w'), north = mode.includes('n');
+      // anchor is the opposite corner
+      const ax = west ? startRect.x + startRect.w : startRect.x;
+      const ay = north ? startRect.y + startRect.h : startRect.y;
+      let nw = gsap.utils.clamp(40, west ? ax : W - ax, startRect.w + (west ? -dx : dx));
+      let nh = gsap.utils.clamp(40, north ? ay : H - ay, startRect.h + (north ? -dy : dy));
+      if (lb.ratio) {
+        // keep aspect: follow whichever drag axis moved more, then fit inside bounds
+        if (Math.abs(dx) > Math.abs(dy)) nh = nw / lb.ratio; else nw = nh * lb.ratio;
+        const maxW = west ? ax : W - ax, maxH = north ? ay : H - ay;
+        if (nw > maxW) { nw = maxW; nh = nw / lb.ratio; }
+        if (nh > maxH) { nh = maxH; nw = nh * lb.ratio; }
+      }
+      r.w = nw; r.h = nh;
+      r.x = west ? ax - nw : ax;
+      r.y = north ? ay - nh : ay;
+    }
+    lb.rect = r;
+    drawCrop();
+  });
+  const end = () => { mode = null; };
+  lb.crop.addEventListener('pointerup', end);
+  lb.crop.addEventListener('pointercancel', end);
+}
+
+async function finishCrop() {
+  const p = cur();
+  const img = lb.img;
+  const k = img.naturalWidth / imgBox().w;
+  const r = lb.rect;
+  const sx = r.x * k, sy = r.y * k, sw = r.w * k, sh = r.h * k;
+  let ow = Math.round(sw), oh = Math.round(sh);
+  if (lb.out) { ow = lb.out.w; oh = lb.out.h; }
+  const canvas = document.createElement('canvas');
+  canvas.width = ow; canvas.height = oh;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  try {
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, ow, oh);
+    const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.92));
+    const a = document.createElement('a');
+    const suffix = lb.out ? lb.out.label.replace(/[^A-Za-z]+/g, '-') : 'crop';
+    a.download = p.file.replace(/\.jpg$/i, `_${suffix}.jpg`);
+    a.href = URL.createObjectURL(blob);
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(`Saved ${a.download}`);
+  } catch {
+    toast('This photo can’t be cropped in the browser. Try downloading it instead.');
+  }
+}
+
+function lightboxEvents() {
+  $('[data-lb-format]').innerHTML = downloadFormats.map((f, i) => `<option value="${i}">${f.label}</option>`).join('');
+  $('[data-lb-social]').innerHTML = '<option value="">None</option>' +
+    socialSizes.map((s, i) => `<option value="${i}">${s.label}</option>`).join('');
+
+  $('[data-lb-format]').addEventListener('change', updateDownload);
+  $('[data-lb-social]').addEventListener('change', (e) => setSocial(e.target.value));
+  $$('[data-aspect]').forEach((b) => b.addEventListener('click', () => setAspect(b.dataset.aspect)));
+  $$('[data-lb-tab]').forEach((t) => t.addEventListener('click', () => setTab(t.dataset.lbTab)));
+  $('[data-lb-close]').addEventListener('click', closeLightbox);
+  $('[data-lb-prev]').addEventListener('click', () => showPhoto(lb.i - 1, -1));
+  $('[data-lb-next]').addEventListener('click', () => showPhoto(lb.i + 1, 1));
+  $('[data-lb-crop-cancel]').addEventListener('click', () => setTab('download'));
+  $('[data-lb-crop-done]').addEventListener('click', finishCrop);
+  lb.el.addEventListener('close', () => { lenis && lenis.start(); lb.rect = null; });
+  lb.el.addEventListener('keydown', (e) => {
+    if (e.target.matches('select, input')) return;
+    if (e.key === 'ArrowRight' && !lb.cropping) showPhoto(lb.i + 1, 1);
+    if (e.key === 'ArrowLeft' && !lb.cropping) showPhoto(lb.i - 1, -1);
+  });
+  // swipe on touch
+  let sx = null;
+  $('[data-lb-stage]').addEventListener('pointerdown', (e) => { if (!lb.cropping && e.pointerType !== 'mouse') sx = e.clientX; });
+  $('[data-lb-stage]').addEventListener('pointerup', (e) => {
+    if (sx === null) return;
+    const dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 50) showPhoto(lb.i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  });
+  window.addEventListener('resize', () => { if (lb.cropping) { lb.rect = null; resetCrop(); } });
+  cropDrag();
+}
+
+/* ------------------------------------------------------------------ */
+/* Related, share, toast                                               */
+/* ------------------------------------------------------------------ */
+function renderRelated() {
+  const idx = galleries.indexOf(g);
+  const picks = [1, 2, 3].map((d) => galleries[(idx + d) % galleries.length]);
+  $('[data-related]').innerHTML = picks.map((r) => `
+    <article class="card">
+      <a class="card__media" href="${galleryUrl(r)}" data-cursor="view">
+        <img src="${photo(r.img, 900)}" alt="${r.title}: ${r.meta}" loading="lazy" decoding="async">
+        <span class="card__badge">${r.meta}</span>
+        <span class="card__count">${r.count}<small>Photos</small></span>
+      </a>
+      <h3 class="card__title"><a href="${galleryUrl(r)}">${r.title}</a></h3>
+      <div class="card__meta"><span>${r.date}</span><span>Open gallery →</span></div>
+    </article>`).join('');
+}
+
+let toastT;
+function toast(msg) {
+  const t = $('[data-toast]');
+  t.textContent = msg;
+  t.classList.add('is-on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('is-on'), 2600);
+}
+
+function share() {
+  $('[data-share]').addEventListener('click', async () => {
+    const data = { title: `${g.title} — Little Prexies`, url: location.href };
+    try {
+      if (navigator.share) await navigator.share(data);
+      else { await navigator.clipboard.writeText(location.href); toast('Gallery link copied'); }
+    } catch { /* user cancelled */ }
+  });
+}
+
+function scenes() {
+  $$('[data-split-lines]').forEach((el) => {
+    const lines = splitLines(el);
+    if (reduced) return;
+    gsap.from(lines, { yPercent: 105, duration: 1.3, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: el, start: 'top 85%' } });
+  });
+  if (reduced) return;
+  gsap.from('.related .card', {
+    y: 80, autoAlpha: 0, duration: 1.2, ease: 'expo.out', stagger: 0.1,
+    scrollTrigger: { trigger: '[data-related]', start: 'top 85%' },
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Boot                                                                */
+/* ------------------------------------------------------------------ */
+renderHero();
+renderFilters();
+renderRelated();
+menu();
+cursor();
+initScroll();
+navScroll();
+pageTransitions();
+await (document.fonts ? document.fonts.ready : Promise.resolve());
+heroIntro();
+appendPage();
+gridEvents();
+lightboxEvents();
+share();
+scenes();
