@@ -1,4 +1,4 @@
-import { photo, heroPhotos, sports, galleries, cropPresets, downloadSizes, galleryUrl } from './data.js';
+import { photo, heroPhotos, sports, galleries, cropPresets, downloadSizes, galleryUrl, sportUrl } from './data.js';
 import { createHeroGL } from './hero-gl.js';
 import {
   gsap, ScrollTrigger, $, $$, reduced, finePointer, lenis,
@@ -11,7 +11,7 @@ import {
 function renderContent() {
   $('[data-sports]').innerHTML = sports.map((s, i) => `
     <li class="sport-row" data-img="${photo(s.img, 700)}">
-      <a href="${galleryUrl(galleries.find((g) => g.sport === s.name) || galleries[0])}" data-cursor="view">
+      <a href="${sportUrl(s)}" data-cursor="view">
         <span class="sport-row__idx">${String(i + 1).padStart(2, '0')}</span>
         <span class="sport-row__name">${s.name}</span>
         <span class="sport-row__season">${s.season}</span>

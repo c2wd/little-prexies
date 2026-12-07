@@ -1,5 +1,5 @@
 import {
-  photo, galleries, findGallery, galleryUrl, buildGallery, photoTags, socialSizes, downloadFormats,
+  photo, galleries, findGallery, galleryUrl, buildGallery, photoTags, socialSizes, downloadFormats, sportUrl, findSport,
 } from './data.js';
 import {
   gsap, ScrollTrigger, $, $$, reduced, lenis,
@@ -23,6 +23,7 @@ function renderHero() {
   $('[data-gtitle]').textContent = g.title;
   $('[data-crumb-title]').textContent = g.title;
   $('[data-crumb-sport]').textContent = g.sport;
+  $('[data-crumb-sport]').href = sportUrl(findSport(g.sport));
   $('[data-gindex]').textContent = String(galleries.indexOf(g) + 1).padStart(2, '0');
   $('[data-gmeta]').innerHTML = [
     ['Sport', g.sport], ['Level', g.level], ['Date', g.date], ['Venue', g.venue], ['Photos', g.count],

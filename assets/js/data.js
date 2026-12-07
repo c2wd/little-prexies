@@ -30,19 +30,19 @@ export const heroPhotos = [
 ];
 
 export const sports = [
-  { name: 'Football',      season: 'Fall',   galleries: 38, img: '1760046994492-039d6663abaa' },
-  { name: 'Basketball',    season: 'Winter', galleries: 41, img: '1579487685737-e435a87b2518' },
-  { name: 'Volleyball',    season: 'Fall',   galleries: 22, img: '1547347298-4074fc3086f0' },
-  { name: 'Soccer',        season: 'Fall',   galleries: 29, img: '1770237711452-037a780f2a87' },
-  { name: 'Softball',      season: 'Spring', galleries: 18, img: '1774285712636-11b8e51d1287' },
-  { name: 'Baseball',      season: 'Spring', galleries: 24, img: '1624375664562-fff61869fe8f' },
-  { name: 'Track & Field', season: 'Spring', galleries: 15, img: '1726195221456-7e104a23bbff' },
-  { name: 'Wrestling',     season: 'Winter', galleries: 12, img: '1770772670002-0f4247fd3000' },
-  { name: 'Cheer & Dance', season: 'All Year', galleries: 27, img: '1786093471879-73ff8b4ba54c' },
+  { slug: 'football', name: 'Football',      season: 'Fall',   galleries: 38, img: '1760046994492-039d6663abaa' },
+  { slug: 'basketball', name: 'Basketball',    season: 'Winter', galleries: 41, img: '1579487685737-e435a87b2518' },
+  { slug: 'volleyball', name: 'Volleyball',    season: 'Fall',   galleries: 22, img: '1547347298-4074fc3086f0' },
+  { slug: 'soccer', name: 'Soccer',        season: 'Fall',   galleries: 29, img: '1770237711452-037a780f2a87' },
+  { slug: 'softball', name: 'Softball',      season: 'Spring', galleries: 18, img: '1774285712636-11b8e51d1287' },
+  { slug: 'baseball', name: 'Baseball',      season: 'Spring', galleries: 24, img: '1624375664562-fff61869fe8f' },
+  { slug: 'track-and-field', name: 'Track & Field', season: 'Spring', galleries: 15, img: '1726195221456-7e104a23bbff' },
+  { slug: 'wrestling', name: 'Wrestling',     season: 'Winter', galleries: 12, img: '1770772670002-0f4247fd3000' },
+  { slug: 'cheer-and-dance', name: 'Cheer & Dance', season: 'All Year', galleries: 27, img: '1786093471879-73ff8b4ba54c' },
 ];
 
-/* Galleries. The first six appear in the landing-page reel; every sport has at least one. */
-export const galleries = [
+/* Featured galleries. The first six appear in the landing-page reel; every sport has one. */
+const featured = [
   { slug: 'senior-night',        title: 'Senior Night',        sport: 'Football',      level: 'Varsity',       meta: 'Football · Varsity',     date: 'Oct 24, 2026', count: 412, venue: 'Home Stadium',        img: '1763494392794-a07d77898569' },
   { slug: 'section-semifinal',   title: 'Section Semifinal',   sport: 'Volleyball',    level: 'Varsity',       meta: 'Volleyball · Varsity',   date: 'Nov 02, 2026', count: 268, venue: 'Main Gym',            img: '1758119354171-f14f082c5e02' },
   { slug: 'homecoming-halftime', title: 'Homecoming Halftime', sport: 'Cheer & Dance', level: 'Varsity',       meta: 'Cheer & Dance',          date: 'Sep 26, 2026', count: 335, venue: 'Home Stadium',        img: '1589748263853-21d0bd847017' },
@@ -56,6 +56,8 @@ export const galleries = [
 
 export const galleryUrl = (g) => `gallery.html?g=${g.slug}`;
 export const findGallery = (slug) => galleries.find((g) => g.slug === slug) || galleries[0];
+export const sportUrl = (s) => `sports.html#${s.slug}`;
+export const findSport = (name) => sports.find((s) => s.name === name);
 
 /* Stand-in photo pools per sport (Unsplash IDs). */
 const pools = {
@@ -69,6 +71,41 @@ const pools = {
   'Wrestling': ['1770772670002-0f4247fd3000', '1541337082051-5959dbb57d5d', '1542468019-550cb643a5e3', '1533777528790-c6996cffa35e'],
   'Cheer & Dance': ['1786093471879-73ff8b4ba54c', '1589748263853-21d0bd847017', '1589748239338-afe695e833d3', '1705592341761-fdca5d1b7f2e', '1579488026639-1cad40ff2d47', '1734495394772-88be596b825a', '1537030870458-da79c9c4a534'],
 };
+
+/* Stand-in schedule: five more galleries per sport so the sports index has something to list. */
+const opponents = ['Ridgeview', 'Lakeside', 'Valley', 'Northgate', 'Hillcrest', 'Riverside', 'Westfield', 'Oak Hill'];
+const seasonMonths = { Fall: ['Sep', 'Oct', 'Nov'], Winter: ['Dec', 'Jan', 'Feb'], Spring: ['Mar', 'Apr', 'May'], 'All Year': ['Sep', 'Jan', 'Apr'] };
+const extraTitles = {
+  'Cheer & Dance': ['Competition Day', 'Pep Rally', 'Team Portraits', 'Showcase Night', 'Regionals'],
+  'Track & Field': ['Dual Meet vs. {o}', 'Relays at {o}', 'Team Portraits', 'Conference Championships', 'Distance Night'],
+  'Wrestling': ['Dual vs. {o}', 'Holiday Tournament', 'Team Portraits', 'Sectionals', 'Youth Open'],
+};
+const defaultTitles = ['vs. {o}', 'at {o}', 'Team & Individual Portraits', 'Playoffs: Round 1', 'Youth Clinic'];
+const levels = ['Varsity', 'JV', 'Varsity', 'Middle School', 'Youth'];
+
+function extraGalleries() {
+  const out = [];
+  sports.forEach((s, si) => {
+    const pool = pools[s.name];
+    (extraTitles[s.name] || defaultTitles).forEach((t, k) => {
+      const o = opponents[(si * 3 + k) % opponents.length];
+      const title = t.replace('{o}', o);
+      const level = t.includes('Youth') ? 'Youth' : levels[k];
+      const months = seasonMonths[s.season];
+      out.push({
+        slug: `${s.slug}-${title.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')}`,
+        title, sport: s.name, level, meta: `${s.name} · ${level}`,
+        date: `${months[(k + 1) % 3]} ${String(3 + ((si * 7 + k * 5) % 25)).padStart(2, '0')}, 2026`,
+        count: 90 + ((si * 37 + k * 61) % 280),
+        venue: t.startsWith('at') || t.includes(' at ') ? `${o} HS` : ['Home Stadium', 'Main Gym', 'North Field', 'Community Park'][k % 4],
+        img: pool[(k + 1) % pool.length],
+      });
+    });
+  });
+  return out;
+}
+
+export const galleries = [...featured, ...extraGalleries()];
 
 export const photoTags = ['Action', 'Sideline', 'Team', 'Portraits'];
 

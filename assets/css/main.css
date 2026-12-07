@@ -443,3 +443,6 @@ svg { width: 1em; height: 1em; }
 }
 .curtain.is-closed { transform: translateY(0); }
 .curtain__mark { width: 64px; height: 64px; color: var(--ink); }
+.nav__links a[aria-current="page"] { color: var(--bone); }
+.nav__links a[aria-current="page"]::after { transform: scaleX(1); }
+.sports__all { padding: 40px var(--pad) 0; }
