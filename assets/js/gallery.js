@@ -1,6 +1,6 @@
 import {
   photo, galleries, findGallery, galleryUrl, buildGallery, photoTags, socialSizes, downloadFormats, sportUrl, findSport,
-  currentGallerySlug, restBase,
+  currentGallerySlug,
 } from './data.js';
 import { favorites, follows, favKey, followKey, initSavedBadge } from './favorites.js';
 import {
@@ -376,8 +376,47 @@ function cropDrag() {
   lb.crop.addEventListener('pointercancel', end);
 }
 
+function saveBlob(blob, name) {
+  const a = document.createElement('a');
+  a.download = name;
+  a.href = URL.createObjectURL(blob);
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(`Saved ${name}`);
+}
+
 async function finishCrop() {
   const p = cur();
+  const suffix = lb.out ? lb.out.label.replace(/[^A-Za-z]+/g, '-') : 'crop';
+  const name = p.file.replace(/\.jpe?g$/i, '') + `_${suffix}.jpg`;
+
+  // WordPress: the server crops the full-size original and adds the watermark to the result,
+  // so it can't be cropped out. Only the crop box (as fractions of the photo) is sent.
+  if (p.crop) {
+    const { w, h } = imgBox();
+    const r = lb.rect;
+    const q = new URLSearchParams({
+      x: (r.x / w).toFixed(5), y: (r.y / h).toFixed(5),
+      w: Math.min(r.w / w, 1).toFixed(5), h: Math.min(r.h / h, 1).toFixed(5),
+      label: lb.out ? lb.out.label : 'Custom',
+    });
+    if (lb.out) { q.set('ow', lb.out.w); q.set('oh', lb.out.h); }
+    const btn = $('[data-lb-crop-done]');
+    btn.disabled = true;
+    toast('Preparing your crop…');
+    try {
+      const res = await fetch(`${p.crop}${p.crop.includes('?') ? '&' : '?'}${q}`);
+      if (!res.ok) throw new Error(res.status === 429 ? 'busy' : 'failed');
+      saveBlob(await res.blob(), name);
+    } catch (e) {
+      toast(e.message === 'busy' ? 'Lots of crops at once. Wait a minute and try again.' : 'That crop didn’t work. Try again, or download the photo instead.');
+    } finally {
+      btn.disabled = false;
+    }
+    return;
+  }
+
+  // Static build: crop the on-screen image in the browser.
   const img = lb.img;
   const k = img.naturalWidth / imgBox().w;
   const r = lb.rect;
@@ -391,18 +430,7 @@ async function finishCrop() {
   try {
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, ow, oh);
     const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.92));
-    const a = document.createElement('a');
-    const suffix = lb.out ? lb.out.label.replace(/[^A-Za-z]+/g, '-') : 'crop';
-    a.download = p.file.replace(/\.jpg$/i, `_${suffix}.jpg`);
-    a.href = URL.createObjectURL(blob);
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast(`Saved ${a.download}`);
-    // WordPress: count the crop in the download stats (no personal data is sent)
-    if (restBase && p.pid && navigator.sendBeacon) {
-      const kind = `crop:${lb.out ? lb.out.label : 'Custom'}`;
-      navigator.sendBeacon(`${restBase}stat`, new Blob([JSON.stringify({ photo: p.pid, kind })], { type: 'application/json' }));
-    }
+    saveBlob(blob, name);
   } catch {
     toast('This photo can’t be cropped in the browser. Try downloading it instead.');
   }

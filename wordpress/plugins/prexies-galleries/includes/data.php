@@ -43,7 +43,7 @@ function image_ref( int $attachment_id ): ?array {
 	return [
 		'grid' => $grid[0],
 		'view' => $view[0],
-		'full' => $full[0],
+		'full' => $view[0], // the clean original is never linked; w/h still give its true size
 		'w'    => (int) $full[1],
 		'h'    => (int) $full[2],
 	];
@@ -164,6 +164,7 @@ function photo_data( int $attachment_id, int $n ): ?array {
 		'jersey'   => $terms['jerseys'][0] ?? '',
 		'jerseys'  => $terms['jerseys'],
 		'download' => rest_url( 'prexies/v1/download/' . $attachment_id ),
+		'crop'     => rest_url( 'prexies/v1/crop/' . $attachment_id ),
 	];
 }
 

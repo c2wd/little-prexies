@@ -13,7 +13,8 @@
  *   define( 'PREXIES_S3_REMOVE_LOCAL', true );                         // optional; delete server copies once offloaded
  *
  * When configured, new gallery photos (original + sizes) are copied to the bucket and served from
- * PREXIES_S3_PUBLIC_URL. Downloads redirect to the bucket. Existing photos: Galleries → Storage,
+ * PREXIES_S3_PUBLIC_URL. The clean original goes under an unguessable "originals/<token>/" key and is
+ * never linked; the site only hands out watermarked copies (images.php). Downloads redirect to the bucket. Existing photos: Galleries → Storage,
  * or `wp prexies offload`.
  *
  * Hidden photos: their files move to an unguessable "hidden/<token>/" location (in the bucket and on
@@ -227,13 +228,17 @@ function offload_attachment( int $id ) {
 			continue;
 		}
 		$headers = [ 'Cache-Control' => 'public, max-age=31536000, immutable' ];
+		$key     = $rel;
 		if ( $rel === $original ) {
-			// Originals download as a file with the Lightroom name.
-			$headers['Content-Disposition'] = content_disposition( source_name( $id ) );
+			// The clean original: private key, never linked from the site.
+			$key = 'originals/' . wp_generate_password( 24, false ) . '/' . $rel;
 		}
-		$res = $s3->put_file( $rel, $path, $headers );
+		$res = $s3->put_file( $key, $path, $headers );
 		if ( is_wp_error( $res ) ) {
 			return $res;
+		}
+		if ( $rel === $original ) {
+			update_post_meta( $id, '_px_orig_key', $key );
 		}
 	}
 	update_post_meta( $id, '_px_s3', 1 );
@@ -334,7 +339,8 @@ function move_files( int $id, string $local_from, string $local_to, string $remo
 			}
 			rename( $src, $dst ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		}
-		if ( is_offloaded( $id ) && storage_enabled() ) {
+		$private_original = $rel === get_post_meta( $id, '_wp_attached_file', true ) && get_post_meta( $id, '_px_orig_key', true );
+		if ( is_offloaded( $id ) && storage_enabled() && ! $private_original ) { // the private original stays put
 			$s3  = new S3();
 			$res = $s3->copy( $remote_from . $rel, $remote_to . $rel );
 			if ( ! is_wp_error( $res ) ) {
@@ -358,10 +364,13 @@ add_action(
 		}
 		if ( is_offloaded( $id ) && storage_enabled() ) {
 			$s3 = new S3();
+			$original = (string) get_post_meta( $id, '_wp_attached_file', true );
 			foreach ( $rels as $rel ) {
-				$s3->delete( ( $token ? "hidden/$token/" : '' ) . $rel );
+				$s3->delete( $rel === $original ? original_key( $id ) : ( $token ? "hidden/$token/" : '' ) . $rel );
 			}
-			foreach ( array_filter( (array) get_post_meta( $id, '_px_dl_keys', true ) ) as $key ) {
+			$dl = array_filter( (array) get_post_meta( $id, '_px_dl_keys', true ) );
+			unset( $dl['_v'] );
+			foreach ( $dl as $key ) {
 				$s3->delete( $key );
 			}
 		}
@@ -374,62 +383,34 @@ add_action(
 /* ------------------------------------------------------------------ */
 
 /**
- * Public URL for a download of an offloaded photo. Originals are already in the bucket;
- * S/M/L/XL are made once (from the server copy, or fetched from the bucket), uploaded, and reused.
+ * Public URL for a download of an offloaded photo. Every size (original included) is made once from
+ * the clean original, watermarked, uploaded under an unguessable key, and reused until the watermark changes.
  */
-function remote_download_url( int $id, string $size, int $long_edge ) {
-	require_once ABSPATH . 'wp-admin/includes/file.php'; // wp_tempnam() outside wp-admin
-	$c   = storage_config();
-	$rel = (string) get_post_meta( $id, '_wp_attached_file', true );
-	if ( ! $long_edge ) {
-		return $c['public_url'] . '/' . $rel;
+function remote_download_url( int $id, string $size ) {
+	$c    = storage_config();
+	$keys = get_post_meta( $id, '_px_dl_keys', true );
+	$keys = is_array( $keys ) ? $keys : [];
+	if ( (int) ( $keys['_v'] ?? -1 ) !== wm_version() ) {
+		purge_remote_downloads( $id );
+		$keys = [];
 	}
-	$keys = array_filter( (array) get_post_meta( $id, '_px_dl_keys', true ) );
 	if ( ! empty( $keys[ $size ] ) ) {
 		return $c['public_url'] . '/' . $keys[ $size ];
 	}
-
-	[ $basedir ] = uploads_base();
-	$original    = $basedir . $rel;
-	$tmp_orig    = null;
-	if ( ! is_readable( $original ) ) {
-		$tmp_orig = wp_tempnam( 'prexies-orig' );
-		$got      = ( new S3() )->get_to_file( $rel, $tmp_orig );
-		if ( is_wp_error( $got ) ) {
-			wp_delete_file( $tmp_orig );
-			return $got;
-		}
-		$original = $tmp_orig;
+	$tmp  = work_dir() . 'dl-' . wp_generate_password( 16, false ) . '.jpg';
+	$made = make_download( $id, $size, $tmp );
+	if ( is_wp_error( $made ) ) {
+		wp_delete_file( $tmp );
+		return $made;
 	}
-	[ $w, $h ] = wp_getimagesize( $original ) ?: [ 0, 0 ];
-	if ( max( $w, $h ) <= $long_edge ) {
-		if ( $tmp_orig ) {
-			wp_delete_file( $tmp_orig );
-		}
-		return $c['public_url'] . '/' . $rel; // smaller than the size asked for: the original is it
-	}
-	$editor = wp_get_image_editor( $original );
-	if ( is_wp_error( $editor ) ) {
-		return $editor;
-	}
-	$editor->set_quality( $long_edge <= 1200 ? 82 : 85 );
-	$editor->resize( $long_edge, $long_edge, false );
-	$tmp   = wp_tempnam( 'prexies-dl' ) . '.jpg';
-	$saved = $editor->save( $tmp, 'image/jpeg' );
-	if ( $tmp_orig ) {
-		wp_delete_file( $tmp_orig );
-	}
-	if ( is_wp_error( $saved ) ) {
-		return $saved;
-	}
-	$key  = 'prexies-dl/' . $id . '-' . $size . '-' . wp_generate_password( 8, false ) . '.jpg';
-	$name = preg_replace( '/\.(jpe?g)$/i', "_{$size}.$1", source_name( $id ) );
-	$put  = ( new S3() )->put_file( $key, $saved['path'], [ 'Content-Type' => 'image/jpeg', 'Cache-Control' => 'public, max-age=31536000, immutable', 'Content-Disposition' => content_disposition( $name ) ] );
-	wp_delete_file( $saved['path'] );
+	$key = 'prexies-dl/' . $id . '-' . $size . '-' . wp_generate_password( 8, false ) . '.jpg';
+	$put = ( new S3() )->put_file( $key, $tmp, [ 'Content-Type' => 'image/jpeg', 'Cache-Control' => 'public, max-age=31536000, immutable', 'Content-Disposition' => content_disposition( download_name( $id, $size ) ) ] );
+	wp_delete_file( $tmp );
 	if ( is_wp_error( $put ) ) {
 		return $put;
 	}
 	$keys[ $size ] = $key;
+	$keys['_v']    = wm_version();
 	update_post_meta( $id, '_px_dl_keys', $keys );
 	return $c['public_url'] . '/' . $key;
 }
@@ -437,6 +418,7 @@ function remote_download_url( int $id, string $size, int $long_edge ) {
 /** Remove bucket download copies (when a photo is hidden). Called from purge_sized_copies(). */
 function purge_remote_downloads( int $id ): void {
 	$keys = array_filter( (array) get_post_meta( $id, '_px_dl_keys', true ) );
+	unset( $keys['_v'] );
 	if ( $keys && storage_enabled() ) {
 		$s3 = new S3();
 		foreach ( $keys as $key ) {

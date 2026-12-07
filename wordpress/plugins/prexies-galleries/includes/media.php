@@ -60,7 +60,10 @@ function attached_file_exists( string $rel ): bool {
 	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file' AND meta_value = %s LIMIT 1", $rel ) ); // phpcs:ignore WordPress.DB
 }
 
-/** Gallery photos get only our two sizes (WordPress normally makes 6+). */
+/**
+ * Gallery photos: WordPress makes only the admin thumbnail (it normally makes 6+ sizes). The grid and
+ * viewer sizes are made by images.php, watermarked.
+ */
 add_filter(
 	'intermediate_image_sizes_advanced',
 	function ( array $sizes, array $meta, int $attachment_id = 0 ): array {
@@ -68,7 +71,7 @@ add_filter(
 			return $sizes;
 		}
 		$keep = [];
-		foreach ( [ SIZE_GRID, SIZE_VIEW, 'thumbnail' ] as $name ) {
+		foreach ( [ 'thumbnail' ] as $name ) {
 			if ( isset( $sizes[ $name ] ) ) {
 				$keep[ $name ] = $sizes[ $name ];
 			}

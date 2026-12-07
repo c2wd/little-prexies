@@ -5,7 +5,8 @@
  *   galleries/{slug}/photos       photos in one gallery (filters: jersey, type)
  *   sports                        sports with counts and tile images
  *   photos?jersey=13,7&galleries= photos by jersey number across galleries (site search)
- *   download/{id}?size=S|M|L|XL|full|original   the file itself (sizes made on first request, then cached)
+ *   download/{id}?size=S|M|L|XL|full|original   the file itself, watermarked (made on first request, then cached)
+ *   crop/{id}?x&y&w&h[&ow&oh&label]             a crop of the original, watermarked (images.php)
  */
 
 namespace Prexies\Galleries;
@@ -121,7 +122,10 @@ function register_routes(): void {
 	);
 }
 
-/** Stream a photo at the requested size. Sizes are made once, then served from disk. */
+/**
+ * Stream a photo at the requested size. Every size, 'original' included, is made from the clean
+ * original with the watermark stamped on, once, then served from cache (server or bucket).
+ */
 function serve_download( \WP_REST_Request $r ) {
 	$id      = (int) $r['id'];
 	$gallery = attachment_gallery_id( $id );
@@ -129,12 +133,12 @@ function serve_download( \WP_REST_Request $r ) {
 		return new \WP_Error( 'not_found', 'Photo not available.', [ 'status' => 404 ] );
 	}
 
-	record_download( $id, (string) $r['size'] );
+	$size = (string) $r['size'];
+	record_download( $id, $size );
 
 	// Photos in the bucket: redirect there (sizes are made once and kept in the bucket).
 	if ( is_offloaded( $id ) && storage_enabled() ) {
-		$size = (string) $r['size'];
-		$url  = remote_download_url( $id, $size, DOWNLOAD_SIZES[ $size ] ?? 0 );
+		$url = remote_download_url( $id, $size );
 		if ( is_wp_error( $url ) ) {
 			return $url;
 		}
@@ -142,54 +146,29 @@ function serve_download( \WP_REST_Request $r ) {
 		exit;
 	}
 
-	$original = get_attached_file( $id );
-	if ( ! $original || ! is_readable( $original ) ) {
-		return new \WP_Error( 'not_found', 'File missing.', [ 'status' => 404 ] );
+	$file = sized_copy( $id, $size );
+	if ( is_wp_error( $file ) ) {
+		return $file;
 	}
-
-	$size = (string) $r['size'];
-	$file = $original;
-	$name = source_name( $id );
-
-	if ( isset( DOWNLOAD_SIZES[ $size ] ) ) {
-		$target = DOWNLOAD_SIZES[ $size ];
-		[ $w, $h ] = wp_getimagesize( $original ) ?: [ 0, 0 ];
-		if ( max( $w, $h ) > $target ) {
-			$cached = sized_copy( $id, $original, $size, $target );
-			if ( is_wp_error( $cached ) ) {
-				return $cached;
-			}
-			$file = $cached;
-		}
-		$name = preg_replace( '/\.(jpe?g)$/i', "_{$size}.$1", $name );
-	}
-
-	stream_file( $file, $name );
+	stream_file( $file, download_name( $id, $size ) );
 }
 
-/** uploads/prexies-dl/{id}-{size}-{mtime}.jpg, made with the image editor on first request. */
-function sized_copy( int $id, string $original, string $size, int $long_edge ) {
+/** uploads/prexies-dl/{id}-{size}-{mtime}-w{version}.jpg, made on first request. */
+function sized_copy( int $id, string $size ) {
+	$original = original_path( $id );
+	if ( is_wp_error( $original ) ) {
+		return $original;
+	}
 	$uploads = wp_upload_dir();
-	$dir     = trailingslashit( $uploads['basedir'] ) . 'prexies-dl';
-	$path    = sprintf( '%s/%d-%s-%d.jpg', $dir, $id, $size, (int) filemtime( $original ) );
+	$path    = sprintf( '%s/prexies-dl/%d-%s-%d-w%d.jpg', untrailingslashit( $uploads['basedir'] ), $id, $size, (int) filemtime( $original ), wm_version() );
 	if ( is_readable( $path ) ) {
 		return $path;
 	}
-	wp_mkdir_p( $dir );
-	$editor = wp_get_image_editor( $original );
-	if ( is_wp_error( $editor ) ) {
-		return $editor;
-	}
-	$editor->set_quality( $long_edge <= 1200 ? 82 : 85 );
-	$resized = $editor->resize( $long_edge, $long_edge, false );
-	if ( is_wp_error( $resized ) ) {
-		return $resized;
-	}
-	$saved = $editor->save( $path, 'image/jpeg' );
-	return is_wp_error( $saved ) ? $saved : $saved['path'];
+	$made = make_download( $id, $size, $path );
+	return is_wp_error( $made ) ? $made : $path;
 }
 
-/** Remove cached sizes for a photo (used when it's hidden or deleted). */
+/** Remove cached sizes for a photo (used when it's hidden, deleted or re-watermarked). */
 function purge_sized_copies( int $id ): void {
 	purge_remote_downloads( $id );
 	$uploads = wp_upload_dir();
@@ -199,16 +178,20 @@ function purge_sized_copies( int $id ): void {
 }
 add_action( 'delete_attachment', fn( $id ) => purge_sized_copies( (int) $id ) );
 
-function stream_file( string $file, string $download_name ): void {
+/** Send a file as a download and stop. $temporary files (crops) are deleted after sending. */
+function stream_file( string $file, string $download_name, bool $temporary = false ): void {
 	$ascii = preg_replace( '/[^\x20-\x7E]|["\\\\]/', '_', $download_name );
 	header( 'Content-Type: image/jpeg' );
 	header( 'Content-Length: ' . filesize( $file ) );
 	header( 'Content-Disposition: attachment; filename="' . $ascii . '"; filename*=UTF-8\'\'' . rawurlencode( $download_name ) );
-	header( 'Cache-Control: public, max-age=31536000' );
+	header( 'Cache-Control: ' . ( $temporary ? 'private, no-store' : 'public, max-age=31536000' ) );
 	header( 'X-Content-Type-Options: nosniff' );
 	while ( ob_get_level() ) {
 		ob_end_clean();
 	}
 	readfile( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	if ( $temporary ) {
+		wp_delete_file( $file );
+	}
 	exit;
 }

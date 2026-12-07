@@ -47,6 +47,7 @@ npm run wp -- prexies import wp-content/prexies-dev/fixtures --title="Senior Nig
 npm run wp -- prexies offload          # move existing photos to the storage bucket
 npm run wp -- prexies storage-test     # check the bucket
 npm run wp -- prexies suggest --gallery=senior-night   # read jersey numbers with Claude (needs an API key)
+npm run wp -- prexies watermark        # remake display images after changing Galleries → Watermark
 ```
 
 The plugin's PHP dependencies (the official Anthropic SDK, for jersey suggestions) live in a git-ignored `vendor/`: run `npm run plugin:deps` after cloning (uses Composer's Docker image). Everything else works without it.
@@ -130,7 +131,8 @@ wordpress/plugins/prexies-galleries/   the plugin: galleries, sports/levels/seas
                                        chunked uploads + bulk tagging, Lightroom keyword import, GPS stripping,
                                        on-demand download sizes, REST API (/wp-json/prexies/v1/...),
                                        contact form + removal queue, R2/S3 storage, download stats,
-                                       Claude jersey suggestions, `wp prexies` commands
+                                       Claude jersey suggestions, watermarking + server-side crops,
+                                       `wp prexies` commands
 wordpress/themes/little-prexies/       the theme: hand-written head/nav/footer/functions.php around page parts
                                        generated from the static pages (scripts/build-theme.mjs)
 ```

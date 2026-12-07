@@ -80,9 +80,9 @@ The plugin is kept separate from the theme, so the content survives a redesign.
   - `prexies-grid`: 720 px long edge
   - `prexies-view`: 1800 px long edge
 
-  All other WordPress sizes are switched off for these attachments (filter `intermediate_image_sizes_advanced` when the parent is a `prexies_gallery`). That's about 70% less processing and disk.
-- **Download sizes, made on demand:** `GET /prexies/v1/download/{id}?size=S|M|L|XL|original`. The resize happens with `WP_Image_Editor` on first request and is then cached. Long edges: S 600, M 1200, L 2400, XL 4800. The response sets `Content-Disposition: attachment` with the original filename.
-- **Social crops:** these stay client-side (canvas), as in the current gallery page. That needs the images served from the site's own domain or with CORS headers.
+  All other WordPress sizes are switched off for these attachments (filter `intermediate_image_sizes_advanced` when the parent is a `prexies_gallery`; WordPress makes only the small admin thumbnail). The two display sizes are made by the plugin, watermarked (see [Watermarking](#watermarking)).
+- **Download sizes, made on demand:** `GET /prexies/v1/download/{id}?size=S|M|L|XL|full|original`. Each is made from the clean original, watermarked, on first request and then cached. Long edges: S 600, M 1200, L 2400, XL 4800. The response sets `Content-Disposition: attachment` with the original filename.
+- **Social crops:** made on the server (`GET /prexies/v1/crop/{id}`) from the full-size original, watermarked after cropping. The static GitHub Pages build still crops in the browser.
 - <a id="hosting"></a>**Web hosting:** a managed WordPress host (e.g. Cloudways, SiteGround GrowBig, Kinsta) with an upload limit of at least 64 MB, SSH/WP-CLI access and PHP 8.2+. Photos don't live on the host, so it doesn't need much disk.
 - **Photo storage:** offload uploads to **Cloudflare R2** with a media-offload plugin that supports R2 (R2 speaks the S3 API; confirm R2 support in the plugin's current version before buying). Serve them from a subdomain like `photos.<domain>` through the Cloudflare CDN, which needs the domain's DNS on Cloudflare (free plan).
 - **Backups:** R2 is not the only copy. Keep the Lightroom originals on a local drive **plus** one cold cloud backup (Backblaze B2, or S3 Glacier Deep Archive at about $1/TB-month).
@@ -184,13 +184,37 @@ What Phase 2 testing found and fixed:
 
 ### Phase 3 as built
 
-- **Download stats.** Each download (S/M/L/XL/original) and each social crop is counted per photo, per size, per day, in a small table (`wp_prexies_downloads`). No visitor data is stored (no IPs, no cookies); downloads by logged-in editors and obvious bots aren't counted. Shown in a **Downloads** box on each gallery, a column on the galleries list, a "downloads this week" dashboard widget, and a ↓ count on each photo card.
+- **Download stats.** Each download (S/M/L/XL/original) and each social crop is counted per photo, per size, per day, in a small table (`wp_prexies_downloads`). No visitor data is stored (no IPs, no cookies; the crop limit below keeps a hashed address for one minute); downloads by logged-in editors and obvious bots aren't counted. Shown in a **Downloads** box on each gallery, a column on the galleries list, a "downloads this week" dashboard widget, and a ↓ count on each photo card.
 - **Favorites and followed athletes.** Visitors heart photos (grid and lightbox) and follow an athlete (sport + jersey #) from the lightbox. Everything is saved in their own browser (localStorage): no accounts, nothing on the server. The **Favorites** page (`/favorites/`, `noindex`) shows followed athletes' newest photos across that sport's galleries (with a "new games" badge), the saved photos, and a share link that someone else can open and save. A heart in the nav shows the count. Gallery links accept `?photo=012` to open a photo directly.
 - **Jersey-number suggestions (Claude API).** Uses the official Anthropic PHP SDK (`npm run plugin:deps` installs it; requests go through WordPress's HTTP API, no Guzzle). Off until `PREXIES_ANTHROPIC_API_KEY` is set in wp-config.php. New photos without a jersey keyword are read in the background (WP-Cron); there's also **Suggest jersey numbers** in the Photos panel and `wp prexies suggest`. Suggestions show on each card with **Accept** / **✕** and a bulk **Accept suggestions**; nothing is tagged until accepted. Opponents' numbers and low-confidence guesses are dropped; a `PREXIES_AI_TEAM_HINT` (e.g. "The Prexies wear red and black.") helps tell teams apart.
   - Model: `claude-haiku-5-5` (Claude Haiku 5.5) by default (change with `PREXIES_AI_MODEL`), low effort, structured JSON output. Haiku has no server-side refusal fallback, so a declined photo is just marked "refused" and left for manual tagging; if the model is switched to Opus/Sonnet, the server-side fallback is turned on automatically. Sends the 1800 px viewer copy.
   - Rough cost: about $0.0004 per photo on Claude Haiku 5.5 (measured: ~3,500 tokens in, ~80 out), about $15 for a 40,000-photo season if every photo needs it. Photos already tagged from Lightroom keywords aren't sent. (Opus 5.5 would be roughly 40× that, about $400.) Live test: about 90% of suggestions were correct, so Haiku stays; suggestions are still reviewed before tagging. If accuracy drops (new uniforms, night games), Opus is one `PREXIES_AI_MODEL` setting away.
   - **Privacy:** photos of students are sent to Anthropic's API for this. Check this fits the school's photo policy before turning it on.
   - Tested offline: real SDK requests against canned responses (normal, refusal, repeated 429). Then run live on a real gallery (about 90% correct).
+### Watermarking
+<a id="watermarking"></a>
+
+Added 2026-12-07. Lightroom no longer adds the watermark: export clean JPEGs, and the site stamps the mark onto every image it shows or hands out, **after** any crop, so it can't be cropped out.
+
+- **Settings:** Galleries → **Watermark**. A PNG with transparency, position (corners or center), size (mark width as % of the photo's short side, default 22%), opacity (default 70%), margin. Live preview on the newest gallery photo.
+- **Where it's applied:**
+  - the grid (720) and viewer (1800) images, made at upload;
+  - every download (S/M/L/XL/full/original), made on first request and cached;
+  - every crop: the browser sends only the crop box (fractions of the photo) and the output size. The server crops the full-size original, resizes, stamps the mark in the corner of the result, and sends it (`private, no-store`, not cached). Crops are sharper than before (from the original, not the 1800 px viewer copy).
+- **The clean original is never linked.** In the bucket it lives at `originals/<random token>/…` and no page or API returns that key. The site's image data no longer includes the original's URL (`full` now points at the viewer image). Hiding a photo moves its public sizes; the private original stays put. Deleting a photo deletes it.
+  - Optional hardening on Cloudflare: a WAF rule that blocks `/originals/*` on the photos domain (the server reads originals through the S3 API, not the public URL).
+  - When photos are kept on the web server too (`PREXIES_S3_REMOVE_LOCAL` off), `uploads/galleries/.htaccess` refuses any image that isn't a generated size (Apache; tested). On **Nginx**, add the equivalent (two regex locations, in this order: the first match wins):
+    ```nginx
+    location ~* ^/wp-content/uploads/galleries/.*-\d+x\d+(-w\d+)?\.(jpe?g|png|webp)$ { }  # generated sizes
+    location ~* ^/wp-content/uploads/galleries/.*\.(jpe?g|png|webp)$ { return 403; }      # originals
+    ```
+    Or keep `PREXIES_S3_REMOVE_LOCAL` on.
+- **Changing the watermark:** saving new settings bumps a version. Downloads and crops use the new mark right away; the grid/viewer images are remade with **Update existing photos** on the Watermark page or `wp prexies watermark` (about 1–2 s a photo). New files get new names (`…-1800x1200-w2.jpg`), so the CDN never serves a stale copy; old files and cached downloads are deleted.
+- **Already-uploaded photos with the Lightroom watermark baked in** will show two marks: re-export them clean and upload again.
+- **Abuse limit:** crops are made per request, so each visitor gets 30 a minute (a hashed address in a one-minute transient, nothing stored long term). Logged-in editors aren't limited.
+- **Server needs:** Imagick (preferred) or GD. GD holds 4 bytes a pixel in memory, so a 24 MP original needs about 100 MB and a 45 MP one about 180 MB: with GD, give PHP 512 MB for image work (`WP_MAX_MEMORY_LIMIT`). Originals fetched from the bucket are cached in the server's temp folder for an hour, so a run of crops on one photo downloads it once.
+- **Tested locally** (wp-env + SeaweedFS), with both Imagick (website) and GD (WP-CLI): uploads, the 24-photo update run, hide/show, delete, every download size, social and custom crops (checked against a labelled grid photo), the lightbox crop button, and the Apache rule.
+
 - **WP/LR Sync:** evaluated, not adopted for now. See [wplr-sync-evaluation.md](wplr-sync-evaluation.md).
 
 ## Open items
@@ -198,5 +222,6 @@ What Phase 2 testing found and fixed:
 - Choose a web host. The requirements are under [Hosting](#hosting), plus Imagick or 256–512 MB PHP memory for resizing. Photo storage is decided: Cloudflare R2.
 - Do the R2 setup steps above once the web host and domain are chosen.
 - Jersey suggestions: confirm with the school that sending photos to the Claude API is OK, and add the API key to the live site's wp-config.php.
+- Watermark: upload the real logo PNG (Galleries → Watermark), turn off the watermark in the Lightroom export preset, and re-export any galleries that already have it baked in.
 - Set up a cold backup of originals (Backblaze B2 or S3 Glacier Deep Archive).
 - Decide whether JV and freshman galleries share a season page with varsity or get their own filters by default.

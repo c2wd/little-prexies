@@ -257,6 +257,45 @@ class CLI {
 		WP_CLI::success( sprintf( '%d numbers found. Tokens: %s in, %s out.', $found, number_format( $in ), number_format( $out ) ) );
 	}
 
+	/**
+	 * Remake photos' grid and viewer images with the current watermark (Galleries → Watermark), move
+	 * originals in the bucket to their private location, and clear cached downloads.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--all]
+	 * : Redo every gallery photo, not just those made with older settings.
+	 *
+	 * [--limit=<n>]
+	 * : Stop after this many photos.
+	 *
+	 * @when after_wp_load
+	 */
+	public function watermark( array $args, array $assoc ): void {
+		if ( Utils\get_flag_value( $assoc, 'all', false ) ) {
+			global $wpdb;
+			$ids = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT a.ID FROM {$wpdb->posts} a JOIN {$wpdb->posts} g ON g.ID = a.post_parent AND g.post_type = %s WHERE a.post_type = 'attachment' AND a.post_mime_type LIKE 'image/%%' ORDER BY a.ID", CPT ) ) ); // phpcs:ignore WordPress.DB
+			$lim = (int) ( $assoc['limit'] ?? 0 );
+			$ids = $lim > 0 ? array_slice( $ids, 0, $lim ) : $ids;
+		} else {
+			$ids = pending_watermark_ids( (int) ( $assoc['limit'] ?? -1 ) );
+		}
+		WP_CLI::log( sprintf( '%d photos to update (%s, %s).', count( $ids ), wm_active() ? 'watermark v' . wm_version() : 'no watermark set', image_lib() ) );
+		$progress = Utils\make_progress_bar( 'Updating', count( $ids ) );
+		$failed   = 0;
+		foreach ( $ids as $id ) {
+			$res = apply_watermark( $id );
+			if ( is_wp_error( $res ) ) {
+				++$failed;
+				WP_CLI::warning( "#$id: " . $res->get_error_message() );
+			}
+			$progress->tick();
+		}
+		$progress->finish();
+		bust_cache();
+		$failed ? WP_CLI::warning( "$failed failed." ) : WP_CLI::success( 'Done.' );
+	}
+
 	/** Existing gallery from --gallery, or a new draft from --title and friends. */
 	private function resolve_gallery( array $assoc, bool $dry ): int {
 		if ( ! empty( $assoc['gallery'] ) ) {
