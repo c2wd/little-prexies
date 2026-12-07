@@ -70,7 +70,7 @@
       <a href="how-it-works.html">How it works</a>
       <a href="contact.html">Contact</a>
     </nav>
-    <a class="btn btn--sm btn--red" href="#find">
+    <a class="btn btn--sm btn--red" href="search.html">
       <span>Find your athlete</span><svg><use href="#arrow"/></svg>
     </a>
     <button class="nav__menu" aria-label="Open menu" data-menu-toggle><span></span><span></span></button>
@@ -100,10 +100,10 @@
           Game-day galleries for high school &amp; youth sports.<br>
           <em>Every snap. Every sprint. Every senior night.</em>
         </p>
-        <form class="search" role="search" data-fade onsubmit="return false">
-          <label class="sr-only" for="hero-search">Search athletes, teams or schools</label>
+        <form class="search" role="search" data-fade action="search.html" method="get">
+          <label class="sr-only" for="hero-search">Search galleries, sports or jersey numbers</label>
           <svg class="search__icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg>
-          <input id="hero-search" type="search" placeholder="Search a name, team, or jersey #" autocomplete="off">
+          <input id="hero-search" name="q" type="search" placeholder="Search a team, sport or jersey #" autocomplete="off">
           <button class="btn btn--red" type="submit"><span>Search</span><svg><use href="#arrow"/></svg></button>
         </form>
       </div>
@@ -222,10 +222,10 @@
           <span data-cta-line>your</span>
           <span data-cta-line class="outline">athlete.</span>
         </h2>
-        <form class="search search--xl" role="search" onsubmit="return false">
-          <label class="sr-only" for="cta-search">Search athletes, teams or schools</label>
+        <form class="search search--xl" role="search" action="search.html" method="get">
+          <label class="sr-only" for="cta-search">Search galleries, sports or jersey numbers</label>
           <svg class="search__icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg>
-          <input id="cta-search" type="search" placeholder="Name, team, school or jersey #" autocomplete="off">
+          <input id="cta-search" name="q" type="search" placeholder="Sport, opponent, event or jersey #" autocomplete="off">
           <button class="btn btn--light" type="submit"><span>Search galleries</span><svg><use href="#arrow"/></svg></button>
         </form>
       </div>

@@ -32,6 +32,7 @@ index.html            landing page; each section is commented with its future WP
 how-it-works.html     how it works: scroll-driven steps, game-day clock, schools & leagues, FAQ
 downloads.html        download guide: size guide, size picker, social crops, print guide, usage, FAQ
 contact.html          contact: quick-route cards, topic-aware form with validation (?topic=booking|removal|game)
+search.html           search results: jersey-number photo search + galleries, sports, help (search.html?q=...)
 galleries.html        galleries index: search, sport/level filters, sort, grid/list views, grouped by month (state in the URL)
 sports.html           sports index: season filter, sport tiles, latest galleries per sport (sports.html#<sport>)
 gallery.html          inner page: one gallery (gallery.html?g=<slug>) with filters, lightbox, download + crop
@@ -40,6 +41,7 @@ assets/css/gallery.css  gallery page only
 assets/css/sports.css   sports index only
 assets/css/galleries.css  galleries index only
 assets/css/pages.css      how-it-works, downloads, contact
+assets/css/search.css     search results only
 assets/js/data.js     sports, galleries, crop presets, download sizes, photo IDs
 assets/js/hero-gl.js  Three.js hero
 assets/js/common.js   shared: smooth scroll, nav, cursor, menu, page-transition curtain
@@ -48,6 +50,7 @@ assets/js/gallery.js  gallery page: grid, filters/search, lightbox, download + c
 assets/js/how.js      how it works: sticky story, clock line
 assets/js/downloads.js  downloads: size boxes, picker, crop shapes, print table
 assets/js/contact.js  contact form: topics, extra fields, validation, success state (no backend yet)
+assets/js/search.js   search: query parsing (jersey numbers + words), tabs, result groups
 assets/js/galleries.js  galleries index: filters, URL state, grid/list, hover preview
 assets/js/sports.js   sports index: season filter (GSAP Flip), per-sport sections
 ```

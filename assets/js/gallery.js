@@ -9,7 +9,8 @@ import {
 const PAGE = 24;
 const g = findGallery(new URLSearchParams(location.search).get('g'));
 const all = buildGallery(g);
-const state = { tag: 'All', q: '', list: all, shown: 0 };
+const initialQ = (new URLSearchParams(location.search).get('q') || '').trim();
+const state = { tag: 'All', q: initialQ.toLowerCase(), list: all, shown: 0 };
 
 /* Sized stand-in URL for a photo; keeps the photo's own aspect. */
 const src = (p, w) => photo(p.id, w, `&h=${Math.round((w * p.h) / p.w)}`);
@@ -58,6 +59,7 @@ function heroIntro() {
 /* Filters + search                                                    */
 /* ------------------------------------------------------------------ */
 function renderFilters() {
+  if (initialQ) { $('[data-gsearch]').value = initialQ; state.list = all.filter(matches); }
   const counts = Object.fromEntries(photoTags.map((t) => [t, all.filter((p) => p.tag === t).length]));
   $('[data-gfilters]').innerHTML = ['All', ...photoTags].map((t) => `
     <button class="fchip" role="tab" type="button" aria-selected="${t === state.tag}" data-tag="${t}">

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search — Little Prexies</title>
+  <meta name="description" content="Search Little Prexies galleries, sports and photos by jersey number.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0b0c">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/search.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/index.js",
+      "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/",
+      "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs"
+    }
+  }
+  </script>
+  <script type="module" src="assets/js/search.js"></script>
+</head>
+<body class="page-search">
+
+  <div class="curtain is-closed" aria-hidden="true"><svg class="curtain__mark"><use href="#crest"/></svg></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="crest" viewBox="0 0 64 64">
+      <path d="M32 2 62 32 32 62 2 32Z" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="M32 10 54 32 32 54 10 32Z" fill="currentColor" opacity=".14"/>
+      <path d="M22 20h4v20h8v4H22Z M36 20h7.5a7 7 0 0 1 0 14H40v10h-4Zm4 4v6h3.5a3 3 0 0 0 0-6Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-crop" viewBox="0 0 24 24">
+      <path d="M6 2v16h16M2 6h16v16" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24">
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="m5 5 14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24">
+      <circle cx="18" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+  </svg>
+
+  <div class="cursor" aria-hidden="true"><span class="cursor__label">View</span></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ========== HEADER ========== (WP: header.php) -->
+  <header class="nav" data-nav>
+    <a class="nav__brand" href="index.html" aria-label="Little Prexies home">
+      <svg class="nav__crest"><use href="#crest"/></svg>
+      <span class="nav__word">Little<b>Prexies</b></span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="sports.html">Sports</a>
+      <a href="galleries.html">Galleries</a>
+      <a href="downloads.html">Downloads</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <a class="btn btn--sm btn--red" href="search.html">
+      <span>Find your athlete</span><svg><use href="#arrow"/></svg>
+    </a>
+    <button class="nav__menu" aria-label="Open menu" data-menu-toggle><span></span><span></span></button>
+  </header>
+
+  <main id="top">
+
+    <!-- ========== SEARCH HERO ========== (WP: search.php) -->
+    <section class="shead">
+      <nav class="crumbs" aria-label="Breadcrumb" data-hero-fade>
+        <a href="index.html">Home</a><span>/</span><span aria-current="page">Search</span>
+      </nav>
+      <form class="sbox" role="search" action="search.html" method="get" data-sform data-hero-fade>
+        <label class="sr-only" for="s-q">Search Little Prexies</label>
+        <input id="s-q" name="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" data-sq>
+        <button class="sbox__go" type="submit" aria-label="Search"><svg><use href="#arrow"/></svg></button>
+        <span class="sbox__line" aria-hidden="true"></span>
+      </form>
+      <p class="shead__hint" data-hero-fade>Try a jersey number like <button type="button" data-suggest="#13">#13</button>, a sport like <button type="button" data-suggest="Football">Football</button>, an opponent like <button type="button" data-suggest="Ridgeview">Ridgeview</button>, or combine them: <button type="button" data-suggest="volleyball 7">volleyball 7</button>.</p>
+    </section>
+
+    <!-- ========== TABS ========== -->
+    <div class="stabs" data-stabs-wrap>
+      <div class="stabs__summary" aria-live="polite" data-summary></div>
+      <div class="stabs__list" role="tablist" aria-label="Result types" data-stabs></div>
+    </div>
+
+    <!-- ========== RESULTS ========== -->
+    <div class="sres" data-sres>
+      <section class="sgroup" data-group="photos" aria-labelledby="sg-photos">
+        <header class="sgroup__head"><h2 id="sg-photos">Photos</h2><span data-n="photos"></span></header>
+        <p class="sgroup__note" data-photos-note></p>
+        <ul class="sphotos" data-photos></ul>
+        <div class="sgroup__more"><button class="btn btn--ghost" type="button" data-more-photos><span>Show more photos</span><svg><use href="#arrow"/></svg></button></div>
+      </section>
+
+      <section class="sgroup" data-group="sports" aria-labelledby="sg-sports">
+        <header class="sgroup__head"><h2 id="sg-sports">Sports</h2><span data-n="sports"></span></header>
+        <ul class="ssports" data-sports></ul>
+      </section>
+
+      <section class="sgroup" data-group="galleries" aria-labelledby="sg-galleries">
+        <header class="sgroup__head"><h2 id="sg-galleries">Galleries</h2><span data-n="galleries"></span></header>
+        <div class="sgals" data-galleries></div>
+        <div class="sgroup__more"><button class="btn btn--ghost" type="button" data-more-galleries><span>Show more galleries</span><svg><use href="#arrow"/></svg></button></div>
+      </section>
+
+      <section class="sgroup" data-group="help" aria-labelledby="sg-help">
+        <header class="sgroup__head"><h2 id="sg-help">Help</h2><span data-n="help"></span></header>
+        <ul class="shelp" data-help></ul>
+      </section>
+    </div>
+
+    <!-- ========== EMPTY / START STATES ========== -->
+    <section class="sempty" data-empty hidden>
+      <b class="sempty__big" aria-hidden="true">0</b>
+      <h2 data-empty-title>No results.</h2>
+      <p data-empty-text></p>
+      <div class="sempty__chips" data-empty-chips></div>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER ========== (WP: footer.php) -->
+  <footer class="footer">
+    <div class="footer__top">
+      <div class="footer__col">
+        <svg class="footer__crest"><use href="#crest"/></svg>
+        <p>High school &amp; youth sports photography.<br>Proud little sibling of the Prexies.</p>
+      </div>
+      <div class="footer__col">
+        <h4>Explore</h4>
+        <a href="sports.html">Sports</a><a href="galleries.html">Galleries</a><a href="downloads.html">Downloads</a><a href="how-it-works.html">How it works</a>
+      </div>
+      <div class="footer__col">
+        <h4>Help</h4>
+        <a href="contact.html">Contact</a><a href="contact.html?topic=removal#message">Photo removal request</a><a href="#">Usage &amp; licensing</a><a href="#">Log in</a>
+      </div>
+      <div class="footer__col">
+        <h4>Follow</h4>
+        <a href="#">Instagram</a><a href="#">Facebook</a><a href="#">X / Twitter</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© <span data-year>2026</span> Little Prexies</span>
+      <span>Development preview: stand-in photography via Unsplash</span>
+    </div>
+  </footer>
+
+</body>
+</html>
