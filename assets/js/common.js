@@ -123,4 +123,70 @@ export function pageTransitions() {
   window.addEventListener('pageshow', (e) => { if (e.persisted) gsap.set(curtain, { yPercent: 100 }); });
 }
 
+/* ---------- inner-page hero: letters rise, then the fades ---------- */
+export function heroIn({ words = '[data-hero-word]', fades = '[data-hero-fade]', delay = 0.55 } = {}) {
+  const chars = $$(words).flatMap(splitChars);
+  if (reduced) return null;
+  return gsap.timeline({ delay, defaults: { ease: 'expo.out' } })
+    .from(chars, { yPercent: 110, duration: 1.4, stagger: 0.035 })
+    .from(fades, { autoAlpha: 0, y: 24, duration: 1, stagger: 0.08 }, 0.4);
+}
+
+/* ---------- generic scroll reveals ---------- */
+export function reveals() {
+  $$('[data-split-lines]').forEach((el) => {
+    const lines = splitLines(el);
+    if (!reduced) gsap.from(lines, { yPercent: 105, duration: 1.3, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: el, start: 'top 85%' } });
+  });
+  if (reduced) return;
+  // [data-reveal] children rise in as their parent enters
+  $$('[data-reveal]').forEach((group) => {
+    gsap.from(group.children, {
+      autoAlpha: 0, y: 50, duration: 1.1, ease: 'expo.out', stagger: 0.08,
+      scrollTrigger: { trigger: group, start: 'top 85%' },
+    });
+  });
+  const word = $('[data-footer-word]');
+  if (word) {
+    gsap.from(word, { yPercent: 60, autoAlpha: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.footer', start: 'top 75%' } });
+  }
+  const year = $('[data-year]');
+  if (year) year.textContent = new Date().getFullYear();
+}
+
+/* ---------- FAQ accordion (one open at a time, animated height) ---------- */
+export function accordion(root = document) {
+  $$('.faq__item', root).forEach((item) => {
+    const btn = $('.faq__q', item);
+    const panel = $('.faq__a', item);
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      $$('.faq__item', root).forEach((other) => {
+        if (other === item) return;
+        const ob = $('.faq__q', other);
+        if (ob.getAttribute('aria-expanded') === 'true') {
+          ob.setAttribute('aria-expanded', 'false');
+          gsap.to($('.faq__a', other), { height: 0, duration: reduced ? 0 : 0.5, ease: 'expo.inOut', onComplete() { this.targets()[0].hidden = true; } });
+        }
+      });
+      btn.setAttribute('aria-expanded', String(!open));
+      if (open) {
+        gsap.to(panel, { height: 0, duration: reduced ? 0 : 0.5, ease: 'expo.inOut', onComplete: () => { panel.hidden = true; ScrollTrigger.refresh(); } });
+      } else {
+        panel.hidden = false;
+        gsap.fromTo(panel, { height: 0 }, { height: 'auto', duration: reduced ? 0 : 0.6, ease: 'expo.inOut', onComplete: () => ScrollTrigger.refresh() });
+      }
+    });
+  });
+}
+
+/* ---------- boot shared chrome for an inner page ---------- */
+export function bootChrome() {
+  menu();
+  cursor();
+  initScroll();
+  navScroll();
+  pageTransitions();
+}
+
 export { gsap, ScrollTrigger };

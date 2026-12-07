@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Downloads — Little Prexies</title>
+  <meta name="description" content="Download sizes, social crop presets and a print guide for Little Prexies photos.">
+  <meta name="theme-color" content="#0b0b0c">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/index.js",
+      "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/",
+      "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs"
+    }
+  }
+  </script>
+  <script type="module" src="assets/js/downloads.js"></script>
+</head>
+<body class="page-downloads">
+
+  <div class="curtain is-closed" aria-hidden="true"><svg class="curtain__mark"><use href="#crest"/></svg></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="crest" viewBox="0 0 64 64">
+      <path d="M32 2 62 32 32 62 2 32Z" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="M32 10 54 32 32 54 10 32Z" fill="currentColor" opacity=".14"/>
+      <path d="M22 20h4v20h8v4H22Z M36 20h7.5a7 7 0 0 1 0 14H40v10h-4Zm4 4v6h3.5a3 3 0 0 0 0-6Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-crop" viewBox="0 0 24 24">
+      <path d="M6 2v16h16M2 6h16v16" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24">
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="m5 5 14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24">
+      <circle cx="18" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+  </svg>
+
+  <div class="cursor" aria-hidden="true"><span class="cursor__label">View</span></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ========== HEADER ========== (WP: header.php) -->
+  <header class="nav" data-nav>
+    <a class="nav__brand" href="index.html" aria-label="Little Prexies home">
+      <svg class="nav__crest"><use href="#crest"/></svg>
+      <span class="nav__word">Little<b>Prexies</b></span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="sports.html">Sports</a>
+      <a href="galleries.html">Galleries</a>
+      <a href="downloads.html" aria-current="page">Downloads</a>
+      <a href="how-it-works.html">How it works</a>
+    </nav>
+    <a class="btn btn--sm btn--red" href="index.html#find">
+      <span>Find your athlete</span><svg><use href="#arrow"/></svg>
+    </a>
+    <button class="nav__menu" aria-label="Open menu" data-menu-toggle><span></span><span></span></button>
+  </header>
+
+  <main id="top">
+
+    <!-- ========== HERO ========== (WP: page-downloads.php) -->
+    <section class="phero">
+      <div class="phero__inner">
+        <nav class="crumbs" aria-label="Breadcrumb" data-hero-fade>
+          <a href="index.html">Home</a><span>/</span><span aria-current="page">Downloads</span>
+        </nav>
+        <h1 class="phero__title">
+          <span class="phero__line"><span data-hero-word>Yours to</span></span>
+          <span class="phero__line"><span class="outline" data-hero-word>keep.</span></span>
+        </h1>
+        <div class="phero__foot">
+          <p class="phero__lede" data-hero-fade>Every photo comes in five sizes and fifteen social crops. Here's how to choose the right one for a text, a post, or a print for the wall.</p>
+          <a class="btn btn--red" href="#picker" data-hero-fade><span>What size do I need?</span><svg><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+      <div class="phero__ghost" aria-hidden="true">XL</div>
+    </section>
+
+    <!-- ========== SIZE GUIDE ========== -->
+    <section class="sizes2">
+      <header class="section-head section-head--split">
+        <div>
+          <div class="eyebrow"><span>01</span> Five sizes</div>
+          <h2 class="section-title" data-split-lines>Small to<br><span class="outline">poster.</span></h2>
+        </div>
+        <p class="section-sub">Sizes are measured on the long edge. Originals come straight off the camera, typically 4000 × 6000 px.</p>
+      </header>
+      <div class="sizes2__wrap">
+        <div class="sizes2__viz" aria-hidden="true" data-size-viz>
+          <img data-size-img alt="">
+          <span class="sizes2__box" data-box="Original"><em>Original</em></span>
+          <span class="sizes2__box" data-box="XL"><em>XL</em></span>
+          <span class="sizes2__box" data-box="L"><em>L</em></span>
+          <span class="sizes2__box" data-box="M"><em>M</em></span>
+          <span class="sizes2__box" data-box="S"><em>S</em></span>
+        </div>
+        <ul class="sizes2__list" data-size-list></ul>
+      </div>
+    </section>
+
+    <!-- ========== PICKER ========== -->
+    <section class="picker" id="picker">
+      <header class="section-head">
+        <div class="eyebrow"><span>02</span> What size do I need?</div>
+        <h2 class="section-title" data-split-lines>Tell us where<br><span class="outline">it's going.</span></h2>
+      </header>
+      <div class="picker__grid">
+        <div class="picker__uses" role="radiogroup" aria-label="Where will the photo be used?" data-uses></div>
+        <div class="picker__result" aria-live="polite" data-result>
+          <span class="picker__label">Download</span>
+          <b class="picker__size" data-r-size>M</b>
+          <span class="picker__px" data-r-px>1200 px</span>
+          <p class="picker__why" data-r-why></p>
+          <span class="picker__how" data-r-how></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SOCIAL CROPS ========== -->
+    <section class="crops">
+      <header class="section-head section-head--split">
+        <div>
+          <div class="eyebrow"><span>03</span> Social crops</div>
+          <h2 class="section-title" data-split-lines>Fifteen<br><span class="outline">shapes.</span></h2>
+        </div>
+        <p class="section-sub">Open any photo, switch to the Crop tab and pick a preset. The frame locks to that shape, and you drag it to where you want it. Your crop saves at the exact pixels each platform asks for.</p>
+      </header>
+      <ul class="crops__grid" data-crops></ul>
+    </section>
+
+    <!-- ========== PRINT GUIDE ========== -->
+    <section class="prints">
+      <header class="section-head">
+        <div class="eyebrow"><span>04</span> Print guide</div>
+        <h2 class="section-title" data-split-lines>Sharp on<br><span class="outline">the wall.</span></h2>
+      </header>
+      <div class="prints__table" role="table" aria-label="Print sizes and the download to use">
+        <div class="prints__row prints__row--head" role="row">
+          <span role="columnheader">Print</span><span role="columnheader">Pixels at 300 dpi</span><span role="columnheader">Download</span><span role="columnheader">Good for</span>
+        </div>
+        <div data-prints></div>
+      </div>
+      <p class="prints__note">Tip: print shops crop to the paper shape. If the framing matters, crop it yourself first with the Custom aspect.</p>
+    </section>
+
+    <!-- ========== HOW TO ========== -->
+    <section class="howto">
+      <header class="section-head">
+        <div class="eyebrow"><span>05</span> Step by step</div>
+        <h2 class="section-title" data-split-lines>Three taps.</h2>
+      </header>
+      <ol class="howto__steps" data-reveal>
+        <li>
+          <div class="mock mock--grid" aria-hidden="true"><i></i><i></i><i class="is-hot"></i><i></i><i></i><i></i></div>
+          <span class="howto__n">01</span><h3>Open the photo</h3><p>Tap any thumbnail in a gallery to open the full-screen viewer.</p>
+        </li>
+        <li>
+          <div class="mock mock--panel" aria-hidden="true"><span>Image format</span><b>JPEG - L (2400 px) <em>▾</em></b><span>Image size</span><code>1600 × 2400 / 0.81 MB</code></div>
+          <span class="howto__n">02</span><h3>Pick a size</h3><p>Choose a size from the Image format menu, or switch to Crop for a social size.</p>
+        </li>
+        <li>
+          <div class="mock mock--btn" aria-hidden="true"><b>↓ Download</b></div>
+          <span class="howto__n">03</span><h3>Download</h3><p>Hit Download. On a phone, save it to Photos from the share sheet.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ========== USAGE ========== -->
+    <section class="usage">
+      <header class="section-head">
+        <div class="eyebrow"><span>06</span> Usage &amp; sharing</div>
+        <h2 class="section-title" data-split-lines>Share it<br><span class="outline">loud.</span></h2>
+      </header>
+      <div class="usage__cols" data-reveal>
+        <div class="usage__col usage__col--yes">
+          <h3>Go for it</h3>
+          <ul>
+            <li>Post to your own social accounts. Tag us so we can cheer too.</li>
+            <li>Print for home, grandparents and the scrapbook.</li>
+            <li>Use for recruiting profiles and highlight pages.</li>
+            <li>Text and email to family and teammates.</li>
+          </ul>
+        </div>
+        <div class="usage__col usage__col--no">
+          <h3>Please don't</h3>
+          <ul>
+            <li>Sell the photos or use them in ads or merchandise.</li>
+            <li>Remove credit when reposting someone else's athlete.</li>
+            <li>Use another family's photos without asking them.</li>
+            <li>Upload full galleries to other photo sites.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== FAQ ========== -->
+    <section class="faq">
+      <header class="section-head">
+        <div class="eyebrow"><span>FAQ</span> Download questions</div>
+        <h2 class="section-title" data-split-lines>Still<br><span class="outline">stuck?</span></h2>
+      </header>
+      <div class="faq__list">
+        <div class="faq__item">
+          <h3><button class="faq__q" type="button" aria-expanded="false">What's the difference between "Original file" and "JPEG - original size"?<i></i></button></h3>
+          <div class="faq__a" hidden><p>The original file is exactly what came off the camera after editing. JPEG - original size is the same pixel dimensions, re-saved as a smaller JPEG, which is easier to text or email.</p></div>
+        </div>
+        <div class="faq__item">
+          <h3><button class="faq__q" type="button" aria-expanded="false">Where did my download go on my phone?<i></i></button></h3>
+          <div class="faq__a" hidden><p>On iPhone it goes to the Files app (Downloads). Open it and tap Share → Save Image to move it into Photos. On Android it goes to the Downloads folder and shows up in Google Photos under Library.</p></div>
+        </div>
+        <div class="faq__item">
+          <h3><button class="faq__q" type="button" aria-expanded="false">Why does my Instagram post look cropped?<i></i></button></h3>
+          <div class="faq__a" hidden><p>Instagram trims photos that don't match its shapes. Use the Instagram Portrait (4:5) or Square crop before posting, and nothing gets cut off.</p></div>
+        </div>
+        <div class="faq__item">
+          <h3><button class="faq__q" type="button" aria-expanded="false">Which size should I send to a print shop?<i></i></button></h3>
+          <div class="faq__a" hidden><p>Use the print guide above. When in doubt, send the original. Bigger is never worse for printing.</p></div>
+        </div>
+        <div class="faq__item">
+          <h3><button class="faq__q" type="button" aria-expanded="false">Can I download a whole gallery at once?<i></i></button></h3>
+          <div class="faq__a" hidden><p>Not yet. For now, photos download one at a time so you can pick the size and crop you want for each.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== CTA ========== -->
+    <section class="pcta">
+      <div class="pcta__inner">
+        <h2 class="pcta__title">Go get<br><span class="outline">the shot.</span></h2>
+        <div class="pcta__actions">
+          <a class="btn btn--light" href="galleries.html"><span>Browse galleries</span><svg><use href="#arrow"/></svg></a>
+          <a class="btn btn--ghost" href="how-it-works.html"><span>How it works</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER ========== (WP: footer.php) -->
+  <footer class="footer">
+    <div class="footer__top">
+      <div class="footer__col">
+        <svg class="footer__crest"><use href="#crest"/></svg>
+        <p>High school &amp; youth sports photography.<br>Proud little sibling of the Prexies.</p>
+      </div>
+      <div class="footer__col">
+        <h4>Explore</h4>
+        <a href="sports.html">Sports</a><a href="galleries.html">Galleries</a><a href="downloads.html">Downloads</a><a href="how-it-works.html">How it works</a>
+      </div>
+      <div class="footer__col">
+        <h4>Help</h4>
+        <a href="#">Contact</a><a href="#">Photo removal request</a><a href="#">Usage &amp; licensing</a><a href="#">Log in</a>
+      </div>
+      <div class="footer__col">
+        <h4>Follow</h4>
+        <a href="#">Instagram</a><a href="#">Facebook</a><a href="#">X / Twitter</a>
+      </div>
+    </div>
+    <div class="footer__word" aria-hidden="true" data-footer-word>Little Prexies</div>
+    <div class="footer__bottom">
+      <span>© <span data-year>2026</span> Little Prexies</span>
+      <span>Development preview: stand-in photography via Unsplash</span>
+    </div>
+  </footer>
+
+</body>
+</html>
