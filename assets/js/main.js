@@ -1,15 +1,9 @@
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger.js';
-import Lenis from 'lenis';
-import { photo, heroPhotos, sports, galleries, cropPresets, downloadSizes } from './data.js';
+import { photo, heroPhotos, sports, galleries, cropPresets, downloadSizes, galleryUrl } from './data.js';
 import { createHeroGL } from './hero-gl.js';
-
-gsap.registerPlugin(ScrollTrigger);
-
-const $ = (s, c = document) => c.querySelector(s);
-const $$ = (s, c = document) => [...c.querySelectorAll(s)];
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+import {
+  gsap, ScrollTrigger, $, $$, reduced, finePointer, lenis,
+  splitChars, splitWords, splitLines, initScroll, navScroll, cursor, menu, pageTransitions,
+} from './common.js';
 
 /* ------------------------------------------------------------------ */
 /* Render data-driven sections                                         */
@@ -17,7 +11,7 @@ const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matc
 function renderContent() {
   $('[data-sports]').innerHTML = sports.map((s, i) => `
     <li class="sport-row" data-img="${photo(s.img, 700)}">
-      <a href="#galleries" data-cursor="view">
+      <a href="${galleryUrl(galleries.find((g) => g.sport === s.name) || galleries[0])}" data-cursor="view">
         <span class="sport-row__idx">${String(i + 1).padStart(2, '0')}</span>
         <span class="sport-row__name">${s.name}</span>
         <span class="sport-row__season">${s.season}</span>
@@ -25,9 +19,9 @@ function renderContent() {
       </a>
     </li>`).join('');
 
-  $('[data-reel-track]').innerHTML = galleries.map((g) => `
+  $('[data-reel-track]').innerHTML = galleries.slice(0, 6).map((g) => `
     <article class="card">
-      <a class="card__media" href="#find" data-cursor="view">
+      <a class="card__media" href="${galleryUrl(g)}" data-cursor="view">
         <img src="${photo(g.img, 900)}" alt="${g.title}: ${g.meta}" loading="lazy" decoding="async">
         <span class="card__badge">${g.meta}</span>
         <span class="card__count">${g.count}<small>Photos</small></span>
@@ -61,48 +55,6 @@ function renderContent() {
 function ratioLabel(p) {
   if (p.label === 'Facebook Cover') return '820×312';
   return `${p.w}:${p.h}`;
-}
-
-/* ------------------------------------------------------------------ */
-/* Text splitting (tiny, dependency-free)                              */
-/* ------------------------------------------------------------------ */
-function splitChars(el) {
-  const text = el.textContent;
-  el.innerHTML = [...text].map((c) => `<span class="char">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
-  return $$('.char', el);
-}
-function splitWords(el) {
-  const words = el.textContent.trim().split(/\s+/);
-  el.innerHTML = words.map((w) => `<span class="word">${w}</span>`).join(' ');
-  return $$('.word', el);
-}
-function splitLines(el) {
-  const parts = el.innerHTML.split(/<br\s*\/?>/i);
-  el.innerHTML = parts.map((p) => `<span class="line-mask"><span class="line">${p.trim()}</span></span>`).join('');
-  return $$('.line', el);
-}
-
-/* ------------------------------------------------------------------ */
-/* Smooth scroll                                                       */
-/* ------------------------------------------------------------------ */
-let lenis = null;
-function initScroll(onVelocity) {
-  if (reduced) return;
-  lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
-  lenis.on('scroll', (e) => { ScrollTrigger.update(); onVelocity && onVelocity(e.velocity); });
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
-  lenis.stop();
-
-  $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
-    const id = a.getAttribute('href');
-    if (id.length < 2) return;
-    const target = $(id);
-    if (!target) return;
-    e.preventDefault();
-    $('[data-nav]').classList.remove('is-open');
-    lenis.scrollTo(target, { offset: id === '#top' ? 0 : -20, duration: 1.6 });
-  }));
 }
 
 /* ------------------------------------------------------------------ */
@@ -170,16 +122,6 @@ function scenes(gl) {
       onUpdate: (s) => gl.setScroll(s.progress),
     });
   }
-
-  // Nav: frosted after the hero, hides on scroll down
-  const nav = $('[data-nav]');
-  ScrollTrigger.create({
-    start: 80, end: 'max',
-    onUpdate: (s) => {
-      nav.classList.toggle('is-scrolled', s.scroll() > 80);
-      if (!nav.classList.contains('is-open')) nav.classList.toggle('is-hidden', s.direction === 1 && s.scroll() > 600);
-    },
-  });
 
   // Manifesto: words light up as you read
   const words = splitWords($('[data-words]'));
@@ -348,26 +290,6 @@ function cropDemo() {
   window.addEventListener('resize', () => apply(current, true));
 }
 
-/* ------------------------------------------------------------------ */
-/* Cursor + menu                                                       */
-/* ------------------------------------------------------------------ */
-function cursor() {
-  if (!finePointer) return;
-  const c = $('.cursor');
-  const xTo = gsap.quickTo(c, 'x', { duration: 0.25, ease: 'power3' });
-  const yTo = gsap.quickTo(c, 'y', { duration: 0.25, ease: 'power3' });
-  window.addEventListener('pointermove', (e) => { xTo(e.clientX); yTo(e.clientY); });
-  document.addEventListener('pointerover', (e) => {
-    const view = e.target.closest('[data-cursor="view"]');
-    const link = e.target.closest('a, button, input');
-    c.classList.toggle('is-view', !!view);
-    c.classList.toggle('is-link', !view && !!link);
-  });
-}
-function menu() {
-  const nav = $('[data-nav]');
-  $('[data-menu-toggle]').addEventListener('click', () => nav.classList.toggle('is-open'));
-}
 
 /* ------------------------------------------------------------------ */
 /* Boot                                                                */
@@ -384,7 +306,9 @@ const gl = createHeroGL(
 );
 if (!gl) progress = 1;
 
-initScroll((v) => gl && gl.setVelocity(v));
+initScroll({ onVelocity: (v) => gl && gl.setVelocity(v), startStopped: true });
+navScroll();
+pageTransitions();
 
 await (document.fonts ? document.fonts.ready : Promise.resolve());
 

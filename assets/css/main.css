@@ -435,3 +435,11 @@ svg { width: 1em; height: 1em; }
   .grain { display: none; }
   .manifesto__text .word { opacity: 1; }
 }
+
+/* ---------- Page transition curtain (shared) ---------- */
+.curtain {
+  position: fixed; inset: 0; z-index: 99; background: var(--red);
+  display: grid; place-items: center; transform: translateY(100%); pointer-events: none;
+}
+.curtain.is-closed { transform: translateY(0); }
+.curtain__mark { width: 64px; height: 64px; color: var(--ink); }

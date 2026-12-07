@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gallery — Little Prexies</title>
+  <meta name="description" content="Game-day photo gallery. Find your athlete, crop for social, and download in any size.">
+  <meta name="theme-color" content="#0b0b0c">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/gallery.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/index.js",
+      "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/",
+      "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs"
+    }
+  }
+  </script>
+  <script type="module" src="assets/js/gallery.js"></script>
+</head>
+<body class="page-gallery">
+
+  <div class="curtain is-closed" aria-hidden="true"><svg class="curtain__mark"><use href="#crest"/></svg></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="crest" viewBox="0 0 64 64">
+      <path d="M32 2 62 32 32 62 2 32Z" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="M32 10 54 32 32 54 10 32Z" fill="currentColor" opacity=".14"/>
+      <path d="M22 20h4v20h8v4H22Z M36 20h7.5a7 7 0 0 1 0 14H40v10h-4Zm4 4v6h3.5a3 3 0 0 0 0-6Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-crop" viewBox="0 0 24 24">
+      <path d="M6 2v16h16M2 6h16v16" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24">
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="m5 5 14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24">
+      <circle cx="18" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+  </svg>
+
+  <div class="cursor" aria-hidden="true"><span class="cursor__label">View</span></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ========== HEADER ========== (WP: header.php) -->
+  <header class="nav" data-nav>
+    <a class="nav__brand" href="index.html" aria-label="Little Prexies home">
+      <svg class="nav__crest"><use href="#crest"/></svg>
+      <span class="nav__word">Little<b>Prexies</b></span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="index.html#sports">Sports</a>
+      <a href="index.html#galleries">Galleries</a>
+      <a href="index.html#tools">Downloads</a>
+      <a href="index.html#how">How it works</a>
+    </nav>
+    <a class="btn btn--sm btn--red" href="index.html#find">
+      <span>Find your athlete</span><svg><use href="#arrow"/></svg>
+    </a>
+    <button class="nav__menu" aria-label="Open menu" data-menu-toggle><span></span><span></span></button>
+  </header>
+
+  <main id="top">
+
+    <!-- ========== GALLERY HERO ========== (WP: single-gallery.php → template-parts/gallery-hero.php) -->
+    <section class="ghero" data-ghero>
+      <div class="ghero__media" aria-hidden="true"><img data-ghero-img alt=""></div>
+      <div class="ghero__inner">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="index.html">Home</a><span>/</span>
+          <a href="index.html#sports" data-crumb-sport>Sport</a><span>/</span>
+          <span aria-current="page" data-crumb-title>Gallery</span>
+        </nav>
+        <h1 class="ghero__title" data-gtitle>Gallery</h1>
+        <dl class="ghero__meta" data-gmeta></dl>
+        <div class="ghero__actions">
+          <a class="btn btn--red" href="#photos"><span>Browse photos</span><svg><use href="#arrow"/></svg></a>
+          <button class="btn btn--ghost" type="button" data-share><svg><use href="#i-share"/></svg><span>Share gallery</span></button>
+        </div>
+      </div>
+      <div class="ghero__index" aria-hidden="true" data-gindex>01</div>
+    </section>
+
+    <!-- ========== TOOLBAR ========== -->
+    <div class="gbar" data-gbar id="photos">
+      <form class="gbar__search" role="search" onsubmit="return false">
+        <label class="sr-only" for="g-search">Find by jersey number, tag or filename</label>
+        <svg class="search__icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg>
+        <input id="g-search" type="search" placeholder="Jersey #, tag or filename" autocomplete="off" data-gsearch>
+      </form>
+      <div class="gbar__filters" role="tablist" aria-label="Filter photos" data-gfilters></div>
+      <div class="gbar__right">
+        <span class="gbar__count" data-gcount aria-live="polite"></span>
+        <div class="gbar__density" role="group" aria-label="Grid size">
+          <button type="button" aria-pressed="false" data-density="2" aria-label="Large thumbnails"><i></i><i></i></button>
+          <button type="button" aria-pressed="true" data-density="3" aria-label="Medium thumbnails"><i></i><i></i><i></i></button>
+          <button type="button" aria-pressed="false" data-density="5" aria-label="Small thumbnails"><i></i><i></i><i></i><i></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PHOTO GRID ========== (WP: loop over gallery attachments) -->
+    <section class="ggrid-wrap">
+      <ul class="ggrid" data-ggrid style="--cols:3"></ul>
+      <p class="gempty" data-gempty hidden>No photos match that search. Try a different jersey number or tag.</p>
+      <div class="gmore">
+        <button class="btn btn--ghost" type="button" data-gmore><span>Load more photos</span><svg><use href="#arrow"/></svg></button>
+        <span class="gmore__progress"><i data-gprogress></i></span>
+      </div>
+    </section>
+
+    <!-- ========== MORE GALLERIES ========== -->
+    <section class="related">
+      <header class="section-head">
+        <div class="eyebrow"><span>Next up</span> More from the season</div>
+        <h2 class="section-title" data-split-lines>Keep<br><span class="outline">scrolling</span></h2>
+      </header>
+      <div class="related__grid" data-related></div>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER ========== (WP: footer.php) -->
+  <footer class="footer">
+    <div class="footer__top">
+      <div class="footer__col">
+        <svg class="footer__crest"><use href="#crest"/></svg>
+        <p>High school &amp; youth sports photography.<br>Proud little sibling of the Prexies.</p>
+      </div>
+      <div class="footer__col">
+        <h4>Explore</h4>
+        <a href="index.html#sports">Sports</a><a href="index.html#galleries">Galleries</a><a href="index.html#tools">Downloads</a><a href="index.html#how">How it works</a>
+      </div>
+      <div class="footer__col">
+        <h4>Help</h4>
+        <a href="#">Contact</a><a href="#">Photo removal request</a><a href="#">Usage &amp; licensing</a><a href="#">Log in</a>
+      </div>
+      <div class="footer__col">
+        <h4>Follow</h4>
+        <a href="#">Instagram</a><a href="#">Facebook</a><a href="#">X / Twitter</a>
+      </div>
+    </div>
+    <div class="footer__word" aria-hidden="true" data-footer-word>Little Prexies</div>
+    <div class="footer__bottom">
+      <span>© <span data-year>2026</span> Little Prexies</span>
+      <span>Development preview: stand-in photography via Unsplash</span>
+    </div>
+  </footer>
+
+  <!-- ========== LIGHTBOX ========== (WP: template-parts/lightbox.php) -->
+  <dialog class="lb" data-lb aria-label="Photo viewer">
+    <div class="lb__top">
+      <span class="lb__count" data-lb-count>001 / 412</span>
+      <span class="lb__file" data-lb-file>filename.jpg</span>
+      <button class="lb__icon" type="button" data-lb-close aria-label="Close viewer"><svg><use href="#i-close"/></svg></button>
+    </div>
+
+    <div class="lb__stage" data-lb-stage>
+      <button class="lb__nav lb__nav--prev" type="button" data-lb-prev aria-label="Previous photo"><svg><use href="#arrow"/></svg></button>
+      <div class="lb__frame" data-lb-frame>
+        <img class="lb__img" data-lb-img alt="" crossorigin="anonymous">
+        <div class="lb__crop" data-lb-crop hidden>
+          <i class="h h1"></i><i class="h h2"></i><i class="v v1"></i><i class="v v2"></i>
+          <b class="k k1" data-k="nw"></b><b class="k k2" data-k="ne"></b><b class="k k3" data-k="sw"></b><b class="k k4" data-k="se"></b>
+        </div>
+      </div>
+      <button class="lb__nav lb__nav--next" type="button" data-lb-next aria-label="Next photo"><svg><use href="#arrow"/></svg></button>
+      <div class="lb__dims" data-lb-dims hidden>4000 × 6000 px</div>
+    </div>
+
+    <aside class="lb__panel">
+      <div class="lb__tabs" role="tablist">
+        <button role="tab" type="button" aria-selected="true" data-lb-tab="download"><svg><use href="#i-download"/></svg>Download</button>
+        <button role="tab" type="button" aria-selected="false" data-lb-tab="crop"><svg><use href="#i-crop"/></svg>Crop</button>
+      </div>
+
+      <div class="lb__pane" data-lb-pane="download">
+        <div class="field">
+          <span class="field__label">Filename</span>
+          <span class="field__value" data-lb-filename>—</span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="lb-format">Image format</label>
+          <div class="select"><select id="lb-format" data-lb-format></select></div>
+        </div>
+        <div class="field">
+          <span class="field__label">Image size</span>
+          <span class="field__value field__value--mono" data-lb-size>4000 × 6000 / 10.95 MB</span>
+        </div>
+        <div class="lb__actions">
+          <a class="btn btn--red" data-lb-download href="#" target="_blank" rel="noopener"><svg><use href="#i-download"/></svg><span>Download</span></a>
+        </div>
+      </div>
+
+      <div class="lb__pane" data-lb-pane="crop" hidden>
+        <div class="field">
+          <label class="field__label" for="lb-social">Social media sizes</label>
+          <div class="select"><select id="lb-social" data-lb-social></select></div>
+        </div>
+        <div class="field">
+          <span class="field__label">Aspect ratio for image</span>
+          <div class="aspects" role="radiogroup" aria-label="Aspect ratio" data-lb-aspects>
+            <button type="button" role="radio" aria-checked="true" data-aspect="original"><span class="aspects__ico aspects__ico--orig"></span>Original</button>
+            <button type="button" role="radio" aria-checked="false" data-aspect="custom"><span class="aspects__ico aspects__ico--custom"></span>Custom</button>
+            <button type="button" role="radio" aria-checked="false" data-aspect="1"><span class="aspects__ico"></span>1:1</button>
+          </div>
+        </div>
+        <p class="lb__hint">Drag the frame to reposition. Drag a corner to resize.</p>
+        <div class="lb__actions">
+          <button class="btn btn--ghost" type="button" data-lb-crop-cancel><span>Cancel</span></button>
+          <button class="btn btn--red" type="button" data-lb-crop-done><svg><use href="#i-download"/></svg><span>Finish cropping</span></button>
+        </div>
+      </div>
+    </aside>
+  </dialog>
+
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+</body>
+</html>
