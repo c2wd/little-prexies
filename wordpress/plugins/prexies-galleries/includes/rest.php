@@ -128,6 +128,18 @@ function serve_download( \WP_REST_Request $r ) {
 	if ( ! $gallery || 'publish' !== get_post_status( $gallery ) || get_post_meta( $id, '_prexies_hidden', true ) ) {
 		return new \WP_Error( 'not_found', 'Photo not available.', [ 'status' => 404 ] );
 	}
+
+	// Photos in the bucket: redirect there (sizes are made once and kept in the bucket).
+	if ( is_offloaded( $id ) && storage_enabled() ) {
+		$size = (string) $r['size'];
+		$url  = remote_download_url( $id, $size, DOWNLOAD_SIZES[ $size ] ?? 0 );
+		if ( is_wp_error( $url ) ) {
+			return $url;
+		}
+		wp_redirect( $url, 302 ); // phpcs:ignore WordPress.Security.SafeRedirect -- our own bucket
+		exit;
+	}
+
 	$original = get_attached_file( $id );
 	if ( ! $original || ! is_readable( $original ) ) {
 		return new \WP_Error( 'not_found', 'File missing.', [ 'status' => 404 ] );
@@ -177,6 +189,7 @@ function sized_copy( int $id, string $original, string $size, int $long_edge ) {
 
 /** Remove cached sizes for a photo (used when it's hidden or deleted). */
 function purge_sized_copies( int $id ): void {
+	purge_remote_downloads( $id );
 	$uploads = wp_upload_dir();
 	foreach ( glob( trailingslashit( $uploads['basedir'] ) . "prexies-dl/{$id}-*.jpg" ) ?: [] as $f ) {
 		wp_delete_file( $f );

@@ -28,3 +28,17 @@
 .pxg-card__actions { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; }
 .pxg-card__actions .button-link { font-size: 12px; }
 .pxg-danger { color: #b32d2e !important; }
+.pxg-bulk {
+  position: sticky; top: 32px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  padding: 10px 12px; margin: 0 0 12px; background: #f6f7f7; border: 1px solid #dcdcde; border-radius: 4px;
+}
+.pxg-bulk.has-selection { background: #fcf0f1; border-color: #c8102e; }
+.pxg-bulk__sel { display: flex; align-items: center; gap: 10px; }
+.pxg-bulk__group { display: inline-flex; align-items: center; gap: 4px; }
+.pxg-bulk__group input { width: 130px; }
+.pxg-bulk__hint { color: #646970; font-size: 12px; margin-left: auto; }
+.pxg.is-busy { opacity: .6; pointer-events: none; }
+.pxg-card__img[data-pick] { cursor: pointer; }
+.pxg-card__check { position: absolute; right: 6px; bottom: 6px; background: rgba(255,255,255,.9); border-radius: 3px; padding: 2px 4px; line-height: 1; }
+.pxg-card.is-selected { border-color: #2271b1; box-shadow: 0 0 0 2px #2271b1; }
+.pxg-card.is-selected .pxg-card__img::after { content: ""; position: absolute; inset: 0; background: rgba(34,113,177,.22); pointer-events: none; }

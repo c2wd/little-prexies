@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Prexies Galleries
  * Description:       Game-day photo galleries for every Prexies team: galleries, sports, jersey tagging from Lightroom keywords, chunked bulk uploads, on-demand download sizes and a REST API for the Little Prexies theme.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Chris Crawford Design
@@ -14,7 +14,7 @@ namespace Prexies\Galleries;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const CPT     = 'prexies_gallery';
 const FILE    = __FILE__;
 
@@ -26,6 +26,11 @@ require_once __DIR__ . '/includes/media.php';
 require_once __DIR__ . '/includes/data.php';
 require_once __DIR__ . '/includes/rest.php';
 require_once __DIR__ . '/includes/admin.php';
+require_once __DIR__ . '/includes/requests.php';
+require_once __DIR__ . '/includes/storage.php';
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	require_once __DIR__ . '/includes/cli.php';
+}
 
 register_activation_hook( __FILE__, __NAMESPACE__ . '\\activate' );
 register_deactivation_hook( __FILE__, 'flush_rewrite_rules' );

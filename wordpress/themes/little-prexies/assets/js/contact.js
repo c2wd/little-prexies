@@ -1,4 +1,4 @@
-import { sports } from './data.js';
+import { sports, restBase } from './data.js';
 import { gsap, ScrollTrigger, $, $$, reduced, lenis, heroIn, reveals, bootChrome } from './common.js';
 
 const form = $('[data-cform]');
@@ -73,11 +73,42 @@ function formEvents() {
       if (!reduced) gsap.fromTo(bad.map((el) => el.closest('.cfield')), { x: -8 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
       return;
     }
-    // Development preview: no backend yet. In WordPress this posts to the form plugin.
     const send = $('.cform__send', form);
+    const errorEl = $('[data-form-error]', form);
+    errorEl.hidden = true;
     send.classList.add('is-busy');
     $('span', send).textContent = 'Sending…';
-    setTimeout(() => showDone(), 700);
+
+    // Static build: no backend, show the preview confirmation.
+    if (!restBase) { setTimeout(() => showDone(), 700); return; }
+
+    // WordPress: the plugin stores the request and emails the photographer.
+    const payload = Object.fromEntries(new FormData(form));
+    fetch(`${restBase}contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+      .then(async (res) => {
+        const json = await res.json().catch(() => ({}));
+        if (res.ok) { showDone(); return; }
+        const fieldErrors = (json.data && json.data.fields) || {};
+        Object.entries(fieldErrors).forEach(([name, msg]) => {
+          const el = form.querySelector(`[name="${name}"]`);
+          const field = el && el.closest('.cfield');
+          if (!field) return;
+          field.classList.add('is-invalid');
+          const err = field.querySelector('.cfield__err');
+          if (err) err.textContent = msg;
+        });
+        throw new Error(json.message || 'Could not send your message. Please try again.');
+      })
+      .catch((err) => {
+        send.classList.remove('is-busy');
+        $('span', send).textContent = 'Send message';
+        errorEl.textContent = err.message === 'Failed to fetch' ? 'Could not reach the site. Check your connection and try again.' : err.message;
+        errorEl.hidden = false;
+      });
   });
 
   $('[data-again]').addEventListener('click', () => {
@@ -98,6 +129,7 @@ function showDone() {
   $('[data-done-name]').textContent = first ? `, ${first}` : '';
   $('[data-done-email]').textContent = $('#c-email').value.trim();
   const done = $('[data-done]');
+  $('[data-preview-note]', done).hidden = !!restBase;
   done.hidden = false;
   if (reduced) return;
   gsap.timeline()

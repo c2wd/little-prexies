@@ -99,6 +99,9 @@
           </div>
         </div>
 
+        <!-- spam trap: hidden from people, filled in by bots -->
+        <div class="cform__hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
         <div class="cfield cfield--area">
           <textarea id="c-msg" name="message" rows="5" placeholder=" " required maxlength="2000"></textarea>
           <label for="c-msg">Message</label>
@@ -108,6 +111,7 @@
 
         <div class="cform__foot">
           <p class="cform__fine">I only use your details to reply. Nothing goes on a mailing list.</p>
+          <p class="cform__error" data-form-error role="alert" hidden></p>
           <button class="btn btn--red cform__send" type="submit"><span>Send message</span><svg><use href="#arrow"/></svg></button>
         </div>
 
@@ -115,7 +119,7 @@
           <svg class="cform__check" viewBox="0 0 64 64"><path d="M32 2 62 32 32 62 2 32Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="m21 33 8 8 15-17" fill="none" stroke="currentColor" stroke-width="4"/></svg>
           <h2>Got it<span data-done-name></span>.</h2>
           <p>Thanks for reaching out. I'll reply to <b data-done-email></b> within one business day.</p>
-          <p class="cform__preview">Development preview: this form isn't connected yet, so nothing was sent.</p>
+          <p class="cform__preview" data-preview-note>Development preview: this form isn't connected yet, so nothing was sent.</p>
           <button class="btn btn--ghost" type="button" data-again><span>Send another</span></button>
         </div>
       </form>

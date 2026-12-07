@@ -326,6 +326,9 @@ section.contact { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(32
 .cform__foot { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 8px; }
 .cform__fine { color: var(--mute); font-size: 14px; max-width: 40ch; }
 .cform__send.is-busy { pointer-events: none; opacity: .7; }
+.cform__error { flex-basis: 100%; color: var(--red-hot); font: 500 13px/1.4 var(--f-mono); }
+.cform__error[hidden] { display: none; }
+.cform__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 .cform__done {
   position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; justify-items: start; gap: 20px;

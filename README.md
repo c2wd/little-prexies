@@ -40,6 +40,33 @@ npm run wp:stop
 
 On Git Bash, set `MSYS_NO_PATHCONV=1` before WP-CLI commands that take paths like `/%postname%/`.
 
+Plugin commands (WP-CLI):
+
+```bash
+npm run wp -- prexies import wp-content/prexies-dev/fixtures --title="Senior Night" --sport=football --level=Varsity --date=2026-10-24 --publish
+npm run wp -- prexies offload          # move existing photos to the storage bucket
+npm run wp -- prexies storage-test     # check the bucket
+```
+
+Testing R2 storage locally: run an S3-compatible server (SeaweedFS) and point the plugin at it with a git-ignored `.wp-env.override.json`:
+
+```bash
+# scripts/wp/s3-dev.json (git-ignored):
+# {"identities":[{"name":"dev","credentials":[{"accessKey":"prexiesdev","secretKey":"prexiesdev-secret-123"}],"actions":["Admin","Read","Write","List","Tagging"]},{"name":"anonymous","actions":["Read"]}]}
+docker run -d --name prexies-s3 -p 8333:8333 -v "C:/dev/little-prexies/scripts/wp/s3-dev.json:/etc/seaweedfs/s3.json:ro" chrislusf/seaweedfs server -s3 -s3.config=/etc/seaweedfs/s3.json
+```
+
+`.wp-env.override.json`:
+
+```json
+{ "config": {
+  "PREXIES_S3_ENDPOINT": "http://host.docker.internal:8333", "PREXIES_S3_BUCKET": "prexies",
+  "PREXIES_S3_KEY": "prexiesdev", "PREXIES_S3_SECRET": "prexiesdev-secret-123", "PREXIES_S3_REGION": "us-east-1",
+  "PREXIES_S3_PUBLIC_URL": "http://host.docker.internal:8333/prexies", "PREXIES_S3_REMOVE_LOCAL": true } }
+```
+
+Then `npm run wp:start`, create the bucket once (`npm run wp -- eval '(new Prexies\Galleries\S3())->request("PUT", "");'`) and run `npm run wp -- prexies storage-test`.
+
 Dev helpers (mapped into the container at `wp-content/prexies-dev`):
 
 ```bash
@@ -92,8 +119,9 @@ on the same domain will be fine.
 
 ```
 wordpress/plugins/prexies-galleries/   the plugin: galleries, sports/levels/seasons, jersey + photo-type tags,
-                                       chunked uploads, Lightroom keyword import, GPS stripping,
-                                       on-demand download sizes, REST API (/wp-json/prexies/v1/...)
+                                       chunked uploads + bulk tagging, Lightroom keyword import, GPS stripping,
+                                       on-demand download sizes, REST API (/wp-json/prexies/v1/...),
+                                       contact form + removal queue, R2/S3 storage, `wp prexies` commands
 wordpress/themes/little-prexies/       the theme: hand-written head/nav/footer/functions.php around page parts
                                        generated from the static pages (scripts/build-theme.mjs)
 ```

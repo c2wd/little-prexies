@@ -2,7 +2,7 @@
 
 How the Little Prexies site will handle the photographer's uploads once it moves from this static GitHub Pages build to WordPress.
 
-**Status:** Phase 1 built and tested locally (wp-env) on 2026-12-07. Phases 2–3 not started. Decisions below were made on 2026-12-07; storage choice and costs updated the same day.
+**Status:** Phases 1 and 2 built and tested locally (wp-env) on 2026-12-07. Phase 3 not started. Decisions below were made on 2026-12-07; storage choice and costs updated the same day.
 
 ## Decisions
 
@@ -144,11 +144,37 @@ What Phase 1 testing showed:
 - **Hosting requirement found:** resizing 24 MP originals needs **Imagick, or 256–512 MB of PHP memory** for GD. Add this to the host checklist.
 - The contact form is still the front-end preview (no email sent); wiring a form plugin is still open.
 
-**Phase 2: scale and workflow**
-- Cloudflare R2 offload and the CDN
-- `wp prexies import` folder import (WP-CLI)
-- Bulk-tag grid
-- Removal queue tied to the contact form
+**Phase 2: scale and workflow** (done)
+- **Cloudflare R2 storage.** Built into the plugin (no extra plugin to buy), using the S3 API with its own request signing. Configured by `PREXIES_S3_*` constants in wp-config.php. New gallery photos (original + sizes) go to the bucket and are served from its public URL; server copies can be deleted (`PREXIES_S3_REMOVE_LOCAL`). Downloads redirect to the bucket; S/M/L/XL are made once and kept there. Existing photos move with **Galleries → Storage → Move existing photos** or `wp prexies offload`. `wp prexies storage-test` / the **Test connection** button check the setup. Tested against SeaweedFS (S3-compatible) locally.
+- **`wp prexies import <folder>`** (WP-CLI): creates or fills a gallery from a folder, skips files already there, `--dry-run`, `--publish`.
+- **Bulk-tag grid:** click or Shift-click photos in the Photos panel, then add or remove jersey numbers, set the type, hide, show or delete them together.
+- **Contact form + removal queue:** the form posts to `/prexies/v1/contact` (honeypot + 5/hour rate limit), saves a private **Request** (Galleries → Requests, with a "new" count) and emails the site admin. Removal requests show the matching photos (by filename, camera number or gallery position) with one-click **Hide**, and **Mark done**.
+
+What Phase 2 testing found and fixed:
+- **Hidden photos' files were still reachable by direct URL** (Phase 1 only removed them from listings). Hiding now moves the files to an unguessable `hidden/<token>/` location, on the server and in the bucket, and deletes cached download sizes. Showing moves them back.
+- **Filename collisions once server copies are deleted:** WordPress only checks the disk for duplicate names, so a second game's `004-….jpg` could overwrite the first game's file in the bucket. Gallery photos now go in per-gallery folders (`galleries/<gallery-id>/`), and names are also checked against the database.
+- A key-less delete could have targeted the bucket itself; the client now refuses it.
+- Photos uploaded during Phase 1 testing stay in `2026/12/`; everything new is per-gallery.
+
+#### Cloudflare R2 setup (when the site goes live)
+1. Cloudflare dashboard → **R2** → create a bucket, e.g. `prexies-photos`.
+2. Bucket → **Settings → Custom Domains** → connect `photos.<your-domain>` (domain's DNS must be on Cloudflare). That makes the bucket publicly readable at that address.
+3. Bucket → **Settings → CORS policy** → add (needed for the lightbox and crop tool):
+   ```json
+   [{ "AllowedOrigins": ["https://<your-domain>"], "AllowedMethods": ["GET", "HEAD"], "AllowedHeaders": ["*"], "MaxAgeSeconds": 86400 }]
+   ```
+4. R2 → **Manage API tokens** → create a token with **Object Read & Write** on this bucket only. Copy the Access Key ID and Secret.
+5. Add to wp-config.php:
+   ```php
+   define( 'PREXIES_S3_ENDPOINT',   'https://<account-id>.r2.cloudflarestorage.com' );
+   define( 'PREXIES_S3_BUCKET',     'prexies-photos' );
+   define( 'PREXIES_S3_KEY',        '<access key id>' );
+   define( 'PREXIES_S3_SECRET',     '<secret>' );
+   define( 'PREXIES_S3_PUBLIC_URL', 'https://photos.<your-domain>' );
+   define( 'PREXIES_S3_REMOVE_LOCAL', true );
+   ```
+6. WordPress → **Galleries → Storage → Test connection**, then **Move existing photos to the bucket**.
+7. Keep your own backup of originals (local drive + Backblaze B2 or S3 Glacier Deep Archive): with `REMOVE_LOCAL`, the bucket is the only online copy.
 
 **Phase 3: nice to have**
 - Automatic jersey-number suggestions (number detection on photos, confirmed by the photographer)
@@ -159,6 +185,6 @@ What Phase 1 testing showed:
 ## Open items
 
 - Choose a web host. The requirements are under [Hosting](#hosting), plus Imagick or 256–512 MB PHP memory for resizing. Photo storage is decided: Cloudflare R2.
-- Pick the media-offload plugin and confirm its R2 support.
+- Do the R2 setup steps above once the web host and domain are chosen.
 - Set up a cold backup of originals (Backblaze B2 or S3 Glacier Deep Archive).
 - Decide whether JV and freshman galleries share a season page with varsity or get their own filters by default.

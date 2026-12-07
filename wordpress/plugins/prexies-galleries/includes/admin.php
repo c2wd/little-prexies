@@ -106,6 +106,35 @@ function render_photos_box( \WP_Post $post ): void {
 			<strong data-count></strong>
 			<label><input type="checkbox" data-untagged> <?php esc_html_e( 'Only photos without a jersey number', 'prexies-galleries' ); ?></label>
 		</div>
+		<div class="pxg-bulk" data-bulk>
+			<span class="pxg-bulk__sel">
+				<strong data-selected-count>0 selected</strong>
+				<button type="button" class="button-link" data-select-all><?php esc_html_e( 'Select all shown', 'prexies-galleries' ); ?></button>
+				<button type="button" class="button-link" data-select-none><?php esc_html_e( 'Clear', 'prexies-galleries' ); ?></button>
+			</span>
+			<span class="pxg-bulk__group">
+				<label class="screen-reader-text" for="pxg-bulk-jerseys"><?php esc_html_e( 'Jersey numbers', 'prexies-galleries' ); ?></label>
+				<input type="text" id="pxg-bulk-jerseys" inputmode="numeric" placeholder="<?php esc_attr_e( 'Jersey #, e.g. 13, 7', 'prexies-galleries' ); ?>" data-bulk-jerseys>
+				<button type="button" class="button" data-bulk="add_jerseys"><?php esc_html_e( 'Add #', 'prexies-galleries' ); ?></button>
+				<button type="button" class="button" data-bulk="remove_jerseys"><?php esc_html_e( 'Remove #', 'prexies-galleries' ); ?></button>
+			</span>
+			<span class="pxg-bulk__group">
+				<label class="screen-reader-text" for="pxg-bulk-type"><?php esc_html_e( 'Photo type', 'prexies-galleries' ); ?></label>
+				<select id="pxg-bulk-type" data-bulk-type>
+					<option value=""><?php esc_html_e( 'No type', 'prexies-galleries' ); ?></option>
+					<?php foreach ( PHOTO_TYPES as $t ) : ?>
+						<option><?php echo esc_html( $t ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<button type="button" class="button" data-bulk="set_type"><?php esc_html_e( 'Set type', 'prexies-galleries' ); ?></button>
+			</span>
+			<span class="pxg-bulk__group">
+				<button type="button" class="button" data-bulk="hide"><?php esc_html_e( 'Hide', 'prexies-galleries' ); ?></button>
+				<button type="button" class="button" data-bulk="show"><?php esc_html_e( 'Show', 'prexies-galleries' ); ?></button>
+				<button type="button" class="button pxg-danger" data-bulk="delete"><?php esc_html_e( 'Delete', 'prexies-galleries' ); ?></button>
+			</span>
+			<span class="pxg-bulk__hint"><?php esc_html_e( 'Click photos to select them. Shift-click selects a range.', 'prexies-galleries' ); ?></span>
+		</div>
 		<ul class="pxg-grid" data-grid></ul>
 	</div>
 	<script type="application/json" id="pxg-config"><?php echo wp_json_encode( $config ); ?></script>
@@ -187,11 +216,14 @@ function ajax_upload(): void {
 	require_once ABSPATH . 'wp-admin/includes/media.php';
 	require_once ABSPATH . 'wp-admin/includes/image.php';
 
-	$id = media_handle_sideload(
-		[ 'name' => $name, 'tmp_name' => $tmp ],
+	$id = with_gallery_upload_dir(
 		$gallery_id,
-		null,
-		[ 'post_title' => preg_replace( '/\.[^.]+$/', '', $name ) ]
+		fn() => media_handle_sideload(
+			[ 'name' => $name, 'tmp_name' => $tmp ],
+			$gallery_id,
+			null,
+			[ 'post_title' => preg_replace( '/\.[^.]+$/', '', $name ) ]
+		)
 	);
 	if ( file_exists( $tmp ) ) {
 		wp_delete_file( $tmp );
@@ -250,11 +282,10 @@ function ajax_photo(): void {
 			set_post_thumbnail( $gallery, $id );
 			break;
 		case 'hide':
-			update_post_meta( $id, '_prexies_hidden', 1 );
-			purge_sized_copies( $id );
+			set_photo_hidden( $id, true );
 			break;
 		case 'show':
-			delete_post_meta( $id, '_prexies_hidden' );
+			set_photo_hidden( $id, false );
 			break;
 		case 'delete':
 			if ( ! current_user_can( 'delete_post', $id ) ) {
@@ -269,6 +300,78 @@ function ajax_photo(): void {
 	}
 	bust_cache();
 	wp_send_json_success( photo_card_data( $id ) + [ 'coverId' => (int) get_post_thumbnail_id( $gallery ) ] );
+}
+
+/* ------------------------------------------------------------------ */
+/* AJAX: bulk actions on selected photos                               */
+/* ------------------------------------------------------------------ */
+add_action( 'wp_ajax_prexies_bulk', __NAMESPACE__ . '\\ajax_bulk' );
+
+function parse_jerseys( string $raw ): array {
+	$parts = preg_split( '/[\s,]+/', $raw );
+	$out   = [];
+	foreach ( $parts as $p ) {
+		$p = preg_replace( '/\D/', '', $p );
+		if ( '' !== $p && strlen( $p ) <= 2 ) {
+			$out[] = (string) (int) $p;
+		}
+	}
+	return array_values( array_unique( $out ) );
+}
+
+function ajax_bulk(): void {
+	check_ajax_referer( NONCE );
+	$gallery = absint( $_POST['gallery_id'] ?? 0 );
+	if ( ! $gallery || ! is_gallery( $gallery ) || ! current_user_can( 'edit_post', $gallery ) ) {
+		wp_send_json_error( [ 'message' => __( 'Not allowed.', 'prexies-galleries' ) ], 403 );
+	}
+	$ids = array_map( 'absint', (array) ( $_POST['ids'] ?? [] ) );
+	// Only photos that belong to this gallery.
+	$ids = array_values( array_filter( $ids, fn( $id ) => $id && attachment_gallery_id( $id ) === $gallery ) );
+	if ( ! $ids ) {
+		wp_send_json_error( [ 'message' => __( 'No photos selected.', 'prexies-galleries' ) ], 400 );
+	}
+	$do      = sanitize_key( $_POST['do'] ?? '' );
+	$jerseys = parse_jerseys( sanitize_text_field( wp_unslash( $_POST['jerseys'] ?? '' ) ) );
+	$type    = sanitize_text_field( wp_unslash( $_POST['type'] ?? '' ) );
+
+	if ( in_array( $do, [ 'add_jerseys', 'remove_jerseys' ], true ) && ! $jerseys ) {
+		wp_send_json_error( [ 'message' => __( 'Enter one or more jersey numbers.', 'prexies-galleries' ) ], 400 );
+	}
+	if ( 'set_type' === $do && '' !== $type && ! in_array( $type, PHOTO_TYPES, true ) ) {
+		wp_send_json_error( [ 'message' => __( 'Unknown photo type.', 'prexies-galleries' ) ], 400 );
+	}
+
+	$deleted = [];
+	foreach ( $ids as $id ) {
+		switch ( $do ) {
+			case 'add_jerseys':
+				wp_set_object_terms( $id, $jerseys, 'jersey', true );
+				break;
+			case 'remove_jerseys':
+				wp_remove_object_terms( $id, $jerseys, 'jersey' );
+				break;
+			case 'set_type':
+				wp_set_object_terms( $id, '' === $type ? [] : [ $type ], 'photo_type', false );
+				break;
+			case 'hide':
+				set_photo_hidden( $id, true );
+				break;
+			case 'show':
+				set_photo_hidden( $id, false );
+				break;
+			case 'delete':
+				if ( current_user_can( 'delete_post', $id ) && wp_delete_attachment( $id, true ) ) {
+					$deleted[] = $id;
+				}
+				break;
+			default:
+				wp_send_json_error( [ 'message' => 'Unknown action.' ], 400 );
+		}
+	}
+	bust_cache();
+	$cards = array_map( __NAMESPACE__ . '\\photo_card_data', array_values( array_diff( $ids, $deleted ) ) );
+	wp_send_json_success( [ 'photos' => $cards, 'deleted' => $deleted, 'coverId' => (int) get_post_thumbnail_id( $gallery ) ] );
 }
 
 /* ------------------------------------------------------------------ */

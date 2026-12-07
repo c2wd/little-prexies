@@ -8,15 +8,17 @@
   const $ = (s, c = root) => c.querySelector(s);
 
   const grid = $('[data-grid]');
-  const state = { photos: cfg.photos, coverId: cfg.coverId, onlyUntagged: false };
+  const state = { photos: cfg.photos, coverId: cfg.coverId, onlyUntagged: false, selected: new Set(), last: null };
 
   /* ---------- grid ---------- */
   function card(p) {
     const li = document.createElement('li');
-    li.className = 'pxg-card' + (p.hidden ? ' is-hidden' : '') + (p.id === state.coverId ? ' is-cover' : '');
+    const sel = state.selected.has(p.id);
+    li.className = 'pxg-card' + (p.hidden ? ' is-hidden' : '') + (p.id === state.coverId ? ' is-cover' : '') + (sel ? ' is-selected' : '');
     li.dataset.id = p.id;
     li.innerHTML = `
-      <div class="pxg-card__img">${p.thumb ? `<img src="${p.thumb}" alt="" loading="lazy">` : ''}
+      <div class="pxg-card__img" data-pick>${p.thumb ? `<img src="${p.thumb}" alt="" loading="lazy">` : ''}
+        <label class="pxg-card__check"><input type="checkbox" data-select ${sel ? 'checked' : ''} aria-label="Select ${esc(p.file)}"></label>
         ${p.id === state.coverId ? '<span class="pxg-badge">Cover</span>' : ''}
         ${p.hidden ? '<span class="pxg-badge pxg-badge--muted">Hidden</span>' : ''}</div>
       <div class="pxg-card__name" title="${esc(p.file)}">${esc(p.file)}</div>
@@ -38,16 +40,79 @@
     grid.replaceChildren(...list.map(card));
     const untagged = state.photos.filter((p) => !p.jerseys.length).length;
     $('[data-count]').textContent = `${state.photos.length} photo${state.photos.length === 1 ? '' : 's'}` + (untagged ? ` · ${untagged} without a jersey number` : '');
+    renderBulk();
   }
+
+  /* ---------- selection + bulk actions ---------- */
+  const shown = () => (state.onlyUntagged ? state.photos.filter((p) => !p.jerseys.length) : state.photos);
+
+  function renderBulk() {
+    // drop selections for photos that no longer exist
+    const ids = new Set(state.photos.map((p) => p.id));
+    state.selected.forEach((id) => { if (!ids.has(id)) state.selected.delete(id); });
+    const n = state.selected.size;
+    $('[data-selected-count]').textContent = `${n} selected`;
+    root.querySelectorAll('[data-bulk]').forEach((b) => { b.disabled = !n; });
+    $('[data-bulk]').classList.toggle('has-selection', n > 0);
+  }
+
+  function toggle(id, on, range) {
+    const list = shown().map((p) => p.id);
+    if (range && state.last !== null && list.includes(state.last)) {
+      const [a, b] = [list.indexOf(state.last), list.indexOf(id)].sort((x, y) => x - y);
+      list.slice(a, b + 1).forEach((x) => state.selected.add(x));
+    } else if (on) state.selected.add(id); else state.selected.delete(id);
+    state.last = id;
+    grid.querySelectorAll('.pxg-card').forEach((li) => {
+      const sel = state.selected.has(+li.dataset.id);
+      li.classList.toggle('is-selected', sel);
+      li.querySelector('[data-select]').checked = sel;
+    });
+    renderBulk();
+  }
+
+  grid.addEventListener('click', (e) => {
+    const pick = e.target.closest('[data-pick]');
+    if (!pick) return;
+    const id = +pick.closest('.pxg-card').dataset.id;
+    if (e.target.matches('[data-select]')) { toggle(id, e.target.checked, e.shiftKey); return; }
+    if (e.target.closest('.pxg-card__check')) return; // label click: the checkbox handles it
+    toggle(id, !state.selected.has(id), e.shiftKey);
+  });
+
+  $('[data-select-all]').addEventListener('click', () => { shown().forEach((p) => state.selected.add(p.id)); render(); });
+  $('[data-select-none]').addEventListener('click', () => { state.selected.clear(); state.last = null; render(); });
+
+  $('[data-bulk]').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-bulk]');
+    if (!btn || !state.selected.size) return;
+    const action = btn.dataset.bulk;
+    const n = state.selected.size;
+    if (action === 'delete' && !window.confirm(`Delete ${n} photo${n === 1 ? '' : 's'} permanently? This removes the files and can't be undone.`)) return;
+    const data = { action: 'prexies_bulk', gallery_id: cfg.galleryId, do: action };
+    if (action.endsWith('_jerseys')) data.jerseys = $('[data-bulk-jerseys]').value;
+    if (action === 'set_type') data.type = $('[data-bulk-type]').value;
+    root.classList.add('is-busy');
+    try {
+      const res = await post(data, [...state.selected]);
+      res.photos.forEach(upsert);
+      if (res.deleted.length) state.photos = state.photos.filter((p) => !res.deleted.includes(p.id));
+      state.coverId = res.coverId;
+      if (action === 'delete') state.selected.clear();
+      render();
+    } catch (err) { window.alert(err.message); }
+    root.classList.remove('is-busy');
+  });
 
   function upsert(p) {
     const i = state.photos.findIndex((x) => x.id === p.id);
     if (i >= 0) state.photos[i] = p; else state.photos.push(p);
   }
 
-  async function post(data) {
+  async function post(data, ids = []) {
     const body = new FormData();
     Object.entries({ _ajax_nonce: cfg.nonce, ...data }).forEach(([k, v]) => body.append(k, v));
+    ids.forEach((id) => body.append('ids[]', id));
     const res = await fetch(cfg.ajax, { method: 'POST', body, credentials: 'same-origin' });
     const json = await res.json().catch(() => ({ success: false, data: { message: res.statusText } }));
     if (!json.success) throw new Error(json.data?.message || 'Request failed');

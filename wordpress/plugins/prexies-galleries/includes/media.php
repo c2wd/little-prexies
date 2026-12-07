@@ -19,6 +19,47 @@ add_action(
 	}
 );
 
+/* ------------------------------------------------------------------ */
+/* Where gallery photos are stored: uploads/galleries/<gallery-id>/    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Run an upload into a gallery's own folder. Used by the Photos panel and `wp prexies import`.
+ * Per-gallery folders keep bucket keys from colliding across games, even when the server copy
+ * has been removed (WordPress only checks the disk for name clashes).
+ */
+function with_gallery_upload_dir( int $gallery_id, callable $fn ) {
+	$dir_filter = function ( array $dirs ) use ( $gallery_id ): array {
+		$sub            = '/galleries/' . $gallery_id;
+		$dirs['subdir'] = $sub;
+		$dirs['path']   = $dirs['basedir'] . $sub;
+		$dirs['url']    = $dirs['baseurl'] . $sub;
+		return $dirs;
+	};
+	// Also check the database, so a name whose file now lives only in the bucket isn't reused.
+	$name_filter = function ( string $filename, string $ext, string $dir ) use ( $gallery_id ): string {
+		$base = pathinfo( $filename, PATHINFO_FILENAME );
+		$n    = 1;
+		while ( attached_file_exists( "galleries/$gallery_id/$filename" ) ) {
+			$filename = $base . '-' . ( ++$n ) . $ext;
+		}
+		return $filename;
+	};
+	add_filter( 'upload_dir', $dir_filter, 99 );
+	add_filter( 'wp_unique_filename', $name_filter, 10, 3 );
+	try {
+		return $fn();
+	} finally {
+		remove_filter( 'upload_dir', $dir_filter, 99 );
+		remove_filter( 'wp_unique_filename', $name_filter, 10 );
+	}
+}
+
+function attached_file_exists( string $rel ): bool {
+	global $wpdb;
+	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file' AND meta_value = %s LIMIT 1", $rel ) ); // phpcs:ignore WordPress.DB
+}
+
 /** Gallery photos get only our two sizes (WordPress normally makes 6+). */
 add_filter(
 	'intermediate_image_sizes_advanced',
