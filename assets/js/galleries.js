@@ -223,11 +223,6 @@ function hero() {
 
 function footer() {
   $('[data-year]').textContent = new Date().getFullYear();
-  if (reduced) return;
-  gsap.from('[data-footer-word]', {
-    yPercent: 60, autoAlpha: 0, duration: 1.6, ease: 'expo.out',
-    scrollTrigger: { trigger: '.footer', start: 'top 75%' },
-  });
 }
 
 /* ------------------------------------------------------------------ */

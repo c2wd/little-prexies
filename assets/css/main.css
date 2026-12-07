@@ -380,12 +380,7 @@ svg { width: 1em; height: 1em; }
 .footer__col a { color: var(--bone-dim); transition: color .3s; width: fit-content; }
 .footer__col a:hover { color: var(--red-hot); }
 .footer__crest { width: 48px; height: 48px; color: var(--red); }
-.footer__word {
-  font: 900 clamp(60px, 15.4vw, 300px)/.8 var(--f-display); text-transform: uppercase; letter-spacing: -.02em;
-  white-space: nowrap; text-align: center; margin: 48px 0 32px;
-  background: linear-gradient(180deg, var(--bone) 30%, var(--red) 140%); -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.footer__bottom { display: flex; justify-content: space-between; gap: 16px; font: 500 11px/1.4 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.footer__bottom { padding-top: 28px; display: flex; justify-content: space-between; gap: 16px; font: 500 11px/1.4 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {

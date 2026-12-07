@@ -430,10 +430,6 @@ function scenes() {
     y: 80, autoAlpha: 0, duration: 1.2, ease: 'expo.out', stagger: 0.1,
     scrollTrigger: { trigger: '[data-related]', start: 'top 85%' },
   });
-  gsap.from('[data-footer-word]', {
-    yPercent: 60, autoAlpha: 0, duration: 1.6, ease: 'expo.out',
-    scrollTrigger: { trigger: '.footer', start: 'top 75%' },
-  });
 }
 
 /* ------------------------------------------------------------------ */

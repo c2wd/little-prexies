@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact — Little Prexies</title>
+  <meta name="description" content="Contact Little Prexies: book game coverage, request a photo removal, or get help with downloads.">
+  <meta name="theme-color" content="#0b0b0c">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/index.js",
+      "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/",
+      "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs"
+    }
+  }
+  </script>
+  <script type="module" src="assets/js/contact.js"></script>
+</head>
+<body class="page-contact">
+
+  <div class="curtain is-closed" aria-hidden="true"><svg class="curtain__mark"><use href="#crest"/></svg></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="crest" viewBox="0 0 64 64">
+      <path d="M32 2 62 32 32 62 2 32Z" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="M32 10 54 32 32 54 10 32Z" fill="currentColor" opacity=".14"/>
+      <path d="M22 20h4v20h8v4H22Z M36 20h7.5a7 7 0 0 1 0 14H40v10h-4Zm4 4v6h3.5a3 3 0 0 0 0-6Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-crop" viewBox="0 0 24 24">
+      <path d="M6 2v16h16M2 6h16v16" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24">
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="m5 5 14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24">
+      <circle cx="18" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+  </svg>
+
+  <div class="cursor" aria-hidden="true"><span class="cursor__label">View</span></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ========== HEADER ========== (WP: header.php) -->
+  <header class="nav" data-nav>
+    <a class="nav__brand" href="index.html" aria-label="Little Prexies home">
+      <svg class="nav__crest"><use href="#crest"/></svg>
+      <span class="nav__word">Little<b>Prexies</b></span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="sports.html">Sports</a>
+      <a href="galleries.html">Galleries</a>
+      <a href="downloads.html">Downloads</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="contact.html" aria-current="page">Contact</a>
+    </nav>
+    <a class="btn btn--sm btn--red" href="index.html#find">
+      <span>Find your athlete</span><svg><use href="#arrow"/></svg>
+    </a>
+    <button class="nav__menu" aria-label="Open menu" data-menu-toggle><span></span><span></span></button>
+  </header>
+
+  <main id="top">
+
+    <!-- ========== HERO ========== (WP: page-contact.php) -->
+    <section class="phero phero--tight">
+      <div class="phero__inner">
+        <nav class="crumbs" aria-label="Breadcrumb" data-hero-fade>
+          <a href="index.html">Home</a><span>/</span><span aria-current="page">Contact</span>
+        </nav>
+        <h1 class="phero__title">
+          <span class="phero__line"><span data-hero-word>Get in</span></span>
+          <span class="phero__line"><span class="outline" data-hero-word>touch.</span></span>
+        </h1>
+        <p class="phero__lede" data-hero-fade>Want us at a game, need a photo taken down, or stuck on a download? Send a note and we'll get back to you within one business day.</p>
+      </div>
+      <div class="phero__ghost" aria-hidden="true">@</div>
+    </section>
+
+    <!-- ========== QUICK ROUTES ========== -->
+    <section class="routes" aria-label="Common requests">
+      <ul class="routes__grid" data-reveal>
+        <li><button class="route" type="button" data-route="booking"><span class="route__n">01</span><b>Book coverage</b><span>Games, media day, senior night or a full season.</span><svg><use href="#arrow"/></svg></button></li>
+        <li><button class="route" type="button" data-route="removal"><span class="route__n">02</span><b>Remove a photo</b><span>Send the gallery and filename and we'll take it down.</span><svg><use href="#arrow"/></svg></button></li>
+        <li><button class="route" type="button" data-route="game"><span class="route__n">03</span><b>Request a game</b><span>Tell us which game you're hoping we'll shoot.</span><svg><use href="#arrow"/></svg></button></li>
+        <li><a class="route" href="downloads.html"><span class="route__n">04</span><b>Download help</b><span>Sizes, crops and printing, all in the guide.</span><svg><use href="#arrow"/></svg></a></li>
+      </ul>
+    </section>
+
+    <!-- ========== FORM + DETAILS ========== (WP: swap the form for Gravity Forms / CF7 / WPForms markup) -->
+    <section class="contact" id="message">
+      <form class="cform" data-cform novalidate>
+        <fieldset class="cform__topics">
+          <legend class="field__label">What's this about?</legend>
+          <div class="topics" data-topics>
+            <label><input type="radio" name="topic" value="general" checked><span>General</span></label>
+            <label><input type="radio" name="topic" value="booking"><span>Book coverage</span></label>
+            <label><input type="radio" name="topic" value="removal"><span>Photo removal</span></label>
+            <label><input type="radio" name="topic" value="game"><span>Request a game</span></label>
+            <label><input type="radio" name="topic" value="downloads"><span>Download help</span></label>
+          </div>
+        </fieldset>
+
+        <div class="cform__row">
+          <div class="cfield">
+            <input id="c-name" name="name" type="text" autocomplete="name" placeholder=" " required>
+            <label for="c-name">Your name</label>
+            <span class="cfield__err" data-err-for="name">Please add your name.</span>
+          </div>
+          <div class="cfield">
+            <input id="c-email" name="email" type="email" autocomplete="email" placeholder=" " required>
+            <label for="c-email">Email</label>
+            <span class="cfield__err" data-err-for="email">Please add a valid email address.</span>
+          </div>
+        </div>
+
+        <div class="cform__row">
+          <div class="cfield cfield--select">
+            <select id="c-role" name="role" required>
+              <option value="" selected disabled hidden></option>
+              <option>Parent or family</option>
+              <option>Athlete</option>
+              <option>Coach</option>
+              <option>Athletic director</option>
+              <option>League organizer</option>
+              <option>Media or other</option>
+            </select>
+            <label for="c-role">I'm a…</label>
+            <span class="cfield__err" data-err-for="role">Pick the closest one.</span>
+          </div>
+          <div class="cfield">
+            <input id="c-team" name="team" type="text" placeholder=" ">
+            <label for="c-team">School or team <small>(optional)</small></label>
+          </div>
+        </div>
+
+        <!-- shown for photo removal -->
+        <div class="cform__row cform__extra" data-extra="removal" hidden>
+          <div class="cfield">
+            <input id="c-gallery" name="gallery" type="text" placeholder=" ">
+            <label for="c-gallery">Gallery name or link</label>
+            <span class="cfield__err" data-err-for="gallery">Which gallery is it in?</span>
+          </div>
+          <div class="cfield">
+            <input id="c-file" name="filename" type="text" placeholder=" ">
+            <label for="c-file">Filename(s), e.g. 012, Senior Night_LP_0424.jpg</label>
+          </div>
+        </div>
+
+        <!-- shown for booking / game requests -->
+        <div class="cform__row cform__extra" data-extra="booking game" hidden>
+          <div class="cfield cfield--select">
+            <select id="c-sport" name="sport" data-sport-select>
+              <option value="" selected disabled hidden></option>
+            </select>
+            <label for="c-sport">Sport</label>
+          </div>
+          <div class="cfield">
+            <input id="c-date" name="date" type="text" placeholder=" ">
+            <label for="c-date">Date(s) or season</label>
+          </div>
+        </div>
+
+        <div class="cfield cfield--area">
+          <textarea id="c-msg" name="message" rows="5" placeholder=" " required maxlength="2000"></textarea>
+          <label for="c-msg">Message</label>
+          <span class="cfield__count" data-count>0 / 2000</span>
+          <span class="cfield__err" data-err-for="message">Add a short note so we know how to help.</span>
+        </div>
+
+        <div class="cform__foot">
+          <p class="cform__fine">We only use your details to reply. Nothing goes on a mailing list.</p>
+          <button class="btn btn--red cform__send" type="submit"><span>Send message</span><svg><use href="#arrow"/></svg></button>
+        </div>
+
+        <div class="cform__done" data-done hidden role="status">
+          <svg class="cform__check" viewBox="0 0 64 64"><path d="M32 2 62 32 32 62 2 32Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="m21 33 8 8 15-17" fill="none" stroke="currentColor" stroke-width="4"/></svg>
+          <h2>Got it<span data-done-name></span>.</h2>
+          <p>Thanks for reaching out. We'll reply to <b data-done-email></b> within one business day.</p>
+          <p class="cform__preview">Development preview: this form isn't connected yet, so nothing was sent.</p>
+          <button class="btn btn--ghost" type="button" data-again><span>Send another</span></button>
+        </div>
+      </form>
+
+      <aside class="cinfo" data-reveal>
+        <div class="cinfo__block">
+          <span class="field__label">Response time</span>
+          <b class="cinfo__big">&lt; 1 day</b>
+          <p>Monday to Friday. Game-day messages may wait until after the final whistle.</p>
+        </div>
+        <div class="cinfo__block">
+          <span class="field__label">Based in</span>
+          <b class="cinfo__mid">Washington, PA</b>
+          <p>Covering high school &amp; youth programs across the region.</p>
+        </div>
+        <div class="cinfo__block">
+          <span class="field__label">Follow along</span>
+          <ul class="cinfo__social">
+            <li><a href="#">Instagram<svg><use href="#arrow"/></svg></a></li>
+            <li><a href="#">Facebook<svg><use href="#arrow"/></svg></a></li>
+            <li><a href="#">X / Twitter<svg><use href="#arrow"/></svg></a></li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER ========== (WP: footer.php) -->
+  <footer class="footer">
+    <div class="footer__top">
+      <div class="footer__col">
+        <svg class="footer__crest"><use href="#crest"/></svg>
+        <p>High school &amp; youth sports photography.<br>Proud little sibling of the Prexies.</p>
+      </div>
+      <div class="footer__col">
+        <h4>Explore</h4>
+        <a href="sports.html">Sports</a><a href="galleries.html">Galleries</a><a href="downloads.html">Downloads</a><a href="how-it-works.html">How it works</a>
+      </div>
+      <div class="footer__col">
+        <h4>Help</h4>
+        <a href="contact.html">Contact</a><a href="contact.html?topic=removal#message">Photo removal request</a><a href="#">Usage &amp; licensing</a><a href="#">Log in</a>
+      </div>
+      <div class="footer__col">
+        <h4>Follow</h4>
+        <a href="#">Instagram</a><a href="#">Facebook</a><a href="#">X / Twitter</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© <span data-year>2026</span> Little Prexies</span>
+      <span>Development preview: stand-in photography via Unsplash</span>
+    </div>
+  </footer>
+
+</body>
+</html>

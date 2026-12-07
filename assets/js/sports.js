@@ -148,10 +148,6 @@ function scenes() {
     });
     gsap.set($$('.card', sec), { autoAlpha: 0 });
   });
-  gsap.from('[data-footer-word]', {
-    yPercent: 60, autoAlpha: 0, duration: 1.6, ease: 'expo.out',
-    scrollTrigger: { trigger: '.footer', start: 'top 75%' },
-  });
 }
 
 /* Arriving from the landing page with #sport: jump there once layout settles. */

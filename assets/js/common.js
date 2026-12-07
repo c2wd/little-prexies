@@ -146,10 +146,6 @@ export function reveals() {
       scrollTrigger: { trigger: group, start: 'top 85%' },
     });
   });
-  const word = $('[data-footer-word]');
-  if (word) {
-    gsap.from(word, { yPercent: 60, autoAlpha: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.footer', start: 'top 75%' } });
-  }
   const year = $('[data-year]');
   if (year) year.textContent = new Date().getFullYear();
 }

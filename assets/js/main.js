@@ -198,12 +198,6 @@ function scenes(gl) {
       scrollTrigger: { trigger: '.cta', start: 'top bottom', end: 'center center', scrub: true },
     });
   });
-
-  // Footer wordmark rises
-  gsap.from('[data-footer-word]', {
-    yPercent: 60, autoAlpha: 0, duration: 1.6, ease: 'expo.out',
-    scrollTrigger: { trigger: '.footer', start: 'top 75%' },
-  });
 }
 
 /* ------------------------------------------------------------------ */
