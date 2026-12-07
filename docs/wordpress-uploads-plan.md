@@ -2,7 +2,7 @@
 
 How the Little Prexies site will handle the photographer's uploads once it moves from this static GitHub Pages build to WordPress.
 
-**Status:** Phases 1–3 built and tested locally (wp-env) on 2026-12-07. Jersey suggestions are tested offline only (no live API calls yet). Decisions below were made on 2026-12-07; storage choice and costs updated the same day.
+**Status:** Phases 1–3 built and tested locally (wp-env) on 2026-12-07. Jersey suggestions tested live on a real game gallery on 2026-12-07 with Claude Haiku 5.5: about 90% of suggestions correct; Haiku kept as the model. Decisions below were made on 2026-12-07; storage choice and costs updated the same day.
 
 ## Decisions
 
@@ -188,15 +188,15 @@ What Phase 2 testing found and fixed:
 - **Favorites and followed athletes.** Visitors heart photos (grid and lightbox) and follow an athlete (sport + jersey #) from the lightbox. Everything is saved in their own browser (localStorage): no accounts, nothing on the server. The **Favorites** page (`/favorites/`, `noindex`) shows followed athletes' newest photos across that sport's galleries (with a "new games" badge), the saved photos, and a share link that someone else can open and save. A heart in the nav shows the count. Gallery links accept `?photo=012` to open a photo directly.
 - **Jersey-number suggestions (Claude API).** Uses the official Anthropic PHP SDK (`npm run plugin:deps` installs it; requests go through WordPress's HTTP API, no Guzzle). Off until `PREXIES_ANTHROPIC_API_KEY` is set in wp-config.php. New photos without a jersey keyword are read in the background (WP-Cron); there's also **Suggest jersey numbers** in the Photos panel and `wp prexies suggest`. Suggestions show on each card with **Accept** / **✕** and a bulk **Accept suggestions**; nothing is tagged until accepted. Opponents' numbers and low-confidence guesses are dropped; a `PREXIES_AI_TEAM_HINT` (e.g. "The Prexies wear red and black.") helps tell teams apart.
   - Model: `claude-haiku-5-5` (Claude Haiku 5.5) by default (change with `PREXIES_AI_MODEL`), low effort, structured JSON output. Haiku has no server-side refusal fallback, so a declined photo is just marked "refused" and left for manual tagging; if the model is switched to Opus/Sonnet, the server-side fallback is turned on automatically. Sends the 1800 px viewer copy.
-  - Rough cost: about $0.0002–0.0003 per photo on Claude Haiku 5.5, about $10 for a 40,000-photo season if every photo needs it. Photos already tagged from Lightroom keywords aren't sent. (Opus 5.5 would be roughly 40× that, about $400.) Check accuracy on a real gallery first: if Haiku misses too many numbers, switch to Opus with `PREXIES_AI_MODEL`.
+  - Rough cost: about $0.0004 per photo on Claude Haiku 5.5 (measured: ~3,500 tokens in, ~80 out), about $15 for a 40,000-photo season if every photo needs it. Photos already tagged from Lightroom keywords aren't sent. (Opus 5.5 would be roughly 40× that, about $400.) Live test: about 90% of suggestions were correct, so Haiku stays; suggestions are still reviewed before tagging. If accuracy drops (new uniforms, night games), Opus is one `PREXIES_AI_MODEL` setting away.
   - **Privacy:** photos of students are sent to Anthropic's API for this. Check this fits the school's photo policy before turning it on.
-  - Tested offline: real SDK requests against canned responses (normal, refusal, repeated 429). Not yet run against the live API.
+  - Tested offline: real SDK requests against canned responses (normal, refusal, repeated 429). Then run live on a real gallery (about 90% correct).
 - **WP/LR Sync:** evaluated, not adopted for now. See [wplr-sync-evaluation.md](wplr-sync-evaluation.md).
 
 ## Open items
 
 - Choose a web host. The requirements are under [Hosting](#hosting), plus Imagick or 256–512 MB PHP memory for resizing. Photo storage is decided: Cloudflare R2.
 - Do the R2 setup steps above once the web host and domain are chosen.
-- Jersey suggestions: confirm with the school that sending photos to the Claude API is OK, add the API key, and run a live test on one gallery (check Haiku 5.5's accuracy).
+- Jersey suggestions: confirm with the school that sending photos to the Claude API is OK, and add the API key to the live site's wp-config.php.
 - Set up a cold backup of originals (Backblaze B2 or S3 Glacier Deep Archive).
 - Decide whether JV and freshman galleries share a season page with varsity or get their own filters by default.
