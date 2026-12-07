@@ -2,7 +2,7 @@ import { sports } from './data.js';
 import { gsap, ScrollTrigger, $, $$, reduced, lenis, heroIn, reveals, bootChrome } from './common.js';
 
 const form = $('[data-cform]');
-const topics = ['general', 'booking', 'removal', 'game', 'downloads'];
+const topics = ['general', 'removal', 'game', 'downloads'];
 
 /* ---------- topic: chips, extra fields, URL ---------- */
 function setTopic(topic, { scroll = false } = {}) {

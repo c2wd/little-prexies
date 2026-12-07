@@ -18,10 +18,10 @@ const help = [
   { title: 'Saving to your phone', text: 'Where downloads go on iPhone and Android.', url: 'downloads.html', k: 'phone iphone android save camera roll photos files download' },
   { title: 'How galleries are posted', text: 'From the final whistle to live in about 48 hours.', url: 'how-it-works.html', k: 'when posted how long turnaround 48 hours edit upload live soon' },
   { title: 'Finding your athlete', text: 'Search any gallery by jersey number and filter by type.', url: 'how-it-works.html#steps', k: 'find athlete jersey number search filter name kid son daughter' },
-  { title: 'Photo removal request', text: 'Ask us to take a photo down.', url: 'contact.html?topic=removal#message', k: 'remove removal take down delete privacy photo request' },
-  { title: 'Book game coverage', text: 'Games, media day, senior night or a whole season.', url: 'contact.html?topic=booking#message', k: 'book booking hire coverage schedule season media day senior night ad athletic director' },
+  { title: 'Photo removal request', text: 'Ask me to take a photo down.', url: 'contact.html?topic=removal#message', k: 'remove removal take down delete privacy photo request' },
+  { title: 'Request a game', text: 'Ask me to cover a Prexies game, meet or event.', url: 'contact.html?topic=game#message', k: 'request game coverage cover shoot schedule media day senior night book booking' },
   { title: 'Usage & sharing', text: 'What you can do with the photos.', url: 'downloads.html', k: 'usage license licensing share sharing commercial sell rights copyright credit' },
-  { title: 'Contact us', text: 'Questions, ideas or anything else.', url: 'contact.html', k: 'contact email message help question support' },
+  { title: 'Contact', text: 'Questions, ideas or anything else.', url: 'contact.html', k: 'contact email message help question support' },
 ];
 
 const suggestions = ['#13', 'Football', 'Senior Night', 'Varsity', 'Playoffs', 'Ridgeview', 'Crop'];

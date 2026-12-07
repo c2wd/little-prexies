@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contact — Little Prexies</title>
-  <meta name="description" content="Contact Little Prexies: book game coverage, request a photo removal, or get help with downloads.">
+  <meta name="description" content="Contact Little Prexies: request a game, ask for a photo removal, or get help with downloads.">
   <meta name="theme-color" content="#0b0b0c">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 
@@ -92,7 +92,7 @@
           <span class="phero__line"><span data-hero-word>Get in</span></span>
           <span class="phero__line"><span class="outline" data-hero-word>touch.</span></span>
         </h1>
-        <p class="phero__lede" data-hero-fade>Want us at a game, need a photo taken down, or stuck on a download? Send a note and we'll get back to you within one business day.</p>
+        <p class="phero__lede" data-hero-fade>Want a game covered, need a photo taken down, or stuck on a download? Send me a note and I'll get back to you within one business day.</p>
       </div>
       <div class="phero__ghost" aria-hidden="true">@</div>
     </section>
@@ -100,10 +100,9 @@
     <!-- ========== QUICK ROUTES ========== -->
     <section class="routes" aria-label="Common requests">
       <ul class="routes__grid" data-reveal>
-        <li><button class="route" type="button" data-route="booking"><span class="route__n">01</span><b>Book coverage</b><span>Games, media day, senior night or a full season.</span><svg><use href="#arrow"/></svg></button></li>
-        <li><button class="route" type="button" data-route="removal"><span class="route__n">02</span><b>Remove a photo</b><span>Send the gallery and filename and we'll take it down.</span><svg><use href="#arrow"/></svg></button></li>
-        <li><button class="route" type="button" data-route="game"><span class="route__n">03</span><b>Request a game</b><span>Tell us which game you're hoping we'll shoot.</span><svg><use href="#arrow"/></svg></button></li>
-        <li><a class="route" href="downloads.html"><span class="route__n">04</span><b>Download help</b><span>Sizes, crops and printing, all in the guide.</span><svg><use href="#arrow"/></svg></a></li>
+        <li><button class="route" type="button" data-route="removal"><span class="route__n">01</span><b>Remove a photo</b><span>Send the gallery and filename and I'll take it down.</span><svg><use href="#arrow"/></svg></button></li>
+        <li><button class="route" type="button" data-route="game"><span class="route__n">02</span><b>Request a game</b><span>Tell me which Prexies game you don't want missed.</span><svg><use href="#arrow"/></svg></button></li>
+        <li><a class="route" href="downloads.html"><span class="route__n">03</span><b>Download help</b><span>Sizes, crops and printing, all in the guide.</span><svg><use href="#arrow"/></svg></a></li>
       </ul>
     </section>
 
@@ -114,7 +113,6 @@
           <legend class="field__label">What's this about?</legend>
           <div class="topics" data-topics>
             <label><input type="radio" name="topic" value="general" checked><span>General</span></label>
-            <label><input type="radio" name="topic" value="booking"><span>Book coverage</span></label>
             <label><input type="radio" name="topic" value="removal"><span>Photo removal</span></label>
             <label><input type="radio" name="topic" value="game"><span>Request a game</span></label>
             <label><input type="radio" name="topic" value="downloads"><span>Download help</span></label>
@@ -140,9 +138,8 @@
               <option value="" selected disabled hidden></option>
               <option>Parent or family</option>
               <option>Athlete</option>
-              <option>Coach</option>
-              <option>Athletic director</option>
-              <option>League organizer</option>
+              <option>Coach or staff</option>
+              <option>Alumni or fan</option>
               <option>Media or other</option>
             </select>
             <label for="c-role">I'm a…</label>
@@ -150,7 +147,7 @@
           </div>
           <div class="cfield">
             <input id="c-team" name="team" type="text" placeholder=" ">
-            <label for="c-team">School or team <small>(optional)</small></label>
+            <label for="c-team">Team or grad year <small>(optional)</small></label>
           </div>
         </div>
 
@@ -167,8 +164,8 @@
           </div>
         </div>
 
-        <!-- shown for booking / game requests -->
-        <div class="cform__row cform__extra" data-extra="booking game" hidden>
+        <!-- shown for game requests -->
+        <div class="cform__row cform__extra" data-extra="game" hidden>
           <div class="cfield cfield--select">
             <select id="c-sport" name="sport" data-sport-select>
               <option value="" selected disabled hidden></option>
@@ -185,18 +182,18 @@
           <textarea id="c-msg" name="message" rows="5" placeholder=" " required maxlength="2000"></textarea>
           <label for="c-msg">Message</label>
           <span class="cfield__count" data-count>0 / 2000</span>
-          <span class="cfield__err" data-err-for="message">Add a short note so we know how to help.</span>
+          <span class="cfield__err" data-err-for="message">Add a short note so I know how to help.</span>
         </div>
 
         <div class="cform__foot">
-          <p class="cform__fine">We only use your details to reply. Nothing goes on a mailing list.</p>
+          <p class="cform__fine">I only use your details to reply. Nothing goes on a mailing list.</p>
           <button class="btn btn--red cform__send" type="submit"><span>Send message</span><svg><use href="#arrow"/></svg></button>
         </div>
 
         <div class="cform__done" data-done hidden role="status">
           <svg class="cform__check" viewBox="0 0 64 64"><path d="M32 2 62 32 32 62 2 32Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="m21 33 8 8 15-17" fill="none" stroke="currentColor" stroke-width="4"/></svg>
           <h2>Got it<span data-done-name></span>.</h2>
-          <p>Thanks for reaching out. We'll reply to <b data-done-email></b> within one business day.</p>
+          <p>Thanks for reaching out. I'll reply to <b data-done-email></b> within one business day.</p>
           <p class="cform__preview">Development preview: this form isn't connected yet, so nothing was sent.</p>
           <button class="btn btn--ghost" type="button" data-again><span>Send another</span></button>
         </div>
@@ -211,7 +208,7 @@
         <div class="cinfo__block">
           <span class="field__label">Based in</span>
           <b class="cinfo__mid">Washington, PA</b>
-          <p>Covering high school &amp; youth programs across the region.</p>
+          <p>Home of the Prexies. Covering every team, home and away.</p>
         </div>
         <div class="cinfo__block">
           <span class="field__label">Follow along</span>
@@ -230,7 +227,7 @@
     <div class="footer__top">
       <div class="footer__col">
         <svg class="footer__crest"><use href="#crest"/></svg>
-        <p>High school &amp; youth sports photography.<br>Proud little sibling of the Prexies.</p>
+        <p>Game-day photos of every Prexies team.<br>Every sport, every season, all in one place.</p>
       </div>
       <div class="footer__col">
         <h4>Explore</h4>

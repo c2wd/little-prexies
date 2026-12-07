@@ -48,7 +48,7 @@ const featured = [
   { slug: 'homecoming-halftime', title: 'Homecoming Halftime', sport: 'Cheer & Dance', level: 'Varsity',       meta: 'Cheer & Dance',          date: 'Sep 26, 2026', count: 335, venue: 'Home Stadium',        img: '1589748263853-21d0bd847017' },
   { slug: 'rivalry-week',        title: 'Rivalry Week',        sport: 'Soccer',        level: 'Girls Varsity', meta: 'Soccer · Girls Varsity', date: 'Oct 08, 2026', count: 194, venue: 'North Field',         img: '1770237711807-10f1d12d0e9c' },
   { slug: 'tip-off-classic',     title: 'Tip-Off Classic',     sport: 'Basketball',    level: 'Boys JV',       meta: 'Basketball · Boys JV',   date: 'Dec 05, 2026', count: 221, venue: 'Main Gym',            img: '1770230512418-7aeb519dbe5d' },
-  { slug: 'youth-league-finals', title: 'Youth League Finals', sport: 'Softball',      level: '12U',           meta: 'Softball · 12U',         date: 'Jun 14, 2026', count: 307, venue: 'Community Park',      img: '1774285947015-885edb5e04a7' },
+  { slug: 'section-championship', title: 'Section Championship', sport: 'Softball',    level: 'Varsity',       meta: 'Softball · Varsity',     date: 'May 30, 2026', count: 307, venue: 'Home Field',      img: '1774285947015-885edb5e04a7' },
   { slug: 'opening-day',         title: 'Opening Day',         sport: 'Baseball',      level: 'Varsity',       meta: 'Baseball · Varsity',     date: 'Mar 28, 2026', count: 246, venue: 'Diamond 1',           img: '1624375664562-fff61869fe8f' },
   { slug: 'spring-invitational', title: 'Spring Invitational', sport: 'Track & Field', level: 'Varsity',       meta: 'Track & Field · Varsity', date: 'Apr 18, 2026', count: 389, venue: 'Home Stadium',       img: '1726195221456-7e104a23bbff' },
   { slug: 'duals-night',         title: 'Duals Night',         sport: 'Wrestling',     level: 'Varsity',       meta: 'Wrestling · Varsity',    date: 'Jan 15, 2026', count: 172, venue: 'Aux Gym',             img: '1770772670002-0f4247fd3000' },
@@ -78,19 +78,19 @@ const seasonMonths = { Fall: ['Sep', 'Oct', 'Nov'], Winter: ['Dec', 'Jan', 'Feb'
 const extraTitles = {
   'Cheer & Dance': ['Competition Day', 'Pep Rally', 'Team Portraits', 'Showcase Night', 'Regionals'],
   'Track & Field': ['Dual Meet vs. {o}', 'Relays at {o}', 'Team Portraits', 'Conference Championships', 'Distance Night'],
-  'Wrestling': ['Dual vs. {o}', 'Holiday Tournament', 'Team Portraits', 'Sectionals', 'Youth Open'],
+  'Wrestling': ['Dual vs. {o}', 'Holiday Tournament', 'Team Portraits', 'Sectionals', 'Senior Night'],
 };
-const defaultTitles = ['vs. {o}', 'at {o}', 'Team & Individual Portraits', 'Playoffs: Round 1', 'Youth Clinic'];
-const levels = ['Varsity', 'JV', 'Varsity', 'Middle School', 'Youth'];
+const defaultTitles = ['vs. {o}', 'at {o}', 'Team & Individual Portraits', 'Playoffs: Round 1', 'Freshman vs. {o}'];
+const levels = ['Varsity', 'JV', 'Varsity', 'Varsity', 'Varsity'];
 
 function extraGalleries() {
   const out = [];
   sports.forEach((s, si) => {
     const pool = pools[s.name];
     (extraTitles[s.name] || defaultTitles).forEach((t, k) => {
-      const o = opponents[(si * 3 + k) % opponents.length];
+      const o = opponents[(si * 3 + (k === 4 ? 2 : k)) % opponents.length];
       const title = t.replace('{o}', o);
-      const level = t.includes('Youth') ? 'Youth' : levels[k];
+      const level = t.startsWith('Freshman') ? 'Freshman' : levels[k];
       const months = seasonMonths[s.season];
       out.push({
         slug: `${s.slug}-${title.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')}`,

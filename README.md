@@ -1,6 +1,6 @@
 # Little Prexies
 
-Landing page for the Little Prexies photo collection: game-day galleries for high school and youth sports.
+Photo site for the Prexies: game-day galleries for every Prexies high school team, shot and uploaded by the team photographer.
 
 **Live preview (GitHub Pages):** https://c2wd.github.io/little-prexies/
 

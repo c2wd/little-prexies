@@ -5,7 +5,7 @@ import {
 } from './common.js';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const levelOrder = ['Varsity', 'Girls Varsity', 'Boys JV', 'JV', 'Middle School', '12U', 'Youth'];
+const levelOrder = ['Varsity', 'Girls Varsity', 'Boys JV', 'JV', 'Freshman'];
 const levels = [...new Set(galleries.map((g) => g.level))]
   .sort((a, b) => (levelOrder.indexOf(a) + 99) % 99 - (levelOrder.indexOf(b) + 99) % 99);
 
