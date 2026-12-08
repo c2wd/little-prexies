@@ -176,18 +176,32 @@ function listHover() {
   const img = $('img', float);
   const xTo = gsap.quickTo(float, 'x', { duration: 0.6, ease: 'power3' });
   const yTo = gsap.quickTo(float, 'y', { duration: 0.6, ease: 'power3' });
-  window.addEventListener('pointermove', (e) => { xTo(e.clientX + 40); yTo(e.clientY); });
+  let pos = null;
+  let shown = false;
+  const show = (row) => {
+    if (row && $('[data-ixres]').dataset.view !== 'list') row = null;
+    if (row) {
+      if (img.getAttribute('src') !== row.dataset.img) img.src = row.dataset.img;
+      if (!shown) gsap.to(float, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'expo.out', overwrite: 'auto' });
+    } else if (shown) {
+      gsap.to(float, { autoAlpha: 0, scale: 0.6, duration: 0.35, ease: 'power3.in', overwrite: 'auto' });
+    }
+    shown = !!row;
+  };
+  window.addEventListener('pointermove', (e) => { pos = [e.clientX, e.clientY]; xTo(e.clientX + 40); yTo(e.clientY); });
   const groupsEl = $('[data-ix-groups]');
-  groupsEl.addEventListener('pointerover', (e) => {
-    const row = e.target.closest('.ixrow');
-    if (!row || $('[data-ixres]').dataset.view !== 'list') return;
-    if (img.getAttribute('src') !== row.dataset.img) img.src = row.dataset.img;
-    gsap.to(float, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'expo.out' });
-  });
+  groupsEl.addEventListener('pointerover', (e) => show(e.target.closest('.ixrow')));
   groupsEl.addEventListener('pointerout', (e) => {
     if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.ixrow')) return;
-    gsap.to(float, { autoAlpha: 0, scale: 0.6, duration: 0.35, ease: 'power3.in' });
+    show(null);
   });
+  // Scrolling moves rows under a still mouse without firing pointer events: re-check what's under it.
+  window.addEventListener('scroll', () => {
+    if (!shown || !pos) return;
+    const el = document.elementFromPoint(pos[0], pos[1]);
+    show(el && el.closest('.ixrow'));
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => show(null));
 }
 
 /* ------------------------------------------------------------------ */

@@ -220,19 +220,34 @@ function sportsHover() {
   // preload
   $$('.sport-row').forEach((r) => { const i = new Image(); i.src = r.dataset.img; });
 
+  let lastY = -1;
+  let shown = null;
+  const show = (row) => {
+    if (row === shown) return;
+    shown = row;
+    if (row) {
+      img.src = row.dataset.img;
+      gsap.to(float, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'expo.out', overwrite: 'auto' });
+    } else {
+      gsap.to(float, { autoAlpha: 0, scale: 0.6, duration: 0.4, ease: 'power3.in', overwrite: 'auto' });
+    }
+  };
+
   window.addEventListener('pointermove', (e) => {
     xTo(e.clientX); yTo(e.clientY);
-    const dx = e.clientX - lastX; lastX = e.clientX;
+    const dx = e.clientX - lastX; lastX = e.clientX; lastY = e.clientY;
     gsap.to(float, { rotate: gsap.utils.clamp(-12, 12, dx * 0.6), duration: 0.6, ease: 'power3' });
   });
   const list = $('[data-sports]');
-  $$('.sport-row', list).forEach((row) => {
-    row.addEventListener('pointerenter', () => {
-      img.src = row.dataset.img;
-      gsap.to(float, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'expo.out' });
-    });
-  });
-  list.addEventListener('pointerleave', () => gsap.to(float, { autoAlpha: 0, scale: 0.6, duration: 0.4, ease: 'power3.in' }));
+  $$('.sport-row', list).forEach((row) => row.addEventListener('pointerenter', () => show(row)));
+  list.addEventListener('pointerleave', () => show(null));
+  // Scrolling moves the list under a still mouse without firing pointer events: re-check what's under it.
+  window.addEventListener('scroll', () => {
+    if (!shown || lastY < 0) return;
+    const el = document.elementFromPoint(lastX, lastY);
+    show(el && el.closest('.sport-row'));
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => show(null));
 }
 
 /* ------------------------------------------------------------------ */
