@@ -139,6 +139,22 @@ wordpress/themes/little-prexies/       the theme: hand-written head/nav/footer/f
 
 The page scripts are shared. On WordPress the theme prints `window.PREXIES` (sports, galleries, photos, URLs, REST base), and `assets/js/data.js` uses it instead of the Unsplash stand-ins. On GitHub Pages it's absent, so the static build behaves as before.
 
+### Installing on a host
+
+1. `npm run theme` and `npm run plugin:deps`.
+2. Upload `wordpress/plugins/prexies-galleries` to `wp-content/plugins/` and `wordpress/themes/little-prexies` to `wp-content/themes/` (zip and upload in WP admin, or SFTP).
+3. Activate the plugin, then the theme. The theme creates the Sports, How it works, Downloads, Contact and Favorites pages and the four menus.
+4. Settings → Permalinks: "Post name".
+5. Put the `PREXIES_*` constants (storage, API key) in `wp-config.php` as `define()` lines.
+
+After design changes: `npm run theme`, then upload the theme folder again.
+
+### Pages and menus
+
+- **Designed pages** (home, sports, galleries, gallery, downloads, how it works, contact, search, favorites, 404) come from the static `.html` pages. Their text is edited there, not in WP admin.
+- **Any other page** you add in WP admin (Pages → Add New) uses `singular.php`: the title as a page hero, the excerpt (if set) as its intro line, then the editor content styled to match (`assets/css/page.css`). Blog posts use it too.
+- **Menus:** Appearance → Menus has four locations: *Main navigation* and *Footer: column 1–3*. On first run the theme makes the menus *Main*, *Explore*, *Help* and *Follow* with the standard links. A footer column's heading is its menu's name, and assigning an empty menu hides the column. With no menu assigned, a location shows the standard links. The design has no dropdowns, so only top-level items show. Keep the main nav to about six items, or it gets crowded on smaller laptops.
+
 ### WordPress conversion notes
 
 The photo upload workflow, data model, storage and build phases are planned in [docs/wordpress-uploads-plan.md](docs/wordpress-uploads-plan.md).

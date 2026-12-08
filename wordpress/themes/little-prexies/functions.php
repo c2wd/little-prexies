@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const LP_VERSION = '0.1.0';
+const LP_VERSION = '0.2.0';
 
 /** Per page: stylesheets (after main.css) and the page script. */
 const LP_PAGES = [
@@ -23,7 +23,12 @@ const LP_PAGES = [
 	'search'    => [ 'css' => [ 'search.css' ], 'js' => 'search.js' ],
 	'404'       => [ 'css' => [ 'pages.css' ], 'js' => '404.js' ],
 	'favorites' => [ 'css' => [ 'pages.css', 'favorites.css' ], 'js' => 'favorites-page.js' ],
+	// any page added in WP admin (singular.php); not built from a static page
+	'page'      => [ 'css' => [ 'pages.css', 'page.css' ], 'js' => 'page.js' ],
 ];
+
+/** Pages without generated parts borrow another page's body-start/after-footer parts (sprites, cursor, grain). */
+const LP_PART_FALLBACK = [ 'page' => 'how' ];
 
 /** Pages the theme needs, created on activation if missing: slug => title. */
 const LP_REQUIRED_PAGES = [
@@ -35,6 +40,8 @@ const LP_REQUIRED_PAGES = [
 ];
 
 $GLOBALS['lp_page'] = 'index';
+
+require_once __DIR__ . '/inc/menus.php';
 
 /* ------------------------------------------------------------------ */
 /* Setup                                                               */
@@ -74,7 +81,14 @@ function lp_page(): string {
 
 /** Include parts/generated/<page>-<slot>.php. */
 function lp_part( string $slot ): void {
-	$file = get_theme_file_path( 'parts/generated/' . lp_page() . '-' . $slot . '.php' );
+	$page = lp_page();
+	if ( isset( LP_PART_FALLBACK[ $page ] ) ) {
+		if ( 'main' === $slot ) {
+			return; // the template prints its own <main>
+		}
+		$page = LP_PART_FALLBACK[ $page ];
+	}
+	$file = get_theme_file_path( 'parts/generated/' . $page . '-' . $slot . '.php' );
 	if ( is_readable( $file ) ) {
 		include $file;
 	}
@@ -84,6 +98,9 @@ function lp_part( string $slot ): void {
 function lp_body_class(): string {
 	static $map = null;
 	$map = $map ?? (array) include get_theme_file_path( 'inc/generated-pages.php' );
+	if ( 'page' === lp_page() ) {
+		return 'page-basic';
+	}
 	return (string) ( $map[ lp_page() ] ?? '' );
 }
 
@@ -106,13 +123,6 @@ function lp_url( string $key ): string {
 		return add_query_arg( 's', '', home_url( '/' ) );
 	}
 	return $urls[ $key ] ?? home_url( '/' );
-}
-
-/** Nav link with aria-current on the page you're on. */
-function lp_nav_link( string $key, string $label ): void {
-	$current = [ 'sports' => 'sports', 'galleries' => 'galleries', 'downloads' => 'downloads', 'how' => 'how', 'contact' => 'contact' ];
-	$is      = lp_page() === ( $current[ $key ] ?? '' ) || ( 'galleries' === $key && 'gallery' === lp_page() );
-	printf( '<a href="%s"%s>%s</a>', esc_url( lp_url( $key ) ), $is ? ' aria-current="page"' : '', esc_html( $label ) );
 }
 
 /* ------------------------------------------------------------------ */

@@ -1,0 +1,74 @@
+/* WordPress: pages added in WP admin (theme template singular.php). Loaded after pages.css. */
+
+.phero--page { padding-bottom: clamp(48px, 6vw, 88px); }
+.phero--page .phero__title { font-size: clamp(64px, 10vw, 180px); line-height: .86; }
+
+/* Page body: content from the WordPress editor */
+.prose {
+  --measure: 70ch;
+  padding: clamp(56px, 7vw, 112px) var(--pad) clamp(80px, 10vw, 160px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(var(--measure), 100%) minmax(0, 1fr);
+  row-gap: 0;
+  font-size: clamp(17px, 1.2vw, 19px);
+  line-height: 1.65;
+  color: var(--bone-dim);
+}
+.prose > * { grid-column: 2; margin: 0 0 1.2em; }
+.prose > .alignwide { grid-column: 1 / -1; max-width: 1200px; width: 100%; justify-self: center; }
+.prose > .alignfull { grid-column: 1 / -1; margin-inline: calc(var(--pad) * -1); }
+.prose > :last-child { margin-bottom: 0; }
+
+.prose h2, .prose h3, .prose h4 {
+  color: var(--bone); font-family: var(--f-display); text-transform: uppercase;
+  letter-spacing: -.005em; line-height: .95; margin-top: 1.6em; margin-bottom: .5em;
+}
+.prose h2 { font-size: clamp(40px, 5vw, 72px); font-weight: 900; }
+.prose h3 { font-size: clamp(28px, 3vw, 40px); font-weight: 800; }
+.prose h4 { font: 500 12px/1.4 var(--f-mono); letter-spacing: .2em; color: var(--mute); }
+.prose > :first-child { margin-top: 0; }
+
+.prose strong { color: var(--bone); font-weight: 600; }
+.prose a { color: var(--bone); text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: .2em; text-decoration-thickness: 1.5px; transition: color .3s; }
+.prose a:hover { color: var(--red-hot); }
+
+.prose ul, .prose ol { padding-left: 1.2em; }
+.prose li { margin-bottom: .4em; }
+.prose li::marker { color: var(--red); }
+
+.prose blockquote, .prose .wp-block-quote {
+  border-left: 3px solid var(--red); padding: .2em 0 .2em 1.2em;
+  color: var(--bone); font-size: 1.15em;
+}
+.prose blockquote cite { display: block; margin-top: .6em; font: 500 12px/1.4 var(--f-mono); letter-spacing: .15em; text-transform: uppercase; color: var(--mute); font-style: normal; }
+
+.prose hr, .prose .wp-block-separator { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+
+.prose img { height: auto; }
+.prose figure { margin-inline: 0; }
+.prose figcaption { margin-top: .7em; font: 500 12px/1.5 var(--f-mono); letter-spacing: .08em; color: var(--mute); }
+
+.prose table { width: 100%; border-collapse: collapse; font-size: .92em; }
+.prose th, .prose td { text-align: left; padding: .7em .8em; border-bottom: 1px solid var(--line); }
+.prose th { color: var(--bone); font: 500 11px/1.4 var(--f-mono); letter-spacing: .15em; text-transform: uppercase; }
+
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--ink-3); padding: .1em .35em; }
+
+/* Buttons block: matches the site's red button */
+.prose .wp-block-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.prose .wp-block-button__link {
+  display: inline-flex; align-items: center; gap: 12px; padding: 16px 26px;
+  background: var(--red); color: var(--bone); text-decoration: none;
+  font: 600 14px/1 var(--f-body); letter-spacing: .04em; text-transform: uppercase; transition: background .3s;
+}
+.prose .wp-block-button__link:hover { background: var(--red-hot); color: var(--bone); }
+.prose .is-style-outline .wp-block-button__link { background: none; outline: 1.5px solid var(--bone); outline-offset: -1.5px; }
+
+/* Columns / gallery blocks */
+.prose .wp-block-columns { display: flex; gap: clamp(20px, 3vw, 48px); flex-wrap: wrap; }
+.prose .wp-block-column { flex: 1 1 240px; min-width: 0; }
+.prose .wp-block-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.prose .wp-block-gallery figure { margin: 0; }
+.prose .wp-block-gallery img { width: 100%; height: 100%; object-fit: cover; }
+
+.prose .post-nav-links { font: 500 12px/1.4 var(--f-mono); letter-spacing: .15em; text-transform: uppercase; }

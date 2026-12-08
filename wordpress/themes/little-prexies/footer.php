@@ -11,18 +11,12 @@ defined( 'ABSPATH' ) || exit;
 				<svg class="footer__crest"><use href="#crest"/></svg>
 				<p><?php esc_html_e( 'Game-day photos of every Prexies team.', 'little-prexies' ); ?><br><?php esc_html_e( 'Every sport, every season, all in one place.', 'little-prexies' ); ?></p>
 			</div>
-			<div class="footer__col">
-				<h4><?php esc_html_e( 'Explore', 'little-prexies' ); ?></h4>
-				<a href="<?php echo esc_url( lp_url( 'sports' ) ); ?>"><?php esc_html_e( 'Sports', 'little-prexies' ); ?></a><a href="<?php echo esc_url( lp_url( 'galleries' ) ); ?>"><?php esc_html_e( 'Galleries', 'little-prexies' ); ?></a><a href="<?php echo esc_url( lp_url( 'downloads' ) ); ?>"><?php esc_html_e( 'Downloads', 'little-prexies' ); ?></a><a href="<?php echo esc_url( lp_url( 'how' ) ); ?>"><?php esc_html_e( 'How it works', 'little-prexies' ); ?></a>
-			</div>
-			<div class="footer__col">
-				<h4><?php esc_html_e( 'Help', 'little-prexies' ); ?></h4>
-				<a href="<?php echo esc_url( lp_url( 'contact' ) ); ?>"><?php esc_html_e( 'Contact', 'little-prexies' ); ?></a><a href="<?php echo esc_url( lp_url( 'contact' ) ); ?>?topic=removal#message"><?php esc_html_e( 'Photo removal request', 'little-prexies' ); ?></a><a href="<?php echo esc_url( lp_url( 'downloads' ) ); ?>"><?php esc_html_e( 'Usage &amp; licensing', 'little-prexies' ); ?></a><a href="<?php echo esc_url( wp_login_url() ); ?>"><?php esc_html_e( 'Log in', 'little-prexies' ); ?></a>
-			</div>
-			<div class="footer__col">
-				<h4><?php esc_html_e( 'Follow', 'little-prexies' ); ?></h4>
-				<a href="#">Instagram</a><a href="#">Facebook</a><a href="#">X / Twitter</a>
-			</div>
+			<?php
+			// Appearance → Menus: "Footer: column 1–3" (heading = the menu's name)
+			lp_footer_menu( 'footer-explore' );
+			lp_footer_menu( 'footer-help' );
+			lp_footer_menu( 'footer-follow' );
+			?>
 		</div>
 		<div class="footer__bottom">
 			<span>© <span data-year><?php echo esc_html( wp_date( 'Y' ) ); ?></span> Little Prexies</span>

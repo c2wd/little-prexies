@@ -20,13 +20,7 @@ defined( 'ABSPATH' ) || exit;
 			<span class="nav__word">Little<b>Prexies</b></span>
 		</a>
 		<nav class="nav__links" aria-label="<?php esc_attr_e( 'Primary', 'little-prexies' ); ?>">
-			<?php
-			lp_nav_link( 'sports', __( 'Sports', 'little-prexies' ) );
-			lp_nav_link( 'galleries', __( 'Galleries', 'little-prexies' ) );
-			lp_nav_link( 'downloads', __( 'Downloads', 'little-prexies' ) );
-			lp_nav_link( 'how', __( 'How it works', 'little-prexies' ) );
-			lp_nav_link( 'contact', __( 'Contact', 'little-prexies' ) );
-			?>
+			<?php lp_nav_menu(); // Appearance → Menus: "Main navigation" ?>
 		</nav>
 		<a class="nav__fav" href="<?php echo esc_url( lp_url( 'favorites' ) ); ?>" aria-label="<?php esc_attr_e( 'Favorites', 'little-prexies' ); ?>" <?php echo 'favorites' === lp_page() ? 'aria-current="page"' : ''; ?>><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.4-4.5-9.3-9.1C1.3 7.8 3.5 4.6 7 4.6c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.5 0 5.7 3.2 4.3 6.8-1.9 4.6-9.3 9.1-9.3 9.1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="nav__fav-count" data-fav-count hidden>0</span></a>
 		<a class="btn btn--sm btn--red" href="<?php echo esc_url( lp_url( 'search' ) ); ?>">
