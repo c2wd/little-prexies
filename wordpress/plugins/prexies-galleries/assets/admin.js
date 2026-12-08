@@ -21,6 +21,7 @@
         <label class="pxg-card__check"><input type="checkbox" data-select ${sel ? 'checked' : ''} aria-label="Select ${esc(p.file)}"></label>
         ${p.id === state.coverId ? '<span class="pxg-badge">Cover</span>' : ''}
         ${p.hidden ? '<span class="pxg-badge pxg-badge--muted">Hidden</span>' : ''}
+        ${p.hero ? '<span class="pxg-badge pxg-badge--hero" title="In the home page hero">Homepage</span>' : ''}
         ${cfg.downloads && cfg.downloads[p.id] ? `<span class="pxg-badge pxg-badge--dl" title="Downloads and crops">↓ ${cfg.downloads[p.id]}</span>` : ''}</div>
       <div class="pxg-card__name" title="${esc(p.file)}">${esc(p.file)}</div>
       ${p.suggest && p.suggest.length ? `<div class="pxg-suggest"><span title="Suggested by Claude">AI: ${p.suggest.map((n) => '#' + n).join(' ')}</span><button type="button" class="button-link" data-ai="accept">Accept</button><button type="button" class="button-link" data-ai="dismiss" aria-label="Dismiss suggestion">&times;</button></div>` : (p.ai === 'queued' ? '<div class="pxg-suggest pxg-suggest--muted">Reading numbers…</div>' : '')}
@@ -30,6 +31,7 @@
         <select data-type><option value="">—</option>${cfg.types.map((t) => `<option ${p.types[0] === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       <div class="pxg-card__actions">
         <button type="button" class="button-link" data-do="cover" ${p.id === state.coverId ? 'disabled' : ''}>Make cover</button>
+        <button type="button" class="button-link" data-do="${p.hero ? 'hero_off' : 'hero_on'}">${p.hero ? 'Remove from homepage' : 'Add to homepage'}</button>
         <button type="button" class="button-link" data-do="${p.hidden ? 'show' : 'hide'}">${p.hidden ? 'Show' : 'Hide'}</button>
         <button type="button" class="button-link pxg-danger" data-do="delete">Delete</button>
       </div>`;

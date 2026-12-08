@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 	<footer class="footer">
 		<div class="footer__top">
 			<div class="footer__col">
-				<svg class="footer__crest"><use href="#crest"/></svg>
+				<?php lp_footer_mark(); // Customize → Site Identity → Icon ?>
 				<p><?php esc_html_e( 'Game-day photos of every Prexies team.', 'little-prexies' ); ?><br><?php esc_html_e( 'Every sport, every season, all in one place.', 'little-prexies' ); ?></p>
 			</div>
 			<?php

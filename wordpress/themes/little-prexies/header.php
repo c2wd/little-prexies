@@ -16,8 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 	<header class="nav" data-nav>
 		<a class="nav__brand" href="<?php echo esc_url( lp_url( 'home' ) ); ?>" aria-label="<?php esc_attr_e( 'Little Prexies home', 'little-prexies' ); ?>">
-			<svg class="nav__crest"><use href="#crest"/></svg>
-			<span class="nav__word">Little<b>Prexies</b></span>
+			<?php lp_brand(); // Customize → Site Identity → Logo ?>
 		</a>
 		<nav class="nav__links" aria-label="<?php esc_attr_e( 'Primary', 'little-prexies' ); ?>">
 			<?php lp_nav_menu(); // Appearance → Menus: "Main navigation" ?>

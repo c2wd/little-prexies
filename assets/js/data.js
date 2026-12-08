@@ -59,8 +59,12 @@ const staticHero = [
   '1774285947015-885edb5e04a7',
   '1770237711807-10f1d12d0e9c',
 ];
-/* WordPress: covers from the latest galleries, once there are enough to fill the ring. */
-export const heroPhotos = WP && (WP.heroPhotos || []).length >= 6 ? WP.heroPhotos : staticHero;
+/* WordPress: the photos picked for the homepage (or the latest covers). The ring needs at least
+   6, so a short list is repeated; the stand-ins are only used when the site has no photos yet. */
+const wpHero = (WP && WP.heroPhotos) || [];
+export const heroPhotos = wpHero.length
+  ? Array.from({ length: Math.max(6, wpHero.length) }, (_, i) => wpHero[i % wpHero.length])
+  : staticHero;
 
 const staticSports = [
   { slug: 'football', name: 'Football',      season: 'Fall',   galleries: 38, img: '1760046994492-039d6663abaa' },

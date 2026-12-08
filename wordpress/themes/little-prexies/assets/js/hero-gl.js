@@ -146,7 +146,8 @@ export function createHeroGL(canvas, urls, { onProgress } = {}) {
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
-    color: 0xff2d46, size: 0.035, transparent: true, opacity: 0.7, depthWrite: false,
+    // the accent colour (WordPress can change it), as hex
+    color: new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--red-hot').trim() || '#ff2d46'), size: 0.035, transparent: true, opacity: 0.7, depthWrite: false,
   }));
   scene.add(dust);
 

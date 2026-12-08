@@ -23,6 +23,7 @@
 .pxg-badge { position: absolute; left: 6px; top: 6px; background: #c8102e; color: #fff; font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 2px; }
 .pxg-badge--muted { background: #50575e; left: auto; right: 6px; }
 .pxg-badge--dl { background: #1d2327; top: auto; bottom: 6px; }
+.pxg-badge--hero { background: #2271b1; top: auto; left: auto; bottom: 6px; right: 6px; }
 .pxg-card__name { font-size: 11px; color: #50575e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pxg-card__field { display: grid; gap: 2px; font-size: 11px; color: #646970; }
 .pxg-card__field input, .pxg-card__field select { width: 100%; min-height: 28px; font-size: 13px; }

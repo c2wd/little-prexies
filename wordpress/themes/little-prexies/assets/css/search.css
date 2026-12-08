@@ -114,7 +114,7 @@ mark { background: none; color: var(--red-hot); }
 /* ---------- Empty / start ---------- */
 .sempty { padding: clamp(60px, 8vw, 120px) var(--pad) clamp(120px, 14vw, 200px); display: grid; gap: 20px; justify-items: start; position: relative; overflow: hidden; }
 .sempty[hidden] { display: none; }
-.sempty__big { position: absolute; right: var(--pad); top: 0; font: 900 clamp(200px, 30vw, 520px)/.8 var(--f-display); color: transparent; -webkit-text-stroke: 1.5px rgba(200,16,46,.4); pointer-events: none; }
+.sempty__big { position: absolute; right: var(--pad); top: 0; font: 900 clamp(200px, 30vw, 520px)/.8 var(--f-display); color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--red) 40%, transparent); pointer-events: none; }
 .sempty h2 { position: relative; font: 800 clamp(44px, 5vw, 84px)/.9 var(--f-display); text-transform: uppercase; }
 .sempty p { position: relative; color: var(--bone-dim); max-width: 56ch; font-size: 18px; }
 .sempty__chips { position: relative; display: flex; flex-wrap: wrap; gap: 8px; }

@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const LP_VERSION = '0.2.0';
+const LP_VERSION = '0.3.0';
 
 /** Per page: stylesheets (after main.css) and the page script. */
 const LP_PAGES = [
@@ -42,6 +42,7 @@ const LP_REQUIRED_PAGES = [
 $GLOBALS['lp_page'] = 'index';
 
 require_once __DIR__ . '/inc/menus.php';
+require_once __DIR__ . '/inc/branding.php';
 
 /* ------------------------------------------------------------------ */
 /* Setup                                                               */
@@ -89,9 +90,17 @@ function lp_part( string $slot ): void {
 		$page = LP_PART_FALLBACK[ $page ];
 	}
 	$file = get_theme_file_path( 'parts/generated/' . $page . '-' . $slot . '.php' );
-	if ( is_readable( $file ) ) {
-		include $file;
+	if ( ! is_readable( $file ) ) {
+		return;
 	}
+	if ( 'pre' === $slot ) {
+		// the SVG sprite is here: swap in the custom icon if one is set (inc/branding.php)
+		ob_start();
+		include $file;
+		echo lp_swap_crest( (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput -- our own markup
+		return;
+	}
+	include $file;
 }
 
 /** Body class from the static page (e.g. "is-loading" on the home page). */
@@ -176,7 +185,6 @@ add_action(
 	'wp_head',
 	function (): void {
 		echo '<meta name="theme-color" content="#0b0b0c">' . "\n";
-		printf( '<link rel="icon" href="%s" type="image/svg+xml">' . "\n", esc_url( get_theme_file_uri( 'assets/img/favicon.svg' ) ) );
 		foreach ( [ 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://cdn.jsdelivr.net' ] as $origin ) {
 			printf( '<link rel="preconnect" href="%s" crossorigin>' . "\n", esc_url( $origin ) );
 		}
@@ -206,8 +214,11 @@ function lp_frontend_data(): array {
 	];
 
 	if ( 'index' === lp_page() ) {
-		// Hero ring: a photo from each of the latest galleries.
-		$data['heroPhotos'] = array_values( array_filter( array_map( fn( $g ) => $g['img'], array_slice( $galleries, 0, 14 ) ) ) );
+		// Hero ring: the photos picked in Galleries → Homepage (topped up with the latest covers);
+		// older plugin versions: a photo from each of the latest galleries.
+		$data['heroPhotos'] = function_exists( 'Prexies\\Galleries\\hero_photos' )
+			? Prexies\Galleries\hero_photos( $galleries )
+			: array_values( array_filter( array_map( fn( $g ) => $g['img'], array_slice( $galleries, 0, 14 ) ) ) );
 	}
 	if ( 'gallery' === lp_page() && is_singular( Prexies\Galleries\CPT ) ) {
 		$id              = get_queried_object_id();

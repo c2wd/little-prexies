@@ -153,6 +153,12 @@ After design changes: `npm run theme`, then upload the theme folder again.
 
 - **Designed pages** (home, sports, galleries, gallery, downloads, how it works, contact, search, favorites, 404) come from the static `.html` pages. Their text is edited there, not in WP admin.
 - **Any other page** you add in WP admin (Pages → Add New) uses `singular.php`: the title as a page hero, the excerpt (if set) as its intro line, then the editor content styled to match (`assets/css/page.css`). Blog posts use it too.
+- **Branding** (Appearance → Customize):
+  - *Site Identity → Logo* replaces the crest and "Little Prexies" in the nav.
+  - *Site Identity → Icon* replaces the crest in the footer, on the loading screen and during page changes.
+  - *Site Identity → Site Icon* is the favicon. Without one, the crest is used, in the accent color.
+  - *Colors → Accent color* replaces the red everywhere. The lighter and darker shades are worked out from it (`inc/branding.php`). Text on it is light, so pick a fairly dark, strong color.
+- **Homepage hero photos:** in a gallery's Photos panel, use *Add to homepage* on a photo, or select several and use the bulk button. *Galleries → Homepage* lists them. The ring shows the newest 24 picked. With fewer than 6, it's topped up with the latest gallery covers, and a short list repeats to fill the ring. Hidden photos and unpublished galleries are skipped.
 - **Menus:** Appearance → Menus has four locations: *Main navigation* and *Footer: column 1–3*. On first run the theme makes the menus *Main*, *Explore*, *Help* and *Follow* with the standard links. A footer column's heading is its menu's name, and assigning an empty menu hides the column. With no menu assigned, a location shows the standard links. The design has no dropdowns, so only top-level items show. Keep the main nav to about six items, or it gets crowded on smaller laptops.
 
 ### WordPress conversion notes

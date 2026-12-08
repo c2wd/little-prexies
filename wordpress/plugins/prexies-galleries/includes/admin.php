@@ -71,6 +71,7 @@ function photo_card_data( int $id ): array {
 		'jerseys' => $terms['jerseys'],
 		'types'   => $terms['types'],
 		'hidden'  => (bool) get_post_meta( $id, '_prexies_hidden', true ),
+		'hero'    => is_hero_photo( $id ),
 		'suggest' => array_column( ai_suggestion( $id ), 'number' ),
 		'ai'      => (string) ( ( get_post_meta( $id, AI_META, true ) ?: [] )['status'] ?? ( get_post_meta( $id, '_px_ai_queued', true ) ? 'queued' : '' ) ),
 	];
@@ -138,6 +139,10 @@ function render_photos_box( \WP_Post $post ): void {
 			</span>
 			<span class="pxg-bulk__group" data-ai-only>
 				<button type="button" class="button" data-bulk="ai_accept"><?php esc_html_e( 'Accept suggestions', 'prexies-galleries' ); ?></button>
+			</span>
+			<span class="pxg-bulk__group">
+				<button type="button" class="button" data-bulk="hero_on" title="<?php esc_attr_e( 'Show these photos in the home page hero', 'prexies-galleries' ); ?>"><?php esc_html_e( 'Add to homepage', 'prexies-galleries' ); ?></button>
+				<button type="button" class="button" data-bulk="hero_off"><?php esc_html_e( 'Remove from homepage', 'prexies-galleries' ); ?></button>
 			</span>
 			<span class="pxg-bulk__group">
 				<button type="button" class="button" data-bulk="hide"><?php esc_html_e( 'Hide', 'prexies-galleries' ); ?></button>
@@ -292,6 +297,10 @@ function ajax_photo(): void {
 		case 'cover':
 			set_post_thumbnail( $gallery, $id );
 			break;
+		case 'hero_on':
+		case 'hero_off':
+			set_hero_photo( $id, 'hero_on' === $do );
+			break;
 		case 'hide':
 			set_photo_hidden( $id, true );
 			break;
@@ -370,6 +379,10 @@ function ajax_bulk(): void {
 				break;
 			case 'show':
 				set_photo_hidden( $id, false );
+				break;
+			case 'hero_on':
+			case 'hero_off':
+				set_hero_photo( $id, 'hero_on' === $do );
 				break;
 			case 'delete':
 				if ( current_user_can( 'delete_post', $id ) && wp_delete_attachment( $id, true ) ) {

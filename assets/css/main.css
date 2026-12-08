@@ -126,6 +126,9 @@ svg { width: 1em; height: 1em; }
 .nav__brand:hover .nav__crest { transform: rotate(90deg); }
 .nav__word { font: 800 22px/1 var(--f-display); text-transform: uppercase; letter-spacing: .02em; display: flex; gap: 6px; }
 .nav__word b { color: var(--red); font-weight: 800; }
+/* WordPress: an uploaded logo (Customize → Site Identity) replaces the crest and wordmark */
+.nav__logo { display: block; height: clamp(32px, 3vw, 44px); width: auto; max-width: 240px; object-fit: contain; }
+.footer__icon { display: block; width: 48px; height: 48px; object-fit: contain; }
 .nav__links { display: flex; gap: 28px; }
 .nav__links a {
   position: relative; font: 500 12px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--bone-dim);
@@ -178,8 +181,8 @@ svg { width: 1em; height: 1em; }
 }
 .hero__meta--tl { left: var(--pad); }
 .hero__meta--tr { right: var(--pad); }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red-hot); box-shadow: 0 0 0 0 rgba(255,45,70,.6); animation: pulse 1.8s infinite; }
-@keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(255,45,70,0); } 100% { box-shadow: 0 0 0 0 rgba(255,45,70,0); } }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red-hot); box-shadow: 0 0 0 0 color-mix(in srgb, var(--red-hot) 60%, transparent); animation: pulse 1.8s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 10px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 
 .hero__title {
   position: relative; z-index: 2; align-self: center; pointer-events: none;
