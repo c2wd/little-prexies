@@ -111,7 +111,7 @@
     </section>
 
     <!-- ========== USAGE ========== -->
-    <section class="usage">
+    <section class="usage" id="usage">
       <header class="section-head">
         <div class="eyebrow"><span>06</span> Usage &amp; sharing</div>
         <h2 class="section-title" data-split-lines>Share it<br><span class="outline">loud.</span></h2>
@@ -129,7 +129,7 @@
         <div class="usage__col usage__col--no">
           <h3>Please don't</h3>
           <ul>
-            <li>Sell the photos or use them in ads or merchandise.</li>
+            <li>Use the photos in ads or on merchandise.</li>
             <li>Remove credit when reposting someone else's athlete.</li>
             <li>Use another family's photos without asking them.</li>
             <li>Upload full galleries to other photo sites.</li>

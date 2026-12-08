@@ -48,7 +48,7 @@ function lp_default_links( string $location ): array {
 			return [
 				[ __( 'Contact', 'little-prexies' ), 'contact' ],
 				[ __( 'Photo removal request', 'little-prexies' ), 'contact', '?topic=removal#message' ],
-				[ __( 'Usage & licensing', 'little-prexies' ), 'downloads' ],
+				[ __( 'Usage & sharing', 'little-prexies' ), 'downloads', '#usage' ],
 				[ __( 'Log in', 'little-prexies' ), 'login' ],
 			];
 		case 'footer-follow':
