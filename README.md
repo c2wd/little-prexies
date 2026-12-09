@@ -147,7 +147,28 @@ The page scripts are shared. On WordPress the theme prints `window.PREXIES` (spo
 4. Settings → Permalinks: "Post name".
 5. Put the `PREXIES_*` constants (storage, API key) in `wp-config.php` as `define()` lines.
 
-After design changes: `npm run theme`, then upload the theme folder again.
+After design changes: `npm run theme`, then upload the theme folder again — or let the deploy workflow do it.
+
+### Automatic deploys (xCloud)
+
+`.github/workflows/deploy.yml` builds the theme, installs the plugin's Composer packages and copies both folders to the server over SSH (rsync) on every push to `main` that touches the theme, plugin or design files. You can also run it by hand: Actions → *Deploy to xCloud* → Run workflow. Only `wp-content/themes/little-prexies` and `wp-content/plugins/prexies-galleries` are replaced; uploads, `wp-config.php`, the database and other plugins are left alone. Until the secrets are set, the workflow skips itself.
+
+One-time setup:
+
+1. Make a deploy key on your computer (no passphrase):
+   `ssh-keygen -t ed25519 -f "$HOME\.ssh\prexies_deploy" -N '""' -C prexies-deploy`
+2. In xCloud, open the site → *Access Data* (SSH/SFTP) and note the site user, the server IP and the site folder (the one that holds `wp-config.php`, usually `/var/www/<domain>`). Add the contents of `prexies_deploy.pub` as an SSH key for that site user, and make sure SSH access is enabled for it.
+3. Get the server's host key: `ssh-keyscan <server-ip>`.
+4. In GitHub: repo → Settings → Secrets and variables → Actions → *New repository secret*:
+   - `XCLOUD_HOST`: server IP
+   - `XCLOUD_USER`: site user
+   - `XCLOUD_WP_PATH`: site folder, e.g. `/var/www/example.com`
+   - `XCLOUD_SSH_KEY`: the whole contents of the private key file `prexies_deploy` (no `.pub`)
+   - `XCLOUD_KNOWN_HOSTS`: the output of step 3
+   - `XCLOUD_SSH_PORT`: only if it isn't 22
+5. Actions → *Deploy to xCloud* → Run workflow, and check the run is green.
+
+The first install (activating the plugin and theme, permalinks, `wp-config.php` constants) is still done once by hand, as above. Asset URLs carry each file's modified time, so browsers pick up new CSS and JS straight after a deploy. The last step runs `wp cache flush`; if xCloud's page cache is on and a page looks stale, purge it in xCloud.
 
 ### Pages and menus
 

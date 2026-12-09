@@ -1,0 +1,124 @@
+# Deploys the Little Prexies theme and the Prexies Galleries plugin to the xCloud site over SSH.
+#
+# Runs on every push to main that touches the theme, the plugin or the design files, and by hand
+# from the Actions tab ("Deploy to xCloud" → Run workflow). Until the secrets below are set it
+# skips itself instead of failing.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   XCLOUD_HOST         server IP or hostname
+#   XCLOUD_USER         the site's SSH/SFTP user (xCloud: site → Access Data)
+#   XCLOUD_SSH_KEY      private key whose public half is added to that user in xCloud
+#   XCLOUD_WP_PATH      the folder that holds wp-config.php, e.g. /var/www/example.com
+#   XCLOUD_SSH_PORT     optional, defaults to 22
+#   XCLOUD_KNOWN_HOSTS  optional but recommended: output of `ssh-keyscan <host>`
+#
+# Only the theme and plugin folders are replaced. Uploads, wp-config.php, the database and
+# other plugins are never touched.
+
+name: Deploy to xCloud
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'wordpress/themes/**'
+      - 'wordpress/plugins/**'
+      - 'assets/**'
+      - '*.html'
+      - 'scripts/build-theme.mjs'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-xcloud
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HOST: ${{ secrets.XCLOUD_HOST }}
+      DEPLOY_USER: ${{ secrets.XCLOUD_USER }}
+      WP_PATH: ${{ secrets.XCLOUD_WP_PATH }}
+      PORT: ${{ secrets.XCLOUD_SSH_PORT || '22' }}
+    steps:
+      - name: Check secrets
+        id: cfg
+        env:
+          KEY: ${{ secrets.XCLOUD_SSH_KEY }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$DEPLOY_USER" ] || [ -z "$WP_PATH" ] || [ -z "$KEY" ]; then
+            echo "::warning::Deploy skipped: XCLOUD_HOST, XCLOUD_USER, XCLOUD_WP_PATH and XCLOUD_SSH_KEY must all be set."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          node-version: 20
+
+      - uses: shivammathur/setup-php@v2
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+
+      - name: Build theme
+        if: steps.cfg.outputs.ready == 'true'
+        run: npm run theme
+
+      - name: Install plugin dependencies
+        if: steps.cfg.outputs.ready == 'true'
+        run: composer install --no-dev --optimize-autoloader --no-interaction --working-dir=wordpress/plugins/prexies-galleries
+
+      - name: Set up SSH
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          KEY: ${{ secrets.XCLOUD_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.XCLOUD_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if [ -n "$KNOWN_HOSTS" ]; then
+            printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            echo "::warning::XCLOUD_KNOWN_HOSTS is not set; trusting the server key seen now."
+            ssh-keyscan -p "$PORT" "$HOST" > ~/.ssh/known_hosts
+          fi
+          chmod 600 ~/.ssh/known_hosts
+          echo "SSH=ssh -i $HOME/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=yes" >> "$GITHUB_ENV"
+
+      - name: Check the WordPress folder
+        if: steps.cfg.outputs.ready == 'true'
+        run: $SSH "$DEPLOY_USER@$HOST" "test -f '$WP_PATH/wp-config.php' && test -d '$WP_PATH/wp-content'" || { echo "::error::No wp-config.php in $WP_PATH on the server. Check XCLOUD_WP_PATH."; exit 1; }
+
+      - name: Upload plugin
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          rsync -rlpcz --delete --chmod=D755,F644 -e "$SSH" \
+            --exclude desktop.ini --exclude .DS_Store \
+            wordpress/plugins/prexies-galleries/ "$DEPLOY_USER@$HOST:$WP_PATH/wp-content/plugins/prexies-galleries/"
+
+      - name: Upload theme
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          rsync -rlpcz --delete --chmod=D755,F644 -e "$SSH" \
+            --exclude desktop.ini --exclude .DS_Store \
+            wordpress/themes/little-prexies/ "$DEPLOY_USER@$HOST:$WP_PATH/wp-content/themes/little-prexies/"
+
+      - name: Clear caches
+        if: steps.cfg.outputs.ready == 'true'
+        run: $SSH "$DEPLOY_USER@$HOST" "cd '$WP_PATH' && wp cache flush" || echo "::warning::Could not clear caches with WP-CLI; clear the page cache in xCloud if pages look out of date."
+
+      - name: Clean up key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

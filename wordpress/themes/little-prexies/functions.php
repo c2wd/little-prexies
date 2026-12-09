@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const LP_VERSION = '0.3.0';
+const LP_VERSION = '0.3.1';
 
 /** Per page: stylesheets (after main.css) and the page script. */
 const LP_PAGES = [
@@ -176,6 +176,12 @@ add_action(
 				'lenis' => 'https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs',
 			],
 		];
+		// The theme's own modules import each other by relative path, with no ?ver. Map each one to a
+		// versioned URL so a deploy never mixes a fresh page script with a cached older common.js.
+		foreach ( glob( get_theme_file_path( 'assets/js/*.js' ) ) ?: [] as $file ) {
+			$url                      = get_theme_file_uri( 'assets/js/' . basename( $file ) );
+			$map['imports'][ $url ] = $url . '?ver=' . LP_VERSION . '-' . filemtime( $file );
+		}
 		echo '<script type="importmap">' . wp_json_encode( $map, JSON_UNESCAPED_SLASHES ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput
 	},
 	1

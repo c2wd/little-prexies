@@ -9,3 +9,4 @@ scripts/wp/s3-dev.json
 wordpress/plugins/prexies-galleries/vendor/
 
 scripts/wp/out/
+dist/
