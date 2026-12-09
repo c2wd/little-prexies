@@ -99,7 +99,9 @@ jobs:
 
       - name: Check the WordPress folder
         if: steps.cfg.outputs.ready == 'true'
-        run: $SSH "$DEPLOY_USER@$HOST" "test -f '$WP_PATH/wp-config.php' && test -d '$WP_PATH/wp-content'" || { echo "::error::No wp-config.php in $WP_PATH on the server. Check XCLOUD_WP_PATH."; exit 1; }
+        run: |
+          $SSH -o BatchMode=yes "$DEPLOY_USER@$HOST" true || { echo "::error::SSH login failed. Check XCLOUD_USER, that XCLOUD_SSH_KEY is the private key (no passphrase), and that its .pub is added to that user in xCloud."; exit 1; }
+          $SSH "$DEPLOY_USER@$HOST" "test -f '$WP_PATH/wp-config.php' && test -d '$WP_PATH/wp-content'" || { echo "::error::Logged in, but there is no wp-config.php in XCLOUD_WP_PATH. Check the folder."; exit 1; }
 
       - name: Upload plugin
         if: steps.cfg.outputs.ready == 'true'
