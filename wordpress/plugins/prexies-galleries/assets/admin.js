@@ -10,6 +10,30 @@
   const grid = $('[data-grid]');
   const state = { photos: cfg.photos, coverId: cfg.coverId, onlyUntagged: false, selected: new Set(), last: null };
 
+  /* ---------- cover: keep the editor's "Cover photo" box in step ----------
+     "Make cover" saves straight away, but the "Cover photo" box still holds the old image in a hidden
+     field (_thumbnail_id), and Update would write it back. So every cover change here also updates that
+     box (through WordPress's own featured-image code, which redraws it), and picking a cover in that
+     box moves the badge here. The block-editor branch covers the post type ever gaining an editor. */
+  const blockEditor = () => {
+    const ed = window.wp && wp.data && wp.data.select && wp.data.select('core/editor');
+    return ed && typeof ed.getEditedPostAttribute === 'function' ? ed : null;
+  };
+  const thumbField = () => document.getElementById('_thumbnail_id');
+  function setCover(id) {
+    if (id === undefined || id === null) return;
+    state.coverId = id;
+    const ed = blockEditor();
+    if (ed && (ed.getEditedPostAttribute('featured_media') || 0) !== id) {
+      wp.data.dispatch('core/editor').editPost({ featured_media: id });
+    }
+    const field = thumbField();
+    if (field && +field.value !== (id || -1)) {
+      field.value = id || -1; // enough on its own for Update to keep the new cover
+      if (id && window.wp && wp.media && wp.media.featuredImage) wp.media.featuredImage.set(id); // redraws the box
+    }
+  }
+
   /* ---------- grid ---------- */
   function card(p) {
     const li = document.createElement('li');
@@ -103,7 +127,7 @@
       const res = await post(data, [...state.selected]);
       res.photos.forEach(upsert);
       if (res.deleted && res.deleted.length) state.photos = state.photos.filter((p) => !res.deleted.includes(p.id));
-      if (res.coverId !== undefined) state.coverId = res.coverId;
+      setCover(res.coverId);
       if (action === 'delete') state.selected.clear();
       render();
     } catch (err) { window.alert(err.message); }
@@ -148,7 +172,7 @@
     try {
       const data = await post({ action: 'prexies_photo', do: action, id });
       if (data.deleted) state.photos = state.photos.filter((p) => p.id !== id);
-      else { upsert(data); state.coverId = data.coverId; }
+      else { upsert(data); setCover(data.coverId); }
       render();
     } catch (err) { window.alert(err.message); btn.disabled = false; }
   });
@@ -230,7 +254,7 @@
     if (r && r.success && r.data && r.data.id) {
       if (r.data.duplicate) tally.dupes++; else tally.done++;
       if (!state.photos.some((p) => p.id === r.data.id)) state.photos.push(r.data);
-      if (!state.coverId) state.coverId = r.data.id;
+      if (!state.coverId) setCover(r.data.id);
       render();
     } else {
       tally.failed++;
@@ -286,4 +310,12 @@
   });
 
   render();
+
+  // Cover picked in the editor's own "Cover photo" box: move the badge to match.
+  const follow = (id) => {
+    if (id > 0 && id !== state.coverId && state.photos.some((p) => p.id === id)) { state.coverId = id; render(); }
+  };
+  if (blockEditor() && wp.data.subscribe) wp.data.subscribe(() => follow(blockEditor().getEditedPostAttribute('featured_media') || 0));
+  const box = document.getElementById('postimagediv');
+  if (box) new MutationObserver(() => { const f = thumbField(); if (f) follow(+f.value); }).observe(box, { childList: true, subtree: true });
 })();
