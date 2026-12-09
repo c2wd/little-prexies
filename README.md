@@ -158,7 +158,7 @@ One-time setup:
 1. Make a deploy key on your computer (no passphrase):
    `ssh-keygen -t ed25519 -f "$HOME\.ssh\prexies_deploy" -N '""' -C prexies-deploy`
 2. In xCloud, open the site → *Access Data* (SSH/SFTP) and note the site user, the server IP and the site folder (the one that holds `wp-config.php`, usually `/var/www/<domain>`). Add the contents of `prexies_deploy.pub` as an SSH key for that site user, and make sure SSH access is enabled for it.
-3. Get the server's host key: `ssh-keyscan <server-ip>`.
+3. Get the server's host key: `& "C:Program FilesGitSrbinssh-keyscan.exe" <server-ip>` (Windows' built-in `ssh-keyscan` is too old for current servers and fails with "unsupported KEX method").
 4. In GitHub: repo → Settings → Secrets and variables → Actions → *New repository secret*:
    - `XCLOUD_HOST`: server IP
    - `XCLOUD_USER`: site user
