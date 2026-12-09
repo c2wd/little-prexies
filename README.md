@@ -141,7 +141,7 @@ The page scripts are shared. On WordPress the theme prints `window.PREXIES` (spo
 
 ### Installing on a host
 
-1. `npm run theme` and `npm run plugin:deps`.
+1. `npm run package`: builds the theme, installs the plugin's packages and writes `dist/little-prexies.zip` and `dist/prexies-galleries.zip` (needs Python).
 2. Upload `wordpress/plugins/prexies-galleries` to `wp-content/plugins/` and `wordpress/themes/little-prexies` to `wp-content/themes/` (zip and upload in WP admin, or SFTP).
 3. Activate the plugin, then the theme. The theme creates the Sports, How it works, Downloads, Contact and Favorites pages and the four menus.
 4. Settings → Permalinks: "Post name".

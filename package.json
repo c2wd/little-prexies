@@ -8,7 +8,8 @@
     "wp:start": "npm run theme && wp-env start",
     "wp:stop": "wp-env stop",
     "wp": "wp-env run cli wp",
-    "plugin:deps": "node scripts/plugin-deps.mjs"
+    "plugin:deps": "node scripts/plugin-deps.mjs",
+    "package": "npm run theme && npm run plugin:deps && python scripts/package.py"
   },
   "devDependencies": {
     "@wordpress/env": "^12.3.0"
