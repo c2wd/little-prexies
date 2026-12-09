@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 			?>
 		</div>
 		<div class="footer__bottom">
-			<span>© <span data-year><?php echo esc_html( wp_date( 'Y' ) ); ?></span> Little Prexies</span>
+			<span>© <span data-year><?php echo esc_html( wp_date( 'Y' ) ); ?></span> Chris Crawford Photography</span>
 			<span><?php esc_html_e( 'Every Prexies team, every season.', 'little-prexies' ); ?></span>
 		</div>
 	</footer>
