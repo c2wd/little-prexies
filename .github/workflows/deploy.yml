@@ -119,7 +119,7 @@ jobs:
 
       - name: Clear caches
         if: steps.cfg.outputs.ready == 'true'
-        run: $SSH "$DEPLOY_USER@$HOST" "cd '$WP_PATH' && wp cache flush" || echo "::warning::Could not clear caches with WP-CLI; clear the page cache in xCloud if pages look out of date."
+        run: $SSH "$DEPLOY_USER@$HOST" "cd '$WP_PATH' && wp cache flush && if wp help xspeed >/dev/null 2>&1; then wp xspeed purge; fi" || echo "::warning::Could not clear caches with WP-CLI; clear the page cache in xCloud if pages look out of date."
 
       - name: Clean up key
         if: always()
