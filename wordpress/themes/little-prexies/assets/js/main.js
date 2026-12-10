@@ -1,5 +1,5 @@
 import { photo, heroPhotos, sports, galleries, cropPresets, downloadSizes, galleryUrl, sportUrl, urls, siteStats } from './data.js';
-import { createHeroGL } from './hero-gl.js';
+import { createHeroSphere } from './hero-sphere.js';
 import {
   gsap, ScrollTrigger, $, $$, reduced, finePointer, lenis,
   splitChars, splitWords, splitLines, initScroll, navScroll, cursor, menu, pageTransitions,
@@ -102,8 +102,8 @@ function intro(gl, getProgress) {
       .to('[data-fade]', { autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.1 }, '-=1.0')
       .to('.hero__meta, .hero__scroll, .nav', { autoAlpha: 1, duration: 1 }, '<');
     if (gl) {
-      // a quick spin-in as the ring appears
-      tl.fromTo(gl.state, { speed: 0.06 }, { speed: 0.0018, duration: 2.6, ease: 'expo.out' }, '<-1.2');
+      // the wall sweeps in sideways as it appears, then settles into its slow drift
+      tl.fromTo(gl.state, { x: -9, tx: -9 }, { tx: 0, duration: 2.4, ease: 'expo.out' }, '<-1.2');
     }
   });
 }
@@ -318,10 +318,10 @@ menu();
 cursor();
 
 let progress = 0;
-const gl = createHeroGL(
+const gl = createHeroSphere(
   $('[data-hero-gl]'),
-  heroPhotos.map((id) => photo(id, 640, '&h=880')),
-  { onProgress: (p) => { progress = p; } },
+  heroPhotos.map((id) => photo(id, 720, '&h=720')),
+  { onProgress: (p) => { progress = p; }, reduced },
 );
 if (!gl) progress = 1;
 

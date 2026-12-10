@@ -76,11 +76,18 @@ export function cursor() {
   const yTo = gsap.quickTo(c, 'y', { duration: 0.25, ease: 'power3' });
   window.addEventListener('pointermove', (e) => { xTo(e.clientX); yTo(e.clientY); });
   document.addEventListener('pointerover', (e) => {
-    const view = e.target.closest('[data-cursor="view"]');
     const link = e.target.closest('a, button, input, select');
+    // [data-cursor="view"] or "drag": the big cursor with that word. A link or button *inside* such an
+    // area (the hero's search) gets the normal link cursor instead.
+    const area = e.target.closest('[data-cursor]');
+    const view = area && (!link || link.contains(area)) ? area : null;
+    if (view) c.querySelector('.cursor__label').textContent = view.dataset.cursor;
     c.classList.toggle('is-view', !!view);
+    c.classList.toggle('is-drag', !!view && view.dataset.cursor === 'drag');
     c.classList.toggle('is-link', !view && !!link);
   });
+  window.addEventListener('pointerdown', () => c.classList.add('is-down'));
+  window.addEventListener('pointerup', () => c.classList.remove('is-down'));
 }
 
 export function menu() {

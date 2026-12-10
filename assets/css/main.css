@@ -71,6 +71,10 @@ svg { width: 1em; height: 1em; }
 .cursor.is-view { width: 84px; height: 84px; margin: -42px 0 0 -42px; background: var(--red); mix-blend-mode: normal; }
 .cursor.is-view .cursor__label { opacity: 1; }
 .cursor.is-link { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+/* hero wall: a see-through ring, so the photo under the pointer stays visible */
+.cursor.is-drag { background: transparent; border: 1px solid color-mix(in srgb, var(--bone) 70%, transparent); }
+.cursor.is-drag .cursor__label { font-size: 10px; }
+.cursor.is-drag.is-down { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
 @media (hover: none) { .cursor { display: none; } }
 
 /* ---------- Loader ---------- */
@@ -172,8 +176,9 @@ svg { width: 1em; height: 1em; }
 .hero__vignette {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 60% at 50% 45%, transparent 30%, rgba(11,11,12,.55) 75%, var(--ink) 100%),
-    linear-gradient(to bottom, rgba(11,11,12,.6), transparent 22%, transparent 60%, var(--ink));
+    radial-gradient(ellipse 48% 36% at 50% 52%, rgba(11,11,12,.32), transparent 80%),
+    radial-gradient(ellipse 95% 85% at 50% 50%, transparent 55%, rgba(11,11,12,.5) 90%, rgba(11,11,12,.8) 100%),
+    linear-gradient(to bottom, rgba(11,11,12,.5), transparent 16%, transparent 72%, rgba(11,11,12,.92));
 }
 .hero__meta {
   position: absolute; top: 96px; z-index: 2; display: flex; gap: 16px; align-items: center;
@@ -184,14 +189,23 @@ svg { width: 1em; height: 1em; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red-hot); box-shadow: 0 0 0 0 color-mix(in srgb, var(--red-hot) 60%, transparent); animation: pulse 1.8s infinite; }
 @keyframes pulse { 70% { box-shadow: 0 0 0 10px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 
+.hero__gl { cursor: grab; touch-action: pan-y; }
+.hero.is-dragging .hero__gl { cursor: grabbing; }
+.hero.is-dragging { user-select: none; }
+
+/* Title: two solid, centred lines, fixed over the moving wall */
 .hero__title {
-  position: relative; z-index: 2; align-self: center; pointer-events: none;
-  font: 900 clamp(88px, 19vw, 340px)/.8 var(--f-display); text-transform: uppercase; letter-spacing: -.02em;
-  text-align: center; margin-top: 40px;
+  position: relative; z-index: 2; align-self: center; justify-self: center; pointer-events: none;
+  text-align: center;
+  font: 900 clamp(64px, 11.5vw, 220px)/.8 var(--f-display); text-transform: uppercase; letter-spacing: -.01em;
+  margin-top: 40px;
+  /* outline only: no fill, so the wall shows through the letters */
+  color: transparent; -webkit-text-stroke: clamp(1.5px, .22vw, 3px) #e4e7ec;
+  filter: drop-shadow(0 .03em .12em rgba(0,0,0,.55));
 }
-.hero__line { display: block; overflow: hidden; padding: .02em 0; }
+.hero__lines { display: grid; justify-items: center; }
+.hero__line { display: block; overflow: hidden; padding: .03em 0; }
 .hero__word { display: inline-block; }
-.hero__word--outline { color: transparent; -webkit-text-stroke: clamp(1.5px, .25vw, 3px) var(--bone); }
 .hero__word .char { display: inline-block; will-change: transform; }
 
 .hero__foot {

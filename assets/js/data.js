@@ -42,7 +42,7 @@ export function withParam(url, key, value) {
   return u.origin === location.origin ? u.pathname + u.search + u.hash : u.href;
 }
 
-/* Photos used on the 3D "jumbotron" ring in the hero. */
+/* Photos on the hero's sphere wall. */
 const staticHero = [
   '1760046994492-039d6663abaa',
   '1786093471879-73ff8b4ba54c',
@@ -60,7 +60,7 @@ const staticHero = [
   '1770237711807-10f1d12d0e9c',
 ];
 /* WordPress: the photos picked for the homepage (or the latest covers). The ring needs at least
-   6, so a short list is repeated; the stand-ins are only used when the site has no photos yet. */
+   6 different tiles, so a short list is repeated; the stand-ins are only used when the site has no photos yet. */
 const wpHero = (WP && WP.heroPhotos) || [];
 export const heroPhotos = wpHero.length
   ? Array.from({ length: Math.max(6, wpHero.length) }, (_, i) => wpHero[i % wpHero.length])
