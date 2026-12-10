@@ -425,7 +425,7 @@ add_action(
 			echo get_the_post_thumbnail( $post_id, [ 60, 60 ], [ 'style' => 'width:60px;height:60px;object-fit:cover' ] ); // phpcs:ignore WordPress.Security.EscapeOutput
 		} elseif ( 'px_event' === $col ) {
 			$d = get_post_meta( $post_id, '_px_event_date', true );
-			echo esc_html( $d ? wp_date( 'M j, Y', strtotime( $d ) ) : '—' );
+			echo esc_html( $d ? format_event_date( $d, 'M j, Y' ) : '—' );
 		} elseif ( 'px_count' === $col ) {
 			echo esc_html( (string) count( gallery_photo_ids( $post_id, true ) ) );
 		}

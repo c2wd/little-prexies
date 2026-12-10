@@ -49,6 +49,16 @@ function image_ref( int $attachment_id ): ?array {
 	];
 }
 
+/**
+ * Format a stored event date (Y-m-d) for display. It's a calendar date, not a moment in time, so it
+ * is formatted as-is: through wp_date() it would be read as UTC midnight and shift to the day before
+ * in US timezones.
+ */
+function format_event_date( string $date, string $format ): string {
+	$d = \DateTimeImmutable::createFromFormat( '!Y-m-d', substr( $date, 0, 10 ), new \DateTimeZone( 'UTC' ) );
+	return $d ? wp_date( $format, $d->getTimestamp(), new \DateTimeZone( 'UTC' ) ) : $date;
+}
+
 function event_date( int $gallery_id ): string {
 	$date = (string) get_post_meta( $gallery_id, '_px_event_date', true );
 	return $date ?: get_the_date( 'Y-m-d', $gallery_id );
@@ -81,7 +91,7 @@ function gallery_data( int $gallery_id ): array {
 		'sportSlug' => $sport ? $sport->slug : '',
 		'level'     => $level,
 		'meta'      => trim( $name . ( $level ? ' · ' . $level : '' ), ' ·' ),
-		'date'      => wp_date( 'M d, Y', strtotime( $date ) ),
+		'date'      => format_event_date( $date, 'M d, Y' ),
 		'iso'       => $date,
 		'season'    => first_term_name( $gallery_id, 'season' ),
 		'count'     => count( $photos ),
