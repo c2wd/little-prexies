@@ -232,6 +232,8 @@ body.nav-hidden .gbar { top: 0; }
   .ghero__index { display: none; }
   .ghero__meta div { padding-right: 18px; margin-right: 18px; margin-bottom: 8px; }
   .lb__stage { --pv: 16px; --ph: 12px; }
+  /* crop handles poke out ~20px past the frame: give them room */
+  .lb.is-cropping .lb__stage { --pv: 24px; --ph: 24px; }
   .lb__nav { width: 42px; height: 42px; margin-top: -21px; }
   .lb__nav--prev { left: 8px; } .lb__nav--next { right: 8px; }
   /* phone viewer: the top bar must fit, so the close button is always on screen */
@@ -243,6 +245,8 @@ body.nav-hidden .gbar { top: 0; }
   .lb__pane { padding: 18px 16px 24px; gap: 20px; }
   .lb__tabs button { height: 50px; }
   .aspects button { padding: 12px 4px; }
+  /* Cancel / Finish stay pinned to the bottom of the panel while it scrolls */
+  .lb__actions { position: sticky; bottom: 0; z-index: 2; margin: 0 -16px -24px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--ink); border-top: 1px solid var(--line); }
   .related__grid { grid-template-columns: 1fr; }
   .gitem__over { opacity: 1; transform: none; padding: 24px 8px 8px; }
   .gitem__name { display: none; }
