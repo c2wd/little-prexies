@@ -163,16 +163,18 @@ body.nav-hidden .gbar { top: 0; }
 .lb__nav--next { right: 18px; }
 .lb.is-cropping .lb__nav { display: none; }
 
-.lb__crop { position: absolute; outline: 1px solid #fff; box-shadow: 0 0 0 9999px rgba(0,0,0,.62); cursor: move; touch-action: none; }
+.lb__crop { position: absolute; outline: 1px solid #fff; box-shadow: 0 0 0 100vmax rgba(0,0,0,.62); cursor: move; touch-action: none; }
 .lb__crop[hidden] { display: none; }
 .lb__crop .h, .lb__crop .v { position: absolute; background: rgba(255,255,255,.5); pointer-events: none; }
 .lb__crop .h { left: 0; right: 0; height: 1px; } .lb__crop .h1 { top: 33.333%; } .lb__crop .h2 { top: 66.666%; }
 .lb__crop .v { top: 0; bottom: 0; width: 1px; } .lb__crop .v1 { left: 33.333%; } .lb__crop .v2 { left: 66.666%; }
-.lb__crop .k { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--bone); border: 4px solid var(--red); }
-.lb__crop .k1 { left: -11px; top: -11px; cursor: nwse-resize; }
-.lb__crop .k2 { right: -11px; top: -11px; cursor: nesw-resize; }
-.lb__crop .k3 { left: -11px; bottom: -11px; cursor: nesw-resize; }
-.lb__crop .k4 { right: -11px; bottom: -11px; cursor: nwse-resize; }
+/* every handle is placed from the top-left corner and centred on its point,
+   the same way as the grid lines, so all four sit exactly on the frame's corners */
+.lb__crop .k { position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--bone); border: 4px solid var(--red); transform: translate(-50%, -50%); }
+.lb__crop .k1 { cursor: nwse-resize; }
+.lb__crop .k2 { left: 100%; cursor: nesw-resize; }
+.lb__crop .k3 { top: 100%; cursor: nesw-resize; }
+.lb__crop .k4 { left: 100%; top: 100%; cursor: nwse-resize; }
 .lb__dims { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); font: 500 12px/1 var(--f-mono); background: rgba(0,0,0,.7); padding: 8px 12px; }
 .lb__dims[hidden] { display: none; }
 
