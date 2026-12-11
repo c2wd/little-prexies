@@ -493,3 +493,8 @@ svg { width: 1em; height: 1em; }
 /* Logged-in WordPress users: keep the fixed nav below the admin bar */
 .admin-bar .nav { top: 32px; }
 @media (max-width: 782px) { .admin-bar .nav { top: 46px; } }
+
+/* iPhones zoom the page when a field under 16px gets focus, which leaves overlays cut off */
+@media (pointer: coarse) {
+  .select select, .select--sm select, .gbar .gbar__search input, .ixbar .ixbar__search input { font-size: 16px; }
+}
