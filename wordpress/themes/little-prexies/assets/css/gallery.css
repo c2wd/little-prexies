@@ -123,8 +123,10 @@ body.nav-hidden .gbar { top: 0; }
 .lb {
   position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
   background: #050506; color: var(--bone);
-  display: grid; grid-template-columns: 1fr 380px; grid-template-rows: auto 1fr;
+  display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden; overscroll-behavior: contain;
 }
+.lb > * { min-width: 0; }
 .lb:not([open]) { display: none; }
 .lb::backdrop { background: rgba(0,0,0,.8); }
 .lb__top {
@@ -174,7 +176,7 @@ body.nav-hidden .gbar { top: 0; }
 .lb__dims { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); font: 500 12px/1 var(--f-mono); background: rgba(0,0,0,.7); padding: 8px 12px; }
 .lb__dims[hidden] { display: none; }
 
-.lb__panel { border-left: 1px solid var(--line); background: var(--ink); display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.lb__panel { border-left: 1px solid var(--line); background: var(--ink); display: flex; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .lb__tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
 .lb__tabs button {
   height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px;
@@ -216,7 +218,7 @@ body.nav-hidden .gbar { top: 0; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
-  .lb { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .lb { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
   .lb__panel { border-left: 0; border-top: 1px solid var(--line); max-height: 46dvh; }
   .related__grid { grid-template-columns: 1fr 1fr; }
 }
@@ -232,6 +234,15 @@ body.nav-hidden .gbar { top: 0; }
   .lb__stage { --pv: 16px; --ph: 12px; }
   .lb__nav { width: 42px; height: 42px; margin-top: -21px; }
   .lb__nav--prev { left: 8px; } .lb__nav--next { right: 8px; }
+  /* phone viewer: the top bar must fit, so the close button is always on screen */
+  .lb__top { gap: 8px; padding: 10px 12px; }
+  .lb__count { font-size: 18px; flex: none; margin-right: auto; }
+  .lb__file { display: none; }
+  .lb__follow { flex: 0 1 auto; min-width: 0; height: 40px; padding: 0 10px; font-size: 10px; letter-spacing: .08em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb__icon { width: 40px; height: 40px; }
+  .lb__pane { padding: 18px 16px 24px; gap: 20px; }
+  .lb__tabs button { height: 50px; }
+  .aspects button { padding: 12px 4px; }
   .related__grid { grid-template-columns: 1fr; }
   .gitem__over { opacity: 1; transform: none; padding: 24px 8px 8px; }
   .gitem__name { display: none; }
