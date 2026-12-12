@@ -296,6 +296,95 @@ class CLI {
 		$failed ? WP_CLI::warning( "$failed failed." ) : WP_CLI::success( 'Done.' );
 	}
 
+	/**
+	 * Read the Lightroom keywords again and add any missing jersey and type tags.
+	 * Fixes photos uploaded before 0.5.3, where WordPress dropped every keyword when the first was "0".
+	 * Tags are only added, never removed, so hand-made tags stay.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--gallery=<id|slug>]
+	 * : Only this gallery. Default: every gallery.
+	 *
+	 * [--all]
+	 * : Every photo. Default: only photos with no jersey tag.
+	 *
+	 * [--dry-run]
+	 * : Show what would be tagged without changing anything.
+	 *
+	 * @when after_wp_load
+	 */
+	public function rekeyword( array $args, array $assoc ): void {
+		global $wpdb;
+		$dry     = (bool) Utils\get_flag_value( $assoc, 'dry-run', false );
+		$gallery = ! empty( $assoc['gallery'] ) ? $this->resolve_gallery( [ 'gallery' => $assoc['gallery'] ], true ) : 0;
+		$sql     = "SELECT a.ID FROM {$wpdb->posts} a JOIN {$wpdb->posts} g ON g.ID = a.post_parent AND g.post_type = %s WHERE a.post_type = 'attachment' AND a.post_mime_type LIKE 'image/%%'" . ( $gallery ? ' AND g.ID = %d' : '' ) . ' ORDER BY a.ID';
+		$ids     = array_map( 'intval', $wpdb->get_col( $gallery ? $wpdb->prepare( $sql, CPT, $gallery ) : $wpdb->prepare( $sql, CPT ) ) ); // phpcs:ignore WordPress.DB
+		if ( ! Utils\get_flag_value( $assoc, 'all', false ) ) {
+			$ids = array_values( array_filter( $ids, fn( $id ) => ! photo_terms( $id )['jerseys'] ) );
+		}
+		WP_CLI::log( sprintf( '%d photos to check.', count( $ids ) ) );
+		$changed = 0;
+		$failed  = 0;
+		foreach ( $ids as $id ) {
+			$tmp  = '';
+			$file = (string) get_attached_file( $id );
+			$key  = (string) get_post_meta( $id, '_px_orig_key', true );
+			if ( $key && storage_enabled() ) {
+				// The clean original in the bucket (the server copy may be gone or watermarked).
+				$tmp = work_dir() . 'kw-' . wp_generate_password( 12, false ) . '.jpg';
+				$res = ( new S3() )->get_to_file( $key, $tmp );
+				if ( is_wp_error( $res ) ) {
+					++$failed;
+					WP_CLI::warning( "#$id: " . $res->get_error_message() );
+					wp_delete_file( $tmp );
+					continue;
+				}
+				$file = $tmp;
+			}
+			if ( ! $file || ! is_readable( $file ) ) {
+				++$failed;
+				WP_CLI::warning( "#$id: original file not found." );
+				continue;
+			}
+			$keywords = read_keywords( $file );
+			if ( $tmp ) {
+				wp_delete_file( $tmp );
+			}
+			$before = photo_terms( $id );
+			if ( $dry ) {
+				$found = [ 'jerseys' => [], 'types' => [] ];
+				foreach ( $keywords as $kw ) {
+					$kw = trim( (string) $kw );
+					$kw = str_contains( $kw, '|' ) ? trim( substr( strrchr( $kw, '|' ), 1 ) ) : $kw;
+					if ( preg_match( '/^(?:jersey\s*)?#?(\d{1,2})$/i', $kw, $m ) ) {
+						$found['jerseys'][] = jersey_key( $m[1] );
+					} else {
+						foreach ( PHOTO_TYPES as $t ) {
+							if ( 0 === strcasecmp( $t, $kw ) ) {
+								$found['types'][] = $t;
+							}
+						}
+					}
+				}
+				$new_j = array_diff( $found['jerseys'], $before['jerseys'] );
+				$new_t = array_diff( $found['types'], $before['types'] );
+			} else {
+				apply_keywords( $id, $keywords );
+				$after = photo_terms( $id );
+				$new_j = array_diff( $after['jerseys'], $before['jerseys'] );
+				$new_t = array_diff( $after['types'], $before['types'] );
+			}
+			if ( $new_j || $new_t ) {
+				++$changed;
+				WP_CLI::log( sprintf( '#%d %s: %s%s', $id, wp_basename( (string) get_post_meta( $id, '_wp_attached_file', true ) ), $new_j ? '#' . implode( ' #', $new_j ) . ' ' : '', $new_t ? '(' . implode( ', ', $new_t ) . ')' : '' ) );
+			}
+		}
+		bust_cache();
+		$msg = sprintf( '%d photo%s %s new tags.', $changed, 1 === $changed ? '' : 's', $dry ? 'would get' : 'got' );
+		$failed ? WP_CLI::warning( "$msg $failed could not be read." ) : WP_CLI::success( $msg );
+	}
+
 	/** Existing gallery from --gallery, or a new draft from --title and friends. */
 	private function resolve_gallery( array $assoc, bool $dry ): int {
 		if ( ! empty( $assoc['gallery'] ) ) {

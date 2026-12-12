@@ -65,8 +65,8 @@ function register_routes(): void {
 					return new \WP_Error( 'not_found', 'No such gallery.', [ 'status' => 404 ] );
 				}
 				$photos = photos_data( $post->ID );
-				if ( $r['jersey'] ) {
-					$j      = (string) (int) ltrim( $r['jersey'], '#' );
+				if ( null !== $r['jersey'] && '' !== trim( (string) $r['jersey'] ) ) {
+					$j      = jersey_key( $r['jersey'] );
 					$photos = array_values( array_filter( $photos, fn( $p ) => in_array( $j, $p['jerseys'], true ) ) );
 				}
 				if ( $r['type'] ) {

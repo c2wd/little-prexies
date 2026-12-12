@@ -207,7 +207,7 @@ function suggest_jerseys( int $id ) {
 		if ( '' === $num || strlen( $num ) > 2 || 'opponent' === ( $n['team'] ?? '' ) || 'low' === ( $n['confidence'] ?? '' ) ) {
 			continue; // only Prexies (or unsure) numbers we're reasonably sure of
 		}
-		$num             = (string) (int) $num;
+		$num             = jersey_key( $num );
 		$numbers[ $num ] = [ 'number' => $num, 'confidence' => (string) $n['confidence'], 'team' => (string) $n['team'] ];
 	}
 	$record = [

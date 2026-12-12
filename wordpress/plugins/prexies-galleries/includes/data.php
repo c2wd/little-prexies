@@ -207,7 +207,7 @@ function photos_data( int $gallery_id ): array {
  * Returns [ [ 'gallery' => slug, 'photo' => photo_data ], ... ].
  */
 function jersey_photos( array $jerseys, ?array $gallery_slugs = null, int $limit = 600 ): array {
-	$jerseys = array_values( array_filter( array_map( fn( $j ) => (string) (int) $j, $jerseys ) ) );
+	$jerseys = array_values( array_unique( array_filter( array_map( __NAMESPACE__ . '\\jersey_key', $jerseys ), 'strlen' ) ) );
 	if ( ! $jerseys ) {
 		return [];
 	}

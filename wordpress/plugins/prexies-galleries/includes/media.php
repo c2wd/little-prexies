@@ -103,7 +103,7 @@ add_filter(
 			return $metadata;
 		}
 		$file     = get_attached_file( $attachment_id );
-		$keywords = (array) ( $metadata['image_meta']['keywords'] ?? [] );
+		$keywords = read_keywords( (string) $file, (array) ( $metadata['image_meta']['keywords'] ?? [] ) );
 		apply_keywords( $attachment_id, $keywords );
 		set_order( $attachment_id, $file, (int) ( $metadata['image_meta']['created_timestamp'] ?? 0 ) );
 		if ( $file && strip_gps( $file ) ) {
@@ -114,6 +114,37 @@ add_filter(
 	20,
 	3
 );
+
+/**
+ * The photo's IPTC keywords, read straight from the file.
+ * WordPress drops *every* keyword when the first one is "0" (it tests the first with empty()),
+ * and Lightroom sorts keywords so a jersey 0 comes first. Falls back to what WordPress found.
+ */
+function read_keywords( string $file, array $fallback = [] ): array {
+	if ( $file && is_readable( $file ) && function_exists( 'iptcparse' ) ) {
+		$info = [];
+		@getimagesize( $file, $info ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		if ( ! empty( $info['APP13'] ) ) {
+			$iptc = iptcparse( $info['APP13'] );
+			if ( isset( $iptc['2#025'] ) && is_array( $iptc['2#025'] ) ) {
+				return array_values( array_map( fn( $k ) => seems_utf8( $k ) ? $k : mb_convert_encoding( $k, 'UTF-8', 'ISO-8859-1' ), $iptc['2#025'] ) );
+			}
+		}
+	}
+	return $fallback;
+}
+
+/**
+ * One jersey number as stored: "#07" → "7", "13" → "13". "0" and "00" stay as typed,
+ * since they are different numbers on a roster. Returns '' for anything else.
+ */
+function jersey_key( $j ): string {
+	$j = ltrim( trim( (string) $j ), '#' );
+	if ( ! preg_match( '/^\d{1,2}$/', $j ) ) {
+		return '';
+	}
+	return preg_match( '/^0+$/', $j ) ? $j : ltrim( $j, '0' );
+}
 
 /**
  * Map Lightroom keywords to taxonomies.
@@ -133,7 +164,7 @@ function apply_keywords( int $attachment_id, array $keywords ): array {
 			$kw    = trim( end( $parts ) );
 		}
 		if ( preg_match( '/^(?:jersey\s*)?#?(\d{1,2})$/i', $kw, $m ) ) {
-			$jerseys[] = (string) (int) $m[1];
+			$jerseys[] = jersey_key( $m[1] );
 		} elseif ( isset( $known[ strtolower( $kw ) ] ) ) {
 			$types[] = $known[ strtolower( $kw ) ];
 		}
@@ -210,7 +241,7 @@ function photo_terms( int $attachment_id ): array {
 	$jerseys = wp_get_object_terms( $attachment_id, 'jersey', [ 'fields' => 'names' ] );
 	$types   = wp_get_object_terms( $attachment_id, 'photo_type', [ 'fields' => 'names' ] );
 	$jerseys = is_wp_error( $jerseys ) ? [] : $jerseys;
-	usort( $jerseys, fn( $a, $b ) => (int) $a <=> (int) $b );
+	usort( $jerseys, fn( $a, $b ) => [ (int) $a, strlen( $a ) ] <=> [ (int) $b, strlen( $b ) ] );
 	return [
 		'jerseys' => array_values( $jerseys ),
 		'types'   => is_wp_error( $types ) ? [] : array_values( $types ),

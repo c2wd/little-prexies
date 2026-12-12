@@ -42,7 +42,7 @@ const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function parse(raw) {
   const q = raw.trim();
   const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const jerseys = tokens.filter((t) => /^#?\d{1,2}$/.test(t)).map((t) => t.replace('#', ''));
+  const jerseys = tokens.filter((t) => /^#?\d{1,2}$/.test(t)).map((t) => t.replace('#', '')).map((t) => (/^0+$/.test(t) ? t : String(+t)));
   const words = tokens.filter((t) => !/^#?\d{1,2}$/.test(t));
   return { q, jerseys, words };
 }

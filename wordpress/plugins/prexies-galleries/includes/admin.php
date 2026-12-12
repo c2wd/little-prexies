@@ -287,7 +287,7 @@ function ajax_photo(): void {
 		case 'tags':
 			$raw     = sanitize_text_field( wp_unslash( $_POST['jerseys'] ?? '' ) );
 			$jerseys = array_values( array_unique( array_filter( array_map( fn( $j ) => preg_replace( '/\D/', '', $j ), preg_split( '/[\s,]+/', $raw ) ), fn( $j ) => '' !== $j && strlen( $j ) <= 2 ) ) );
-			$jerseys = array_map( fn( $j ) => (string) (int) $j, $jerseys );
+			$jerseys = array_values( array_unique( array_map( __NAMESPACE__ . '\\jersey_key', $jerseys ) ) );
 			wp_set_object_terms( $id, $jerseys, 'jersey', false );
 			if ( isset( $_POST['type'] ) ) {
 				$type = sanitize_text_field( wp_unslash( $_POST['type'] ) );

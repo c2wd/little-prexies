@@ -96,7 +96,8 @@ function matches(p) {
   if (state.tag !== 'All' && !typesOf(p).includes(state.tag)) return false;
   const q = state.q.replace(/^#/, '');
   if (!q) return true;
-  if (/^\d+$/.test(q) && q.length <= 2) return jerseysOf(p).includes(String(+q));
+  // "07" finds 7; "0" and "00" are different numbers
+  if (/^\d+$/.test(q) && q.length <= 2) return jerseysOf(p).includes(/^0+$/.test(q) ? q : String(+q));
   return p.file.toLowerCase().includes(q) || typesOf(p).some((t) => t.toLowerCase().includes(q));
 }
 
