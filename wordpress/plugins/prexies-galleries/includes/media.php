@@ -149,13 +149,14 @@ function jersey_key( $j ): string {
 /**
  * Map Lightroom keywords to taxonomies.
  *   "13", "#13", "Jersey 13" → jersey 13   (Lightroom exports the leaf of "Prexies Jersey › 13")
- *   "Action" | "Sideline" | "Team" | "Portraits" → photo_type
+ *   a name from Media → Photo Types (e.g. "Action", "Sideline") → photo_type
  * Everything else is ignored.
  */
 function apply_keywords( int $attachment_id, array $keywords ): array {
 	$jerseys = [];
 	$types   = [];
-	$known   = array_change_key_case( array_combine( PHOTO_TYPES, PHOTO_TYPES ), CASE_LOWER );
+	$types_l = photo_types();
+	$known   = $types_l ? array_change_key_case( array_combine( $types_l, $types_l ), CASE_LOWER ) : [];
 	foreach ( $keywords as $kw ) {
 		$kw = trim( wp_strip_all_tags( (string) $kw ) );
 		// Lightroom may export hierarchy as "Prexies Jersey|13".

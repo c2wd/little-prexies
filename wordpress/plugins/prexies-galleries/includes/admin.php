@@ -86,7 +86,7 @@ function render_photos_box( \WP_Post $post ): void {
 		'galleryId' => $post->ID,
 		'coverId'   => (int) get_post_thumbnail_id( $post->ID ),
 		'photos'    => $cards,
-		'types'     => PHOTO_TYPES,
+		'types'     => photo_types(),
 		'chunk'     => '1mb',
 		'downloads' => (object) photo_download_counts( $post->ID ),
 		'ai'        => ai_enabled(),
@@ -131,7 +131,7 @@ function render_photos_box( \WP_Post $post ): void {
 				<label class="screen-reader-text" for="pxg-bulk-type"><?php esc_html_e( 'Photo type', 'prexies-galleries' ); ?></label>
 				<select id="pxg-bulk-type" data-bulk-type>
 					<option value=""><?php esc_html_e( 'No type', 'prexies-galleries' ); ?></option>
-					<?php foreach ( PHOTO_TYPES as $t ) : ?>
+					<?php foreach ( photo_types() as $t ) : ?>
 						<option><?php echo esc_html( $t ); ?></option>
 					<?php endforeach; ?>
 				</select>
@@ -291,7 +291,7 @@ function ajax_photo(): void {
 			wp_set_object_terms( $id, $jerseys, 'jersey', false );
 			if ( isset( $_POST['type'] ) ) {
 				$type = sanitize_text_field( wp_unslash( $_POST['type'] ) );
-				wp_set_object_terms( $id, in_array( $type, PHOTO_TYPES, true ) ? [ $type ] : [], 'photo_type', false );
+				wp_set_object_terms( $id, in_array( $type, photo_types(), true ) ? [ $type ] : [], 'photo_type', false );
 			}
 			break;
 		case 'cover':
@@ -358,7 +358,7 @@ function ajax_bulk(): void {
 	if ( in_array( $do, [ 'add_jerseys', 'remove_jerseys' ], true ) && ! $jerseys ) {
 		wp_send_json_error( [ 'message' => __( 'Enter one or more jersey numbers.', 'prexies-galleries' ) ], 400 );
 	}
-	if ( 'set_type' === $do && '' !== $type && ! in_array( $type, PHOTO_TYPES, true ) ) {
+	if ( 'set_type' === $do && '' !== $type && ! in_array( $type, photo_types(), true ) ) {
 		wp_send_json_error( [ 'message' => __( 'Unknown photo type.', 'prexies-galleries' ) ], 400 );
 	}
 

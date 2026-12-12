@@ -21,7 +21,16 @@ const SPORTS = [
 ];
 const SEASONS     = [ 'Fall', 'Winter', 'Spring', 'All Year' ];
 const LEVELS      = [ 'Varsity', 'JV', 'Freshman', 'Girls Varsity', 'Boys Varsity', 'Girls JV', 'Boys JV' ];
-const PHOTO_TYPES = [ 'Action', 'Sideline', 'Team', 'Portraits' ];
+const PHOTO_TYPES = [ 'Action', 'Sideline', 'Team', 'Portraits' ]; // only the defaults created on activation
+
+/**
+ * The photo types, as managed under Media → Photo Types, in the order they were added.
+ * Everything that lists or accepts types uses this, so adding, renaming or deleting one shows everywhere.
+ */
+function photo_types(): array {
+	$terms = get_terms( [ 'taxonomy' => 'photo_type', 'hide_empty' => false, 'orderby' => 'term_id', 'fields' => 'names' ] );
+	return is_wp_error( $terms ) ? [] : array_values( $terms );
+}
 
 add_action( 'init', __NAMESPACE__ . '\\register_content' );
 

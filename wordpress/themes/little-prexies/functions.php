@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const LP_VERSION = '0.4.5';
+const LP_VERSION = '0.4.6';
 
 /** Per page: stylesheets (after main.css) and the page script. */
 const LP_PAGES = [
@@ -212,6 +212,7 @@ function lp_frontend_data(): array {
 		'rest'      => esc_url_raw( rest_url( 'prexies/v1/' ) ),
 		'sports'    => Prexies\Galleries\sports_data(),
 		'galleries' => $galleries,
+		'types'     => function_exists( $ns . 'photo_types' ) ? Prexies\Galleries\photo_types() : null,
 		'stats'     => [
 			'photos'    => array_sum( array_column( $galleries, 'count' ) ),
 			'galleries' => count( $galleries ),

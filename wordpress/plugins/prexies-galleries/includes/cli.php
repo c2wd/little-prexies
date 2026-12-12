@@ -360,7 +360,7 @@ class CLI {
 					if ( preg_match( '/^(?:jersey\s*)?#?(\d{1,2})$/i', $kw, $m ) ) {
 						$found['jerseys'][] = jersey_key( $m[1] );
 					} else {
-						foreach ( PHOTO_TYPES as $t ) {
+						foreach ( photo_types() as $t ) {
 							if ( 0 === strcasecmp( $t, $kw ) ) {
 								$found['types'][] = $t;
 							}

@@ -147,7 +147,8 @@ function extraGalleries() {
 
 export const galleries = WP ? WP.galleries : [...featured, ...extraGalleries()];
 
-export const photoTags = ['Action', 'Sideline', 'Team', 'Portraits'];
+/* Photo types: on WordPress, the list under Media → Photo Types */
+export const photoTags = WP && Array.isArray(WP.types) ? WP.types : ['Action', 'Sideline', 'Team', 'Portraits'];
 
 /**
  * Deterministic stand-in gallery: `count` photos cycling through the sport's pool,
