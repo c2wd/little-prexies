@@ -10,12 +10,24 @@ const levelOrder = ['Varsity', 'Girls Varsity', 'Boys JV', 'JV', 'Freshman'];
 const levels = [...new Set(galleries.map((g) => g.level))]
   .sort((a, b) => (levelOrder.indexOf(a) + 99) % 99 - (levelOrder.indexOf(b) + 99) % 99);
 
+/* School year (July to June), e.g. "2026-27": the same year the gallery's address uses. */
+function yearOf(g) {
+  if (g.schoolYear) return g.schoolYear;
+  const d = new Date(Date.parse(g.date));
+  if (Number.isNaN(d.getTime())) return '';
+  const y = d.getFullYear() - (d.getMonth() < 6 ? 1 : 0);
+  return `${y}-${String((y + 1) % 100).padStart(2, '0')}`;
+}
+const seasons = [...new Set(galleries.map(yearOf).filter(Boolean))].sort().reverse();
+const seasonLabel = (s) => s.replace('-', '–');
+
 /* Filter state lives in the URL so a filtered view can be shared or bookmarked. */
 const params = new URLSearchParams(location.search);
 const state = {
   q: params.get('q') || '',
   sport: params.get('sport') || '',
   level: params.get('level') || '',
+  season: params.get('school-year') || '',
   sort: params.get('sort') || 'new',
   view: params.get('view') === 'list' ? 'list' : 'grid',
 };
@@ -25,6 +37,7 @@ function syncURL() {
   if (state.q) p.set('q', state.q);
   if (state.sport) p.set('sport', state.sport);
   if (state.level) p.set('level', state.level);
+  if (state.season) p.set('school-year', state.season);
   if (state.sort !== 'new') p.set('sort', state.sort);
   if (state.view !== 'grid') p.set('view', state.view);
   const qs = p.toString();
@@ -39,10 +52,14 @@ function renderControls() {
     sports.map((s) => `<option value="${s.slug}">${s.name}</option>`).join('');
   $('[data-ix-level]').innerHTML = '<option value="">All levels</option>' +
     levels.map((l) => `<option value="${l}">${l}</option>`).join('');
+  $('[data-ix-season]').innerHTML = '<option value="">All seasons</option>' +
+    seasons.map((s) => `<option value="${s}">${seasonLabel(s)}</option>`).join('');
+  if (!seasons.includes(state.season)) state.season = '';
 
   $('[data-ix-q]').value = state.q;
   $('[data-ix-sport]').value = state.sport;
   $('[data-ix-level]').value = state.level;
+  $('[data-ix-season]').value = state.season;
   $('[data-ix-sort]').value = state.sort;
   setView(state.view, true);
 
@@ -51,14 +68,15 @@ function renderControls() {
     clearTimeout(t);
     t = setTimeout(() => { state.q = e.target.value.trim(); update(); }, 200);
   });
-  [['[data-ix-sport]', 'sport'], ['[data-ix-level]', 'level'], ['[data-ix-sort]', 'sort']].forEach(([sel, key]) =>
+  [['[data-ix-sport]', 'sport'], ['[data-ix-level]', 'level'], ['[data-ix-season]', 'season'], ['[data-ix-sort]', 'sort']].forEach(([sel, key]) =>
     $(sel).addEventListener('change', (e) => { state[key] = e.target.value; update(); }));
   $$('[data-ix-view]').forEach((b) => b.addEventListener('click', () => { setView(b.dataset.ixView); syncURL(); }));
   $('[data-ix-reset]').addEventListener('click', () => {
-    Object.assign(state, { q: '', sport: '', level: '', sort: 'new' });
+    Object.assign(state, { q: '', sport: '', level: '', season: '', sort: 'new' });
     $('[data-ix-q]').value = '';
     $('[data-ix-sport]').value = '';
     $('[data-ix-level]').value = '';
+    $('[data-ix-season]').value = '';
     $('[data-ix-sort]').value = 'new';
     update();
   });
@@ -88,6 +106,7 @@ function results() {
   const list = galleries.filter((g) =>
     (!sport || g.sport === sport.name) &&
     (!state.level || g.level === state.level) &&
+    (!state.season || yearOf(g) === state.season) &&
     (!q || `${g.title} ${g.venue} ${g.sport} ${g.level}`.toLowerCase().includes(q)));
   const by = {
     new: (a, b) => Date.parse(b.date) - Date.parse(a.date),

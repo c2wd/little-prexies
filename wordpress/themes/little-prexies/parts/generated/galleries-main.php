@@ -16,7 +16,7 @@
           </h1>
           <div class="ixhero__big" aria-hidden="true"><span data-ix-total>0</span></div>
         </div>
-        <p class="ixhero__lede" data-ix-fade>Every Prexies game, meet, match and portrait day I've shot, newest first. Filter by sport or level, or search by opponent, venue or event.</p>
+        <p class="ixhero__lede" data-ix-fade>Every Prexies game, meet, match and portrait day I've shot, newest first. Filter by sport, level or season, or search by opponent, venue or event.</p>
       </div>
       <div class="ixhero__strip" aria-hidden="true" data-ix-strip></div>
     </section>
@@ -31,6 +31,7 @@
       <div class="ixbar__selects">
         <div class="select select--sm"><label class="sr-only" for="ix-sport">Sport</label><select id="ix-sport" data-ix-sport></select></div>
         <div class="select select--sm"><label class="sr-only" for="ix-level">Level</label><select id="ix-level" data-ix-level></select></div>
+        <div class="select select--sm"><label class="sr-only" for="ix-season">Season</label><select id="ix-season" data-ix-season></select></div>
         <div class="select select--sm"><label class="sr-only" for="ix-sort">Sort</label><select id="ix-sort" data-ix-sort>
           <option value="new">Newest first</option>
           <option value="old">Oldest first</option>

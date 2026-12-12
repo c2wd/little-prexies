@@ -45,6 +45,7 @@ body.nav-hidden .ixbar { top: 0; }
 .ixbar__search input::placeholder { color: var(--mute); }
 .ixbar__selects { display: flex; gap: 8px; flex-wrap: wrap; }
 .ixbar__selects .select { width: 180px; }
+.ixbar__selects .select:has([data-ix-season]) { width: 150px; }
 .ixbar__right { margin-left: auto; display: flex; align-items: center; gap: 18px; }
 .ixbar__count { font: 500 11px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--bone-dim); white-space: nowrap; }
 .ixbar__view { display: flex; border: 1px solid var(--line); }
@@ -110,17 +111,21 @@ body.nav-hidden .ixbar { top: 0; }
 .ixempty[hidden] { display: none; }
 
 /* ---------- Responsive ---------- */
+@media (max-width: 1400px) {
+  .ixbar__search { flex: 1 1 240px; max-width: 320px; }
+  .ixbar__selects .select, .ixbar__selects .select:has([data-ix-season]) { width: 150px; }
+}
 @media (max-width: 1100px) {
   .ixgrid { grid-template-columns: repeat(2, 1fr); }
   .ixrow a { grid-template-columns: 90px 1.6fr 1fr 70px 20px; }
   .ixrow__venue { display: none; }
-  .ixbar__selects .select { width: 150px; }
+  .ixbar__selects .select, .ixbar__selects .select:has([data-ix-season]) { width: 150px; }
 }
 @media (max-width: 900px) {
   .ixbar { position: relative; top: 0; }
-  .ixbar__search { flex: 1 1 100%; }
+  .ixbar__search { flex: 1 1 100%; max-width: none; }
   .ixbar__selects { flex: 1 1 100%; flex-wrap: nowrap; }
-  .ixbar__selects .select { flex: 1; width: auto; }
+  .ixbar__selects .select, .ixbar__selects .select:has([data-ix-season]) { flex: 1; width: auto; }
   .ixbar__right { margin-left: 0; width: 100%; justify-content: space-between; }
   .ixhero__row { flex-direction: column; align-items: flex-start; }
   .ixfloat { display: none; }
@@ -134,5 +139,5 @@ body.nav-hidden .ixbar { top: 0; }
   .ixrow__n { grid-column: 2; grid-row: 1 / span 3; }
   .ixrow svg { display: none; }
   .ixbar__selects { flex-wrap: wrap; }
-  .ixbar__selects .select { flex: 1 1 45%; }
+  .ixbar__selects .select, .ixbar__selects .select:has([data-ix-season]) { flex: 1 1 45%; }
 }

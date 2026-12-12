@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const LP_VERSION = '0.4.6';
+const LP_VERSION = '0.4.7';
 
 /** Per page: stylesheets (after main.css) and the page script. */
 const LP_PAGES = [

@@ -94,6 +94,7 @@ function gallery_data( int $gallery_id ): array {
 		'date'      => format_event_date( $date, 'M d, Y' ),
 		'iso'       => $date,
 		'season'    => first_term_name( $gallery_id, 'season' ),
+		'schoolYear' => gallery_season( $gallery_id ),
 		'count'     => count( $photos ),
 		'venue'     => (string) get_post_meta( $gallery_id, '_px_venue', true ),
 		'opponent'  => (string) get_post_meta( $gallery_id, '_px_opponent', true ),
