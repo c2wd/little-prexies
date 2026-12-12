@@ -121,6 +121,14 @@ jobs:
         if: steps.cfg.outputs.ready == 'true'
         run: $SSH "$DEPLOY_USER@$HOST" "cd '$WP_PATH' && wp cache flush && if wp help xspeed >/dev/null 2>&1; then wp xspeed purge; fi" || echo "::warning::Could not clear caches with WP-CLI; clear the page cache in xCloud if pages look out of date."
 
+      # PHP can keep running the old code for up to a minute after the files change (OPcache),
+      # and a page built in that window gets cached. Clear once more after it has caught up.
+      - name: Clear caches again
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          sleep 75
+          $SSH "$DEPLOY_USER@$HOST" "cd '$WP_PATH' && wp cache flush && if wp help xspeed >/dev/null 2>&1; then wp xspeed purge; fi" || echo "::warning::Second cache clear failed; clear the page cache in xCloud if pages look out of date."
+
       - name: Clean up key
         if: always()
         run: rm -f ~/.ssh/deploy_key
