@@ -228,10 +228,10 @@ function request_gallery( string $text ): int {
 	if ( '' === $text ) {
 		return 0;
 	}
-	if ( preg_match( '#/galleries/([a-z0-9-]+)#i', $text, $m ) || preg_match( '/^[a-z0-9-]+$/', $text, $m ) ) {
-		$p = get_page_by_path( $m[1] ?? $m[0], OBJECT, CPT );
-		if ( $p ) {
-			return $p->ID;
+	if ( preg_match( '#/galleries/[a-z0-9-]+#i', $text ) || preg_match( '/^[a-z0-9-]+$/', $text ) ) {
+		$id = find_gallery_by_text( $text );
+		if ( $id ) {
+			return $id;
 		}
 	}
 	$found = get_posts( [ 'post_type' => CPT, 'post_status' => 'any', 's' => $text, 'posts_per_page' => 1, 'fields' => 'ids' ] );

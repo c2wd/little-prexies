@@ -226,7 +226,7 @@ class CLI {
 		$gallery = 0;
 		if ( ! empty( $assoc['gallery'] ) ) {
 			$g       = $assoc['gallery'];
-			$post    = ctype_digit( (string) $g ) ? get_post( (int) $g ) : get_page_by_path( $g, OBJECT, CPT );
+			$post    = ctype_digit( (string) $g ) ? get_post( (int) $g ) : get_post( find_gallery_by_text( (string) $g ) );
 			$gallery = $post && CPT === $post->post_type ? (int) $post->ID : 0;
 			if ( ! $gallery ) {
 				WP_CLI::error( "No gallery found for --gallery=$g" );
@@ -389,7 +389,7 @@ class CLI {
 	private function resolve_gallery( array $assoc, bool $dry ): int {
 		if ( ! empty( $assoc['gallery'] ) ) {
 			$g    = $assoc['gallery'];
-			$post = ctype_digit( (string) $g ) ? get_post( (int) $g ) : get_page_by_path( $g, OBJECT, CPT );
+			$post = ctype_digit( (string) $g ) ? get_post( (int) $g ) : get_post( find_gallery_by_text( (string) $g ) );
 			if ( ! $post || CPT !== $post->post_type ) {
 				WP_CLI::error( "No gallery found for --gallery=$g" );
 			}
