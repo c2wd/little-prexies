@@ -491,8 +491,11 @@ svg { width: 1em; height: 1em; }
 .select--sm select { height: 44px; font-size: 14px; }
 
 /* Logged-in WordPress users: keep the fixed nav below the admin bar */
-.admin-bar .nav { top: 32px; }
-@media (max-width: 782px) { .admin-bar .nav { top: 46px; } }
+/* --adminbar: room for the WordPress toolbar when logged in; sticky bars sit below it too */
+:root { --adminbar: 0px; }
+.admin-bar { --adminbar: 32px; }
+@media (max-width: 782px) { .admin-bar { --adminbar: 46px; } }
+.admin-bar .nav { top: var(--adminbar); }
 
 /* iPhones zoom the page when a field under 16px gets focus, which leaves overlays cut off */
 @media (pointer: coarse) {

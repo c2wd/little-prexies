@@ -104,7 +104,7 @@ function matches(p) {
 function applyFilter() {
   state.list = all.filter(matches);
   state.shown = 0;
-  $('[data-ggrid]').innerHTML = '';
+  layoutColumns(true);
   appendPage();
   ScrollTrigger.refresh();
   if (lenis && window.scrollY > $('[data-gbar]').offsetTop) lenis.scrollTo('#photos', { offset: -70, duration: 0.8 });
@@ -124,14 +124,52 @@ function itemHTML(p, i) {
     </li>`;
 }
 
-function appendPage() {
+/* Masonry: each photo goes, in order, into whichever column is shortest so far.
+   Heights come from the photos' known sizes, so nothing waits on images loading. */
+const masonry = { cols: [], heights: [] };
+let density = 3;
+
+function columnCount() {
   const grid = $('[data-ggrid]');
+  if (window.innerWidth <= 900) return 2;
+  const gap = parseFloat(getComputedStyle(grid).columnGap) || 16;
+  const fit = Math.floor((grid.clientWidth + gap) / (240 + gap));
+  return Math.max(1, Math.min(density, fit));
+}
+
+function placeItem(el) {
+  const p = state.list[+el.querySelector('.gitem__btn').dataset.i];
+  const k = masonry.heights.indexOf(Math.min(...masonry.heights));
+  masonry.cols[k].appendChild(el);
+  masonry.heights[k] += (p && p.w ? p.h / p.w : 1) + 0.05; // 0.05 is about the gap, in column widths
+}
+
+/* Rebuild the columns. clear: drop the photos too (new filter); otherwise re-place the ones shown. */
+function layoutColumns(clear) {
+  const grid = $('[data-ggrid]');
+  const items = clear ? [] : $$('.gitem', grid).sort((a, b) =>
+    a.querySelector('.gitem__btn').dataset.i - b.querySelector('.gitem__btn').dataset.i);
+  const n = columnCount();
+  grid.replaceChildren();
+  masonry.cols = Array.from({ length: n }, () => {
+    const ul = document.createElement('ul');
+    ul.className = 'gcol';
+    grid.appendChild(ul);
+    return ul;
+  });
+  masonry.heights = new Array(n).fill(0);
+  items.forEach(placeItem);
+}
+
+function appendPage() {
   const next = state.list.slice(state.shown, state.shown + PAGE);
   const start = state.shown;
-  grid.insertAdjacentHTML('beforeend', next.map((p, k) => itemHTML(p, start + k)).join(''));
+  const tmp = document.createElement('ul');
+  tmp.innerHTML = next.map((p, k) => itemHTML(p, start + k)).join('');
+  const els = [...tmp.children];
+  els.forEach(placeItem);
   state.shown += next.length;
 
-  const els = $$('.gitem', grid).slice(start);
   if (!reduced && els.length) {
     gsap.set(els, { autoAlpha: 0, y: 60 });
     ScrollTrigger.batch(els, {
@@ -173,7 +211,8 @@ function gridEvents() {
     const grid = $('[data-ggrid]');
     gsap.to(grid, {
       autoAlpha: 0, duration: 0.25, onComplete: () => {
-        grid.style.setProperty('--cols', b.dataset.density);
+        density = +b.dataset.density;
+        layoutColumns();
         ScrollTrigger.refresh();
         gsap.to(grid, { autoAlpha: 1, duration: 0.4 });
       },
@@ -479,6 +518,9 @@ function lightboxEvents() {
     if (Math.abs(dx) > 50) showPhoto(lb.i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
   });
   window.addEventListener('resize', () => { if (lb.cropping) { lb.rect = null; resetCrop(); } });
+  window.addEventListener('resize', () => {
+    if (masonry.cols.length && columnCount() !== masonry.cols.length) { layoutColumns(); ScrollTrigger.refresh(); }
+  });
   cropDrag();
 }
 
@@ -546,6 +588,7 @@ navScroll();
 pageTransitions();
 await (document.fonts ? document.fonts.ready : Promise.resolve());
 heroIntro();
+layoutColumns(true);
 appendPage();
 gridEvents();
 lightboxEvents();

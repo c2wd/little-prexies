@@ -36,14 +36,14 @@
 
 /* ---------- Sticky toolbar ---------- */
 .gbar {
-  position: sticky; top: 78px; z-index: 30;
+  position: sticky; top: calc(78px + var(--adminbar)); z-index: 30;
   display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
   padding: 14px var(--pad);
   background: rgba(11, 11, 12, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-block: 1px solid var(--line);
   transition: top .6s var(--ease);
 }
-body.nav-hidden .gbar { top: 0; }
+body.nav-hidden .gbar { top: var(--adminbar); }
 .gbar__search {
   display: flex; align-items: center; gap: 10px; flex: 0 1 300px;
   padding: 0 14px; border: 1px solid var(--line); height: 44px; transition: border-color .3s;
@@ -75,8 +75,8 @@ body.nav-hidden .gbar { top: 0; }
 
 /* ---------- Grid ---------- */
 .ggrid-wrap { padding: clamp(28px, 3vw, 48px) var(--pad) clamp(80px, 10vw, 140px); }
-.ggrid { columns: var(--cols) 240px; column-gap: clamp(10px, 1.2vw, 18px); }
-.gitem { break-inside: avoid; margin-bottom: clamp(10px, 1.2vw, 18px); }
+.ggrid { --gap: clamp(10px, 1.2vw, 18px); display: flex; align-items: flex-start; gap: var(--gap); }
+.gcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gap); margin: 0; padding: 0; list-style: none; }
 .gitem__btn {
   position: relative; display: block; width: 100%; padding: 0; border: 0; background: var(--ink-3); cursor: pointer; overflow: hidden;
   color: inherit; text-align: left;
@@ -225,12 +225,11 @@ body.nav-hidden .gbar { top: 0; }
   .related__grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 900px) {
-  .gbar { top: 70px; gap: 12px; }
+  .gbar { top: calc(70px + var(--adminbar)); gap: 12px; }
   .gbar__search { flex: 1 1 100%; }
   .gbar__filters { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; max-width: 100%; }
   .gbar__density { display: none; }
   .gbar__right { margin-left: 0; }
-  .ggrid { columns: 2; }
   .ghero__index { display: none; }
   .ghero__meta div { padding-right: 18px; margin-right: 18px; margin-bottom: 8px; }
   .lb__stage { --pv: 16px; --ph: 12px; }

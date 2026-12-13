@@ -28,14 +28,14 @@
 
 /* ---------- Filter bar ---------- */
 .ixbar {
-  position: sticky; top: 78px; z-index: 30; margin-top: clamp(40px, 5vw, 72px);
+  position: sticky; top: calc(78px + var(--adminbar)); z-index: 30; margin-top: clamp(40px, 5vw, 72px);
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 14px var(--pad);
   background: rgba(11, 11, 12, .85); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-block: 1px solid var(--line);
   transition: top .6s var(--ease);
 }
-body.nav-hidden .ixbar { top: 0; }
+body.nav-hidden .ixbar { top: var(--adminbar); }
 .ixbar__search {
   display: flex; align-items: center; gap: 10px; flex: 0 1 320px; height: 44px;
   padding: 0 14px; border: 1px solid var(--line); transition: border-color .3s;
