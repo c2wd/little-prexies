@@ -1,15 +1,15 @@
 <?php
 /**
  * Branding options in Appearance → Customize:
- *   Site Identity: Logo (core custom-logo: replaces the crest + "Little Prexies" in the nav),
- *                  Icon (replaces the crest everywhere else: footer, loading screen, page transitions),
- *                  Site Icon (core: the favicon; without one the theme's crest favicon is used, in the accent color).
- *   Colors:        Accent color (the red). Lighter and darker shades are worked out from it.
+ *   Site Identity: Logo (core custom-logo: replaces the Wash High Prexies logo, assets/img/logo.svg, in the nav),
+ *                  Icon (replaces the W mark everywhere else: footer, loading screen, page transitions),
+ *                  Site Icon (core: the favicon; without one the theme's W favicon, assets/img/favicon.svg, is used).
+ *   Colors:        Accent color (the logo blue). Lighter and darker shades are worked out from it.
  */
 
 defined( 'ABSPATH' ) || exit;
 
-const LP_ACCENT_DEFAULT = '#c8102e';
+const LP_ACCENT_DEFAULT = '#1e73be';
 
 add_action(
 	'after_setup_theme',
@@ -78,11 +78,11 @@ function lp_accent(): string {
 	return sanitize_hex_color( (string) get_theme_mod( 'lp_accent', LP_ACCENT_DEFAULT ) ) ?: LP_ACCENT_DEFAULT;
 }
 
-/** [ accent, hot (brighter), deep (darker) ] as hex. The default red keeps the design's exact shades. */
+/** [ accent, hot (brighter), deep (darker) ] as hex. The default blue keeps the design's exact shades. */
 function lp_accent_shades(): array {
 	$hex = strtolower( lp_accent() );
 	if ( LP_ACCENT_DEFAULT === $hex ) {
-		return [ '#c8102e', '#ff2d46', '#7a0716' ];
+		return [ '#1e73be', '#409ff3', '#124572' ];
 	}
 	[ $h, $s, $l ] = lp_hex_to_hsl( $hex );
 	return [
@@ -147,7 +147,7 @@ add_action(
 	'wp_head',
 	function (): void {
 		[ $red, $hot, $deep ] = lp_accent_shades();
-		if ( '#c8102e' === $red ) {
+		if ( LP_ACCENT_DEFAULT === $red ) {
 			return;
 		}
 		printf( "<style id=\"lp-accent\">:root{--red:%s;--red-hot:%s;--red-deep:%s}</style>\n", esc_html( $red ), esc_html( $hot ), esc_html( $deep ) );
@@ -158,16 +158,16 @@ add_action(
 /* ------------------------------------------------------------------ */
 /* Favicon                                                             */
 /* ------------------------------------------------------------------ */
-// A Site Icon (Customize → Site Identity) is printed by WordPress itself; otherwise the crest in the accent color.
+// A Site Icon (Customize → Site Identity) is printed by WordPress itself; otherwise the theme's W mark.
 add_action(
 	'wp_head',
 	function (): void {
 		if ( has_site_icon() ) {
 			return;
 		}
-		$c   = lp_accent();
-		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#0b0b0c"/><path d="M32 4 60 32 32 60 4 32Z" fill="none" stroke="' . $c . '" stroke-width="4"/><path d="M22 20h4v20h8v4H22Z M36 20h7.5a7 7 0 0 1 0 14H40v10h-4Zm4 4v6h3.5a3 3 0 0 0 0-6Z" fill="' . $c . '"/></svg>';
-		printf( '<link rel="icon" href="%s" type="image/svg+xml">' . "\n", esc_attr( 'data:image/svg+xml,' . rawurlencode( $svg ) ) );
+		$img = get_theme_file_uri( 'assets/img/' );
+		printf( '<link rel="icon" href="%s" type="image/svg+xml">' . "\n", esc_url( $img . 'favicon.svg?v=' . LP_VERSION ) );
+		printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( $img . 'apple-touch-icon.png?v=' . LP_VERSION ) );
 	},
 	2
 );
@@ -180,17 +180,21 @@ function lp_icon_url(): string {
 	return $id ? (string) wp_get_attachment_image_url( $id, 'medium' ) : '';
 }
 
-/** The nav brand: the uploaded logo, or the crest + "Little Prexies". */
+/** The nav brand: the uploaded logo, or the theme's Wash High Prexies logo (SVG). */
 function lp_brand(): void {
 	$logo = (int) get_theme_mod( 'custom_logo', 0 );
 	if ( $logo && wp_attachment_is_image( $logo ) ) {
 		echo wp_get_attachment_image( $logo, 'medium', false, [ 'class' => 'nav__logo', 'alt' => get_bloginfo( 'name' ), 'loading' => false, 'fetchpriority' => 'high' ] );
 		return;
 	}
-	echo '<svg class="nav__crest"><use href="#crest"/></svg><span class="nav__word">Little<b>Prexies</b></span>';
+	printf(
+		'<img class="nav__logo" src="%s" width="263" height="63" alt="%s" fetchpriority="high">',
+		esc_url( get_theme_file_uri( 'assets/img/logo.svg' ) . '?v=' . LP_VERSION ),
+		esc_attr__( 'Wash High Prexies', 'little-prexies' )
+	);
 }
 
-/** The footer mark: the uploaded icon, or the crest. */
+/** The footer mark: the uploaded icon, or the W mark. */
 function lp_footer_mark(): void {
 	$url = lp_icon_url();
 	if ( $url ) {

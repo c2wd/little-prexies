@@ -10,9 +10,9 @@
   --bone: #f3efe8;
   --bone-dim: #b9b4ab;
   --mute: #6f6c67;
-  --red: #c8102e;
-  --red-hot: #ff2d46;
-  --red-deep: #7a0716;
+  --red: #1e73be;
+  --red-hot: #409ff3;
+  --red-deep: #124572;
   --line: rgba(243, 239, 232, .12);
 
   --f-display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
@@ -83,8 +83,8 @@ svg { width: 1em; height: 1em; }
   display: grid; place-items: center;
 }
 .loader__inner { display: grid; justify-items: center; gap: 18px; }
-.loader__mark { width: 56px; height: 56px; color: var(--red); animation: spin 2.4s var(--ease) infinite; }
-@keyframes spin { 50% { transform: rotate(180deg) scale(.9); } 100% { transform: rotate(360deg); } }
+.loader__mark { width: 64px; height: 64px; color: var(--red); animation: pulse 1.6s var(--ease) infinite; }
+@keyframes pulse { 50% { transform: scale(.88); opacity: .75; } }
 .loader__count { font: 800 clamp(64px, 12vw, 160px)/.85 var(--f-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .loader__count sup { font-size: .3em; color: var(--red); vertical-align: top; margin-left: 4px; }
 .loader__label { font: 500 11px/1 var(--f-mono); letter-spacing: .3em; text-transform: uppercase; color: var(--mute); }

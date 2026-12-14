@@ -123,7 +123,7 @@ export function createHeroSphere(canvas, urls, { onProgress, reduced = false } =
   const maxDist = Math.hypot(WT, HT) * 0.42;
 
   const css = getComputedStyle(document.documentElement);
-  const accent = css.getPropertyValue('--red').trim() || '#c8102e';
+  const accent = css.getPropertyValue('--red').trim() || '#1e73be';
   const palette = [accent, '#1f5fb4', '#6c3aa8', '#2a8a74', '#b0852c', '#5b6680', '#2b3f86', '#8a2f6b'].map((c) => new THREE.Color(c));
 
   const unique = [...new Set(urls)];
