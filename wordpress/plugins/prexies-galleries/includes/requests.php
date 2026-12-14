@@ -2,7 +2,7 @@
 /**
  * Contact form backend and the photo-removal queue.
  *
- * POST /wp-json/prexies/v1/contact stores a private "Request" and emails the site admin.
+ * POST /wp-json/prexies/v1/contact stores a private "Request" and emails it (see contact-email.php).
  * Removal requests show the matching photos in the admin with a one-click Hide.
  */
 
@@ -133,21 +133,8 @@ function submit_request( \WP_REST_Request $r ) {
 	}
 	set_transient( $key, $count + 1, HOUR_IN_SECONDS );
 
-	// Email the admin. Reply-To is the sender.
-	$lines = [];
-	foreach ( $f as $field => $value ) {
-		if ( '' !== $value ) {
-			$lines[] = ucfirst( $field ) . ': ' . $value;
-		}
-	}
-	$lines[] = '';
-	$lines[] = __( 'Open in WordPress:', 'prexies-galleries' ) . ' ' . admin_url( 'post.php?post=' . $id . '&action=edit' );
-	wp_mail(
-		get_option( 'admin_email' ),
-		sprintf( '[%s] %s from %s', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), $topic_label, $f['name'] ),
-		implode( "\n", $lines ),
-		[ 'Reply-To: ' . $f['name'] . ' <' . $f['email'] . '>' ]
-	);
+	// Email a copy to Galleries → Contact email. Reply-To is the sender. The request is saved either way.
+	email_request( (int) $id );
 
 	return rest_ensure_response( [ 'ok' => true ] );
 }
@@ -177,7 +164,7 @@ function request_meta( int $id ): array {
 
 function render_request_box( \WP_Post $post ): void {
 	$m      = request_meta( $post->ID );
-	$labels = [ 'name' => 'Name', 'email' => 'Email', 'role' => 'Role', 'team' => 'Team / grad year', 'gallery' => 'Gallery', 'filename' => 'Filename(s)', 'sport' => 'Sport', 'date' => 'Date(s)' ];
+	$labels = REQUEST_LABELS;
 	echo '<table class="form-table" role="presentation"><tbody>';
 	printf( '<tr><th>%s</th><td><strong>%s</strong></td></tr>', esc_html__( 'Topic', 'prexies-galleries' ), esc_html( REQUEST_TOPICS[ $m['topic'] ] ?? $m['topic'] ) );
 	foreach ( $labels as $k => $label ) {
@@ -204,6 +191,7 @@ function render_request_status( \WP_Post $post ): void {
 	$url  = wp_nonce_url( admin_url( 'admin-post.php?action=prexies_request_status&id=' . $post->ID . '&to=' . ( $done ? 'new' : 'done' ) ), 'prexies_request_' . $post->ID );
 	printf( '<p><strong>%s</strong></p>', $done ? esc_html__( 'Done', 'prexies-galleries' ) : esc_html__( 'New', 'prexies-galleries' ) );
 	printf( '<p><a class="button %s" href="%s">%s</a></p>', $done ? '' : 'button-primary', esc_url( $url ), $done ? esc_html__( 'Reopen', 'prexies-galleries' ) : esc_html__( 'Mark done', 'prexies-galleries' ) );
+	render_request_email_status( $post );
 	printf( '<p><a class="submitdelete" href="%s">%s</a></p>', esc_url( get_delete_post_link( $post->ID ) ), esc_html__( 'Move to Trash', 'prexies-galleries' ) );
 }
 
