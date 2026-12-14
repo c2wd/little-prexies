@@ -134,7 +134,27 @@ function gallery_download_totals(): array {
 add_action(
 	'add_meta_boxes_' . CPT,
 	function (): void {
-		add_meta_box( 'prexies_stats', __( 'Downloads', 'prexies-galleries' ), __NAMESPACE__ . '\\render_stats_box', CPT, 'side', 'default' );
+		add_meta_box( 'prexies_stats', __( 'Downloads', 'prexies-galleries' ), __NAMESPACE__ . '\\render_stats_box', CPT, 'normal', 'high' ); // registered after Photos, so it sits right under it
+	}
+);
+
+/* A box order saved from dragging boxes around may still put Downloads in the sidebar: move it under Photos. */
+add_filter(
+	'get_user_option_meta-box-order_' . CPT,
+	function ( $order ) {
+		if ( ! is_array( $order ) || ! isset( $order['side'] ) ) {
+			return $order;
+		}
+		$side = array_filter( explode( ',', (string) $order['side'] ) );
+		if ( ! in_array( 'prexies_stats', $side, true ) ) {
+			return $order;
+		}
+		$order['side'] = implode( ',', array_diff( $side, [ 'prexies_stats' ] ) );
+		$normal        = array_values( array_diff( array_filter( explode( ',', (string) ( $order['normal'] ?? '' ) ) ), [ 'prexies_stats' ] ) );
+		$at            = array_search( 'prexies_photos', $normal, true );
+		array_splice( $normal, false === $at ? count( $normal ) : $at + 1, 0, [ 'prexies_stats' ] );
+		$order['normal'] = implode( ',', $normal );
+		return $order;
 	}
 );
 
@@ -151,16 +171,16 @@ function render_stats_box( \WP_Post $post ): void {
 		/* translators: %s: number */
 		esc_html( sprintf( __( '%s in the last 7 days', 'prexies-galleries' ), number_format_i18n( $s['week'] ) ) )
 	);
-	echo '<table class="widefat striped" style="margin-bottom:10px"><tbody>';
+	echo '<table class="widefat striped" style="margin-bottom:10px;max-width:420px"><tbody>';
 	foreach ( $s['kinds'] as $k ) {
 		$label = str_starts_with( $k['kind'], 'crop:' ) ? __( 'Crop', 'prexies-galleries' ) . ' · ' . substr( $k['kind'], 5 ) : ( 'original' === $k['kind'] ? __( 'Original', 'prexies-galleries' ) : $k['kind'] );
 		printf( '<tr><td>%s</td><td style="text-align:right">%s</td></tr>', esc_html( $label ), esc_html( number_format_i18n( (int) $k['n'] ) ) );
 	}
-	echo '</tbody></table><p><strong>' . esc_html__( 'Most downloaded', 'prexies-galleries' ) . '</strong></p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">';
+	echo '</tbody></table><p><strong>' . esc_html__( 'Most downloaded', 'prexies-galleries' ) . '</strong></p><div style="display:grid;grid-template-columns:repeat(auto-fill,150px);gap:8px">';
 	foreach ( $s['top'] as $p ) {
 		$thumb = wp_get_attachment_image_src( (int) $p['photo_id'], 'thumbnail' );
 		printf(
-			'<div style="position:relative"><img src="%s" alt="" style="width:100%%;aspect-ratio:1;object-fit:cover;display:block"><span style="position:absolute;right:3px;bottom:3px;background:#1d2327;color:#fff;font-size:11px;padding:1px 4px;border-radius:2px">%s</span></div>',
+			'<div style="position:relative;width:150px;height:150px"><img src="%s" alt="" width="150" height="150" style="width:150px;height:150px;object-fit:cover;display:block"><span style="position:absolute;right:4px;bottom:4px;background:#1d2327;color:#fff;font-size:12px;padding:2px 6px;border-radius:2px">%s</span></div>',
 			esc_url( $thumb ? $thumb[0] : '' ),
 			esc_html( number_format_i18n( (int) $p['n'] ) )
 		);
