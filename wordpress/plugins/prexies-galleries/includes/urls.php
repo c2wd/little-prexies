@@ -14,7 +14,7 @@ namespace Prexies\Galleries;
 
 defined( 'ABSPATH' ) || exit;
 
-const URLS_VERSION = '2'; // bump to re-flush the rewrite rules after changing them
+const URLS_VERSION = '3'; // bump to re-flush the rewrite rules after changing them
 
 /** "2026-27" from the event date (or the Season term when there's no date); '' if neither. */
 function gallery_season( int $id ): string {

@@ -29,7 +29,6 @@ const favItem = (p) => ({
 /* Hero + meta                                                         */
 /* ------------------------------------------------------------------ */
 function renderHero() {
-  document.title = `${g.title} · ${g.meta} — Little Prexies`;
   $('[data-ghero-img]').src = photo(g.img, 1800, '&w=2000');
   $('[data-gtitle]').textContent = g.title;
   $('[data-crumb-title]').textContent = g.title;

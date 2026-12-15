@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const LP_VERSION = '0.4.10';
+const LP_VERSION = '0.4.11';
 
 /** Per page: stylesheets (after main.css) and the page script. */
 const LP_PAGES = [
@@ -43,6 +43,7 @@ $GLOBALS['lp_page'] = 'index';
 
 require_once __DIR__ . '/inc/menus.php';
 require_once __DIR__ . '/inc/branding.php';
+require_once __DIR__ . '/inc/seo.php';
 
 /* ------------------------------------------------------------------ */
 /* Setup                                                               */
@@ -98,6 +99,13 @@ function lp_part( string $slot ): void {
 		ob_start();
 		include $file;
 		echo lp_swap_crest( (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput -- our own markup
+		return;
+	}
+	if ( 'main' === $slot ) {
+		// fill in what the page script would, for crawlers that don't run it (inc/seo.php)
+		ob_start();
+		include $file;
+		echo lp_fill_main( (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput -- our own markup
 		return;
 	}
 	include $file;
