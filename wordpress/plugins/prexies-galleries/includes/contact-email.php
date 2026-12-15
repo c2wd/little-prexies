@@ -48,29 +48,34 @@ function send_mail( array $to, string $subject, string $body, array $headers = [
 function email_request( int $id ): bool {
 	$m     = request_meta( $id );
 	$topic = REQUEST_TOPICS[ $m['topic'] ] ?? 'General';
-	$lines = [ 'Topic: ' . $topic ];
+	$rows  = [ 'Topic' => $topic ];
 	foreach ( REQUEST_LABELS as $k => $label ) {
 		if ( '' !== $m[ $k ] ) {
-			$lines[] = $label . ': ' . $m[ $k ];
+			$rows[ $label ] = $m[ $k ];
 		}
 	}
-	$lines[] = '';
-	$lines[] = $m['message'];
-	$lines[] = '';
-	$lines[] = '—';
-	$lines[] = __( 'Reply to this email to answer them directly.', 'prexies-galleries' );
-	$lines[] = __( 'Open in WordPress:', 'prexies-galleries' ) . ' ' . admin_url( 'post.php?post=' . $id . '&action=edit' );
+	// HTML, so line breaks survive mail services (Brevo and others) that send everything as HTML.
+	$edit = admin_url( 'post.php?post=' . $id . '&action=edit' );
+	$html = '<div style="font:15px/1.5 -apple-system,Segoe UI,Arial,sans-serif;color:#111">';
+	foreach ( $rows as $label => $value ) {
+		$html .= '<strong>' . esc_html( $label ) . ':</strong> ' . esc_html( $value ) . '<br>';
+	}
+	$html .= '<p style="white-space:pre-wrap;margin:16px 0">' . esc_html( $m['message'] ) . '</p>';
+	$html .= '<p style="color:#666;font-size:13px;border-top:1px solid #ddd;padding-top:10px">'
+		. esc_html__( 'Reply to this email to answer them directly.', 'prexies-galleries' ) . '<br>'
+		. '<a href="' . esc_url( $edit ) . '">' . esc_html__( 'Open in WordPress', 'prexies-galleries' ) . '</a></p></div>';
 
-	$headers = [];
+	$headers = [ 'Content-Type: text/html; charset=UTF-8' ];
 	if ( is_email( $m['email'] ) ) {
-		$name      = str_replace( [ '"', "\r", "\n" ], '', $m['name'] );
-		$headers[] = sprintf( 'Reply-To: "%s" <%s>', $name, $m['email'] );
+		// No quotes or commas: some mailers quote the name again, and wp_mail splits Reply-To on commas.
+		$name      = trim( preg_replace( '/\s+/', ' ', preg_replace( '/["\\\\<>,;:\r\n]+/', ' ', $m['name'] ) ) );
+		$headers[] = 'Reply-To: ' . ( '' !== $name ? $name . ' <' . $m['email'] . '>' : $m['email'] );
 	}
 	$to     = contact_recipients();
 	$result = send_mail(
 		$to,
 		sprintf( '[%s] %s from %s', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), $topic, $m['name'] ),
-		implode( "\n", $lines ),
+		$html,
 		$headers
 	);
 	update_post_meta(
