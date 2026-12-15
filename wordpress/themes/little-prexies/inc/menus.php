@@ -5,6 +5,7 @@
  * On first run the theme makes the four menus with the site's standard links and assigns them, so
  * there's something to edit. Until a location has a menu, it shows those same standard links.
  * A footer column with an empty menu is hidden; the column heading is the menu's name.
+ * The Follow menu also fills the contact page's "Follow along" list.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -152,6 +153,20 @@ function lp_footer_menu( string $location ): void {
 	echo '<div class="footer__col"><h4>' . esc_html( $heading ) . '</h4>';
 	lp_print_links( $links, false );
 	echo '</div>';
+}
+
+/** Contact page "Follow along": the same links as the Follow footer column. Nothing if that menu is empty. */
+function lp_follow_block(): void {
+	$links = lp_menu_links( 'footer-follow' );
+	if ( ! $links ) {
+		return;
+	}
+	echo '<div class="cinfo__block"><span class="field__label">' . esc_html__( 'Follow along', 'little-prexies' ) . '</span><ul class="cinfo__social">';
+	foreach ( $links as $l ) {
+		$attrs = '_blank' === $l['target'] ? ' target="_blank" rel="noopener"' : '';
+		printf( '<li><a href="%s"%s>%s<svg><use href="#arrow"/></svg></a></li>', esc_url( $l['url'] ), $attrs, esc_html( $l['title'] ) );
+	}
+	echo '</ul></div>';
 }
 
 /* ------------------------------------------------------------------ */

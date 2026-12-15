@@ -55,6 +55,8 @@ function rewrite(html) {
       if (!key) return m;
       return `href="${php(`echo esc_url( lp_url( '${key}' ) );`)}${suffix}"`;
     })
+    // contact page "Follow along": the Follow footer menu (inc/menus.php)
+    .replace(/<div class="cinfo__block">\s*<span class="field__label">Follow along<\/span>\s*<ul class="cinfo__social">[\s\S]*?<\/ul>\s*<\/div>/, php('lp_follow_block();'))
     // theme assets
     .replace(/(src|href)="assets\//g, `$1="${php("echo esc_url( get_theme_file_uri( 'assets/' ) );")}`);
 }

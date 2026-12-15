@@ -135,14 +135,7 @@
           <b class="cinfo__mid">Washington, PA</b>
           <p>Home of the Prexies. Covering every team, home and away.</p>
         </div>
-        <div class="cinfo__block">
-          <span class="field__label">Follow along</span>
-          <ul class="cinfo__social">
-            <li><a href="#">Instagram<svg><use href="#arrow"/></svg></a></li>
-            <li><a href="#">Facebook<svg><use href="#arrow"/></svg></a></li>
-            <li><a href="#">X / Twitter<svg><use href="#arrow"/></svg></a></li>
-          </ul>
-        </div>
+        <?php lp_follow_block(); ?>
       </aside>
     </section>
   </main>
