@@ -21,7 +21,80 @@ function lp_fill_main( string $html ): string {
 	if ( 'galleries' === lp_page() && function_exists( 'Prexies\\Galleries\\galleries_data' ) ) {
 		return str_replace( '</main>', lp_galleries_noscript() . '</main>', $html );
 	}
+	if ( 'index' === lp_page() && function_exists( 'Prexies\\Galleries\\galleries_data' ) ) {
+		return lp_fill_home( $html );
+	}
 	return $html;
+}
+
+/** The home page's latest galleries: the six cards in the reel, and the same six in the structured data. */
+function lp_home_galleries(): array {
+	return array_slice( Prexies\Galleries\galleries_data(), 0, 6 );
+}
+
+/**
+ * Home: the sports list and the latest-galleries reel, in the same markup main.js renders (it
+ * replaces them on load), so crawlers and agents see real links and names without running scripts.
+ */
+function lp_fill_home( string $html ): string {
+	$img    = fn( $ref, int $w ) => is_array( $ref ) ? (string) ( $w <= 760 ? $ref['grid'] : $ref['view'] ) : '';
+	$sports = '';
+	foreach ( array_values( Prexies\Galleries\sports_data() ) as $i => $s ) {
+		$sports .= sprintf(
+			'<li class="sport-row" data-img="%s"><a href="%s" data-cursor="view"><span class="sport-row__idx">%02d</span><span class="sport-row__name">%s</span><span class="sport-row__season">%s</span><span class="sport-row__count"><b>%d</b> galleries</span></a></li>',
+			esc_url( $img( $s['img'] ?? null, 700 ) ),
+			esc_url( lp_url( 'sports' ) . '#' . $s['slug'] ),
+			$i + 1,
+			esc_html( $s['name'] ),
+			esc_html( $s['season'] ),
+			(int) $s['galleries']
+		);
+	}
+	$cards = '';
+	foreach ( lp_home_galleries() as $g ) {
+		$cards .= sprintf(
+			'<article class="card"><a class="card__media" href="%s" data-cursor="view"><img src="%s" alt="%s" loading="lazy" decoding="async"><span class="card__badge">%s</span><span class="card__count">%d<small>Photos</small></span></a><h3 class="card__title">%s</h3><div class="card__meta"><span>%s</span><span>Open gallery →</span></div></article>',
+			esc_url( $g['url'] ),
+			esc_url( $img( $g['img'] ?? null, 900 ) ),
+			esc_attr( $g['title'] . ': ' . $g['meta'] ),
+			esc_html( $g['meta'] ),
+			(int) $g['count'],
+			esc_html( $g['title'] ),
+			esc_html( $g['date'] )
+		);
+	}
+	if ( $cards ) {
+		$cards .= '<article class="card card--end"><h3>Every<br>game.<br><span class="outline">Every<br>season.</span></h3><a class="btn btn--red" href="' . esc_url( lp_url( 'galleries' ) ) . '"><span>' . esc_html__( 'All galleries', 'little-prexies' ) . '</span><svg><use href="#arrow"/></svg></a></article>';
+	}
+	return strtr(
+		$html,
+		[
+			'<ul class="sports__list" data-sports></ul>'   => '<ul class="sports__list" data-sports>' . $sports . '</ul>',
+			'<div class="reel__track" data-reel-track></div>' => '<div class="reel__track" data-reel-track>' . $cards . '</div>',
+		]
+	);
+}
+
+/** schema.org ItemList of the home page's latest galleries (each points at its gallery page's ImageGallery). */
+function lp_home_schema(): ?array {
+	$items = [];
+	foreach ( lp_home_galleries() as $i => $g ) {
+		$items[] = [
+			'@type'    => 'ListItem',
+			'position' => $i + 1,
+			'url'      => $g['url'],
+			'name'     => $g['title'],
+			'item'     => [ '@type' => 'ImageGallery', '@id' => $g['url'] . '#gallery', 'url' => $g['url'], 'name' => $g['title'] ],
+		];
+	}
+	return $items ? [
+		'@type'           => 'ItemList',
+		'@id'             => home_url( '/' ) . '#latest-galleries',
+		'name'            => __( 'Latest galleries', 'little-prexies' ),
+		'numberOfItems'   => count( $items ),
+		'itemListOrder'   => 'https://schema.org/ItemListOrderDescending',
+		'itemListElement' => $items,
+	] : null;
 }
 
 function lp_fill_gallery( string $html, array $g ): string {
@@ -87,11 +160,22 @@ function lp_is_faq_page(): bool {
 	return 'how' === lp_page() && is_page();
 }
 
+/** Theme structured data for this request: the FAQ on How it works, the latest galleries on the home page. */
+function lp_extra_schema(): ?array {
+	if ( lp_is_faq_page() ) {
+		return lp_faq_schema();
+	}
+	if ( is_front_page() && 'index' === lp_page() && function_exists( 'Prexies\\Galleries\\galleries_data' ) ) {
+		return lp_home_schema();
+	}
+	return null;
+}
+
 add_filter(
 	'the_seo_framework_schema_graph_data',
 	function ( $graph, $args = null ) {
-		if ( null === $args && lp_is_faq_page() && ( $faq = lp_faq_schema() ) ) {
-			$graph[] = $faq;
+		if ( null === $args && ( $extra = lp_extra_schema() ) ) {
+			$graph[] = $extra;
 		}
 		return $graph;
 	},
@@ -102,10 +186,10 @@ add_filter(
 add_action(
 	'wp_head',
 	function (): void {
-		if ( defined( 'THE_SEO_FRAMEWORK_VERSION' ) || ! lp_is_faq_page() || ! ( $faq = lp_faq_schema() ) ) {
+		if ( defined( 'THE_SEO_FRAMEWORK_VERSION' ) || ! ( $extra = lp_extra_schema() ) ) {
 			return;
 		}
-		echo '<script type="application/ld+json">' . wp_json_encode( [ '@context' => 'https://schema.org' ] + $faq, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo '<script type="application/ld+json">' . wp_json_encode( [ '@context' => 'https://schema.org' ] + $extra, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 );
 
