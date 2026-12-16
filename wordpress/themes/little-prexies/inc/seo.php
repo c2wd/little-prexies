@@ -147,7 +147,13 @@ add_filter(
 	'the_seo_framework_description_excerpt',
 	function ( $excerpt, $args = null ) {
 		$key = lp_seo_page_key( $args );
-		return $key && ( $d = lp_page_description( $key ) ) ? $d : $excerpt;
+		if ( $key && ( $d = lp_page_description( $key ) ) ) {
+			return $d;
+		}
+		// Pages added in WP admin: the Excerpt box (also the page's hero lede) beats the start of the text.
+		$id = null === $args ? ( is_page() ? get_queried_object_id() : 0 ) : ( empty( $args['tax'] ) && empty( $args['pta'] ) ? (int) ( $args['id'] ?? 0 ) : 0 );
+		$post = $id ? get_post( $id ) : null;
+		return $post && 'page' === $post->post_type && '' !== trim( $post->post_excerpt ) ? wp_strip_all_tags( $post->post_excerpt ) : $excerpt;
 	},
 	20,
 	2

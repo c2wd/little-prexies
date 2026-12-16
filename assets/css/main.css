@@ -406,6 +406,8 @@ svg { width: 1em; height: 1em; }
 .footer__col a:hover { color: var(--red-hot); }
 .footer__crest { width: 48px; height: 48px; color: var(--red); }
 .footer__bottom { padding-top: 28px; display: flex; justify-content: space-between; gap: 16px; font: 500 11px/1.4 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.footer__bottom a { color: inherit; transition: color .3s; }
+.footer__bottom a:hover { color: var(--bone); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1240px) and (min-width: 901px) {

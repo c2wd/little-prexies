@@ -76,6 +76,29 @@ function seo_image( int $attachment_id ): ?array {
 	return $src ? [ $src[0], (int) $src[1], (int) $src[2] ] : null;
 }
 
+/**
+ * Who runs the site, added to the SEO plugin's Organization: where it's based, what it covers,
+ * and how to get in touch (the contact page, not an email address).
+ */
+function organization_details(): array {
+	$contact = ( $p = get_page_by_path( 'contact' ) ) && 'publish' === $p->post_status ? get_permalink( $p ) : '';
+	return array_filter(
+		[
+			'description'  => 'Game-day photo galleries of Washington High School Prexies sports, by one photographer.',
+			'address'      => [ '@type' => 'PostalAddress', 'addressLocality' => 'Washington', 'addressRegion' => 'PA', 'addressCountry' => 'US' ],
+			'areaServed'   => 'Washington, PA',
+			'knowsAbout'   => 'Washington High School Prexies sports',
+			'contactPoint' => $contact ? [
+				'@type'             => 'ContactPoint',
+				'contactType'       => 'customer support',
+				'url'               => $contact,
+				'availableLanguage' => 'English',
+				'areaServed'        => 'US',
+			] : null,
+		]
+	);
+}
+
 /** schema.org entities for a gallery: the ImageGallery page and the game it covers. */
 function gallery_schema( int $id ): array {
 	$g     = gallery_data( $id );
@@ -148,8 +171,20 @@ add_filter(
 add_filter(
 	'the_seo_framework_schema_graph_data',
 	function ( $graph, $args = null ) {
+		$graph = (array) $graph;
+		$page  = null === $args && is_page() ? get_post_field( 'post_name', get_queried_object_id() ) : '';
+		$types = [ 'contact' => 'ContactPage', 'about' => 'AboutPage' ];
+		foreach ( $graph as &$entity ) {
+			$type = (array) ( $entity['@type'] ?? [] );
+			if ( in_array( 'Organization', $type, true ) ) {
+				$entity += organization_details();
+			} elseif ( isset( $types[ $page ] ) && in_array( 'WebPage', $type, true ) ) {
+				$entity['@type'] = $types[ $page ];
+			}
+		}
+		unset( $entity );
 		$id = seo_gallery_id( $args );
-		return $id ? array_merge( (array) $graph, gallery_schema( $id ) ) : $graph;
+		return $id ? array_merge( $graph, gallery_schema( $id ) ) : $graph;
 	},
 	10,
 	2
@@ -296,9 +331,27 @@ function llms_txt(): string {
 	}
 	$out .= "Game-day photo galleries of Washington High School (Washington, PA) Prexies sports teams, taken by one photographer. Every gallery is free to browse. Visitors find an athlete by jersey number, then download or share photos for personal use.\n\n";
 
+	$contact = ( $p = get_page_by_path( 'contact' ) ) && 'publish' === $p->post_status ? get_permalink( $p ) : home_url( '/contact/' );
+	$out    .= "## When to use this site\n\n";
+	$out    .= "- Use it for photos of Washington High School (Washington, PA) Prexies sports: games, senior nights, media days and team portraits.\n";
+	$out    .= "- To find one athlete, open the gallery for that game and search their jersey number (for example #13). Galleries can also be filtered by photo type.\n";
+	$out    .= "- Galleries usually go live within 48 hours of the final whistle, so a game from the last two days may not be posted yet.\n";
+	$out    .= "- Photos are free to download for personal use: sharing on social media, printing at home, recruiting profiles. They may not be sold or used in ads or merchandise without permission.\n";
+	$out    .= "- This site has no scores, schedules or rosters, and covers only Washington High School.\n";
+	$out    .= "- To request a game, ask for a photo to be taken down, or get help with a download, send people to the contact page: $contact\n\n";
+
 	$out .= "## Pages\n\n";
-	foreach ( [ 'galleries' => 'Galleries', 'sports' => 'Sports', 'how-it-works' => 'How it works', 'downloads' => 'Downloads', 'contact' => 'Contact' ] as $slug => $label ) {
-		$url = 'galleries' === $slug ? get_post_type_archive_link( CPT ) : ( ( $p = get_page_by_path( $slug ) ) ? get_permalink( $p ) : '' );
+	foreach ( [ 'galleries' => 'Galleries', 'sports' => 'Sports', 'how-it-works' => 'How it works', 'downloads' => 'Downloads', 'contact' => 'Contact', 'about' => 'About', 'privacy' => 'Privacy policy' ] as $slug => $label ) {
+		if ( 'galleries' === $slug ) {
+			$p   = null;
+			$url = get_post_type_archive_link( CPT );
+		} elseif ( 'privacy' === $slug ) {
+			$p   = ( $pid = (int) get_option( 'wp_page_for_privacy_policy' ) ) ? get_post( $pid ) : null;
+			$url = $p && 'publish' === $p->post_status ? get_permalink( $p ) : '';
+		} else {
+			$p   = get_page_by_path( $slug );
+			$url = $p && 'publish' === $p->post_status ? get_permalink( $p ) : '';
+		}
 		if ( $url ) {
 			$desc = 'galleries' === $slug ? 'every gallery, filterable by sport, level and season' : ( $p && has_excerpt( $p ) ? $clean( get_the_excerpt( $p ) ) : '' );
 			$out .= "- [$label]($url)" . ( $desc ? ": $desc" : '' ) . "\n";

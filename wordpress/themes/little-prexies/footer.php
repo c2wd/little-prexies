@@ -19,7 +19,13 @@ defined( 'ABSPATH' ) || exit;
 			?>
 		</div>
 		<div class="footer__bottom">
-			<span>© <span data-year><?php echo esc_html( wp_date( 'Y' ) ); ?></span> Chris Crawford Photography</span>
+			<span>© <span data-year><?php echo esc_html( wp_date( 'Y' ) ); ?></span> Chris Crawford Photography<?php
+			// Settings → Privacy page, once it's published.
+			$lp_privacy = get_privacy_policy_url();
+			if ( $lp_privacy ) {
+				printf( ' · <a href="%s">%s</a>', esc_url( $lp_privacy ), esc_html__( 'Privacy', 'little-prexies' ) );
+			}
+			?></span>
 			<span><?php esc_html_e( 'Every Prexies team, every season.', 'little-prexies' ); ?></span>
 		</div>
 	</footer>
