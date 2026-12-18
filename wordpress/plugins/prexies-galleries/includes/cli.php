@@ -34,7 +34,7 @@ class CLI {
 	 * : Sport for a new gallery, e.g. football, track-and-field.
 	 *
 	 * [--level=<name>]
-	 * : Level for a new gallery, e.g. Varsity, JV, Freshman.
+	 * : Level for a new gallery, e.g. Varsity, JV, Freshman. Separate several with commas: "JH,Varsity".
 	 *
 	 * [--date=<Y-m-d>]
 	 * : Event date for a new gallery.
@@ -419,7 +419,7 @@ class CLI {
 			wp_set_object_terms( $id, $sport, 'sport' );
 		}
 		if ( ! empty( $assoc['level'] ) ) {
-			wp_set_object_terms( $id, $assoc['level'], 'level' );
+			wp_set_object_terms( $id, array_filter( array_map( 'trim', explode( ',', $assoc['level'] ) ) ), 'level' );
 		}
 		$meta = [ '_px_event_date' => $date, '_px_opponent' => $assoc['opponent'] ?? '', '_px_venue' => $assoc['venue'] ?? '', '_px_home_away' => $assoc['home-away'] ?? '' ];
 		foreach ( $meta as $k => $v ) {

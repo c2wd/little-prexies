@@ -260,8 +260,11 @@ function print_json_ld( array $graph ): void {
 add_action(
 	'template_redirect',
 	function (): void {
+		// /galleries/?sport=football is the filtered Galleries page itself (the taxonomy's query var also
+		// matches there): leave it alone. Only the tag archives (/sport/football/) redirect to it.
+		$on_galleries = '' !== (string) get_query_var( 'post_type' );
 		foreach ( TAG_REDIRECTS as $tax => $param ) {
-			if ( is_tax( $tax ) ) {
+			if ( ! $on_galleries && is_tax( $tax ) ) {
 				$term = get_queried_object();
 				$val  = 'level' === $tax ? $term->name : $term->slug; // the Galleries page matches levels by name
 				wp_safe_redirect( add_query_arg( $param, rawurlencode( $val ), get_post_type_archive_link( CPT ) ), 301 );

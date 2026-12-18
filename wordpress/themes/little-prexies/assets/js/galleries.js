@@ -7,7 +7,8 @@ import {
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const levelOrder = ['Varsity', 'Girls Varsity', 'Boys JV', 'JV', 'Freshman'];
-const levels = [...new Set(galleries.map((g) => g.level))]
+const levelsOf = (g) => g.levels || (g.level ? [g.level] : []); // a gallery can have several levels
+const levels = [...new Set(galleries.flatMap(levelsOf))]
   .sort((a, b) => (levelOrder.indexOf(a) + 99) % 99 - (levelOrder.indexOf(b) + 99) % 99);
 
 /* School year (July to June), e.g. "2026-27": the same year the gallery's address uses. */
@@ -105,7 +106,7 @@ function results() {
   const q = state.q.toLowerCase();
   const list = galleries.filter((g) =>
     (!sport || g.sport === sport.name) &&
-    (!state.level || g.level === state.level) &&
+    (!state.level || levelsOf(g).includes(state.level)) &&
     (!state.season || yearOf(g) === state.season) &&
     (!q || `${g.title} ${g.venue} ${g.sport} ${g.level}`.toLowerCase().includes(q)));
   const by = {

@@ -74,10 +74,31 @@ function first_term( int $post_id, string $tax ): ?\WP_Term {
 	return $terms && ! is_wp_error( $terms ) ? $terms[0] : null;
 }
 
+/** All of a gallery's levels, in the usual order (Varsity first), then any others A to Z. */
+function level_names( int $post_id ): array {
+	$terms = get_the_terms( $post_id, 'level' );
+	if ( ! $terms || is_wp_error( $terms ) ) {
+		return [];
+	}
+	$names = array_map( fn( $t ) => $t->name, $terms );
+	$rank  = array_flip( LEVELS );
+	usort( $names, fn( $a, $b ) => ( $rank[ $a ] ?? 999 ) <=> ( $rank[ $b ] ?? 999 ) ?: strcasecmp( $a, $b ) );
+	return $names;
+}
+
+/** "Varsity", "JH & Varsity", "JH, Varsity & Youth". */
+function level_label( array $names ): string {
+	if ( count( $names ) < 2 ) {
+		return (string) ( $names[0] ?? '' );
+	}
+	return implode( ', ', array_slice( $names, 0, -1 ) ) . ' & ' . end( $names );
+}
+
 /** One gallery in the front end's shape. */
 function gallery_data( int $gallery_id ): array {
 	$sport   = first_term( $gallery_id, 'sport' );
-	$level   = first_term_name( $gallery_id, 'level' );
+	$levels  = level_names( $gallery_id );
+	$level   = level_label( $levels );
 	$date    = event_date( $gallery_id );
 	$cover   = (int) get_post_thumbnail_id( $gallery_id );
 	$photos  = gallery_photo_ids( $gallery_id );
@@ -89,7 +110,8 @@ function gallery_data( int $gallery_id ): array {
 		'title'     => html_entity_decode( get_the_title( $gallery_id ), ENT_QUOTES ),
 		'sport'     => $name,
 		'sportSlug' => $sport ? $sport->slug : '',
-		'level'     => $level,
+		'level'     => $level, // all levels, ready to show
+		'levels'    => $levels, // each one, for filtering
 		'meta'      => trim( $name . ( $level ? ' · ' . $level : '' ), ' ·' ),
 		'date'      => format_event_date( $date, 'M d, Y' ),
 		'iso'       => $date,
@@ -106,7 +128,7 @@ function gallery_data( int $gallery_id ): array {
 
 /** Every published gallery, newest event first (cached until anything changes). */
 function galleries_data(): array {
-	$key    = 'prexies_galleries_' . cache_version();
+	$key    = 'prexies_galleries_' . VERSION . '_' . cache_version();
 	$cached = get_transient( $key );
 	if ( is_array( $cached ) ) {
 		return $cached;

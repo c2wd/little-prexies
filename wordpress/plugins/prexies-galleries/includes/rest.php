@@ -39,7 +39,7 @@ function register_routes(): void {
 					array_filter(
 						$out,
 						fn( $g ) => ( ! $r['sport'] || $g['sportSlug'] === $r['sport'] )
-							&& ( ! $r['level'] || $g['level'] === $r['level'] )
+							&& ( ! $r['level'] || in_array( $r['level'], $g['levels'], true ) )
 							&& ( ! $r['season'] || $g['season'] === $r['season'] )
 							&& ( ! $q || str_contains( strtolower( "{$g['title']} {$g['sport']} {$g['level']} {$g['venue']} {$g['opponent']}" ), $q ) )
 					)
