@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const LP_VERSION = '0.4.15';
+const LP_VERSION = '0.4.16';
 
 /** Per page: stylesheets (after main.css) and the page script. */
 const LP_PAGES = [
@@ -54,6 +54,15 @@ add_action(
 		add_theme_support( 'title-tag' );
 		add_theme_support( 'post-thumbnails' );
 		add_theme_support( 'html5', [ 'search-form', 'gallery', 'caption', 'style', 'script' ] );
+	}
+);
+
+// Pages get an Excerpt box in the editor: its text is the intro under the page title (singular.php)
+// and, in search results, the page's description unless the SEO box has its own.
+add_action(
+	'init',
+	function (): void {
+		add_post_type_support( 'page', 'excerpt' );
 	}
 );
 

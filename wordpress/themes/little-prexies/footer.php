@@ -26,7 +26,8 @@ defined( 'ABSPATH' ) || exit;
 				printf( ' · <a href="%s">%s</a>', esc_url( $lp_privacy ), esc_html__( 'Privacy', 'little-prexies' ) );
 			}
 			?></span>
-			<span><?php esc_html_e( 'Every Prexies team, every season.', 'little-prexies' ); ?></span>
+			<span><?php esc_html_e( 'Not affiliated with Washington School District.', 'little-prexies' ); ?></span>
+			<a class="footer__totop" href="#top"><?php esc_html_e( 'Back to top', 'little-prexies' ); ?> <svg aria-hidden="true"><use href="#arrow"/></svg></a>
 		</div>
 	</footer>
 
