@@ -550,14 +550,72 @@ function toast(msg) {
   toastT = setTimeout(() => t.classList.remove('is-on'), 2600);
 }
 
+/** Share gallery: a panel with the link (copy), an email field and social networks. */
 function share() {
-  $('[data-share]').addEventListener('click', async () => {
-    const data = { title: `${g.title} — Little Prexies`, url: location.href };
-    try {
-      if (navigator.share) await navigator.share(data);
-      else { await navigator.clipboard.writeText(location.href); toast('Gallery link copied'); }
-    } catch { /* user cancelled */ }
+  const dlg = $('[data-share-dialog]');
+  const field = (sel) => dlg.querySelector(sel);
+  const linkEl = field('[data-share-link]');
+  const toEl = field('[data-share-to]');
+  const msgEl = field('[data-share-msg]');
+  const copyBtn = field('[data-share-copy]');
+  const enc = encodeURIComponent;
+  const url = () => { const u = new URL(location.href); u.hash = ''; u.searchParams.delete('photo'); return u.href; };
+  const text = () => `${g.title}: game photos`;
+  let msgT;
+  const say = (m) => { msgEl.textContent = m; clearTimeout(msgT); msgT = setTimeout(() => { msgEl.textContent = ''; }, 3000); };
+
+  function refresh() {
+    const u = url();
+    linkEl.value = u;
+    const nets = {
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${enc(u)}`,
+      x: `https://x.com/intent/post?url=${enc(u)}&text=${enc(text())}`,
+      whatsapp: `https://wa.me/?text=${enc(`${text()} ${u}`)}`,
+      sms: `sms:?&body=${enc(`${text()} ${u}`)}`,
+    };
+    dlg.querySelectorAll('[data-net]').forEach((a) => { a.href = nets[a.dataset.net]; });
+  }
+
+  async function copy() {
+    const u = linkEl.value;
+    try { await navigator.clipboard.writeText(u); }
+    catch { linkEl.select(); linkEl.setSelectionRange(0, u.length); if (!document.execCommand('copy')) { say('Press Ctrl+C to copy'); return; } }
+    copyBtn.querySelector('use').setAttribute('href', '#i-check');
+    say('Link copied');
+    setTimeout(() => copyBtn.querySelector('use').setAttribute('href', '#i-copy'), 2000);
+  }
+
+  $('[data-share]').addEventListener('click', () => {
+    refresh();
+    msgEl.textContent = '';
+    toEl.classList.remove('is-invalid');
+    lenis && lenis.stop();
+    dlg.showModal();
   });
+  dlg.addEventListener('close', () => { lenis && lenis.start(); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.querySelectorAll('[data-share-close]').forEach((b) => b.addEventListener('click', () => dlg.close()));
+  linkEl.addEventListener('focus', () => linkEl.select());
+  copyBtn.addEventListener('click', copy);
+
+  // Email opens the visitor's own mail app with the link filled in (nothing is sent from here).
+  field('[data-share-email]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const to = toEl.value.trim();
+    if (to && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { toEl.classList.add('is-invalid'); say('Check the email address'); toEl.focus(); return; }
+    toEl.classList.remove('is-invalid');
+    location.href = `mailto:${to}?subject=${enc(text())}&body=${enc(`${text()}\n${url()}`)}`;
+  });
+  toEl.addEventListener('input', () => toEl.classList.remove('is-invalid'));
+
+  // Phones and tablets: the system share sheet covers every app they have.
+  const more = field('[data-share-native]');
+  if (navigator.share) {
+    more.hidden = false;
+    more.addEventListener('click', async () => {
+      try { await navigator.share({ title: text(), url: url() }); } catch { /* cancelled */ }
+    });
+  }
 }
 
 function scenes() {

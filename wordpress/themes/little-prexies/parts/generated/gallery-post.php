@@ -70,4 +70,46 @@
     </aside>
   </dialog>
 
+  <!-- ========== SHARE ========== (WP: generated into the page's after-footer part) -->
+  <dialog class="share" data-share-dialog data-lenis-prevent aria-labelledby="share-title">
+    <div class="share__box">
+      <header class="share__head">
+        <h2 class="share__title" id="share-title">Share this gallery</h2>
+        <button class="share__close" type="button" data-share-close aria-label="Close"><svg><use href="#i-close"/></svg></button>
+      </header>
+
+      <div class="field">
+        <label class="field__label" for="share-link">Link</label>
+        <div class="share__row">
+          <input class="share__input" id="share-link" type="text" readonly data-share-link>
+          <button class="share__btn" type="button" data-share-copy aria-label="Copy link"><svg><use href="#i-copy"/></svg></button>
+        </div>
+      </div>
+
+      <form class="field" data-share-email novalidate>
+        <label class="field__label" for="share-email">Email</label>
+        <div class="share__row">
+          <input class="share__input" id="share-email" type="email" inputmode="email" autocomplete="off" placeholder="Enter an email address" data-share-to>
+          <button class="share__btn" type="submit" aria-label="Email the link"><svg><use href="#i-send"/></svg></button>
+        </div>
+      </form>
+
+      <div class="field">
+        <span class="field__label">Social</span>
+        <div class="share__social">
+          <a class="share__net" data-net="facebook" href="#" target="_blank" rel="noopener noreferrer"><svg><use href="#i-facebook"/></svg><span>Facebook</span></a>
+          <a class="share__net" data-net="x" href="#" target="_blank" rel="noopener noreferrer"><svg><use href="#i-x"/></svg><span>X</span></a>
+          <a class="share__net" data-net="whatsapp" href="#" target="_blank" rel="noopener noreferrer"><svg><use href="#i-whatsapp"/></svg><span>WhatsApp</span></a>
+          <a class="share__net" data-net="sms" href="#"><svg><use href="#i-sms"/></svg><span>Text</span></a>
+        </div>
+      </div>
+
+      <div class="share__foot">
+        <p class="share__msg" data-share-msg role="status" aria-live="polite"></p>
+        <button class="btn btn--ghost" type="button" data-share-native hidden><span>More options</span></button>
+        <button class="btn btn--ghost" type="button" data-share-close><span>Close</span></button>
+      </div>
+    </div>
+  </dialog>
+
   <div class="toast" data-toast role="status" aria-live="polite"></div>
