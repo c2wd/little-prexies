@@ -40,10 +40,43 @@ function seo_gallery_id( ?array $args = null ): int {
 	return CPT === get_post_type( (int) $args['id'] ) ? (int) $args['id'] : 0;
 }
 
-/** "Wash High vs South Allegheny · Football · Varsity" */
-function gallery_seo_title( int $id ): string {
-	$g = gallery_data( $id );
-	return trim( $g['title'] . ' · ' . $g['meta'], ' ·' );
+/**
+ * The most the SEO Framework counts as a good title: gallery part + separator + site name.
+ * (Over this it shows "too long"; Google also cuts long titles off.)
+ */
+const TITLE_BUDGET = 65;
+
+/**
+ * "Wash High vs South Allegheny · Football · Varsity". With $fit (the browser-tab and social title) it is
+ * shortened to stay in budget: levels already named in the gallery title are left out, then levels, then the
+ * sport, until it fits. The description and structured data always carry the full set.
+ */
+function gallery_seo_title( int $id, bool $fit = true ): string {
+	$g    = gallery_data( $id );
+	$full = trim( $g['title'] . ' · ' . $g['meta'], ' ·' );
+	if ( ! $fit ) {
+		return $full;
+	}
+	$site   = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+	$room   = (int) apply_filters( 'prexies_title_budget', TITLE_BUDGET ) - ( 3 + mb_strlen( $site ) );
+	$levels = array_values(
+		array_filter(
+			$g['levels'],
+			fn( $l ) => ! preg_match( '/(?<!\w)' . preg_quote( html_entity_decode( $l, ENT_QUOTES ), '/' ) . '(?!\w)/iu', $g['title'] )
+		)
+	);
+	$tries  = [];
+	if ( '' !== $g['sport'] ) {
+		$tries[] = implode( ' · ', array_filter( [ $g['title'], $g['sport'], level_label( $levels ) ] ) );
+		$tries[] = $g['title'] . ' · ' . $g['sport'];
+	}
+	$tries[] = $g['title'];
+	foreach ( $tries as $try ) {
+		if ( mb_strlen( html_entity_decode( $try, ENT_QUOTES ) ) <= $room ) {
+			return $try;
+		}
+	}
+	return $g['title'];
 }
 
 /** "124 photos from Wash High vs South Allegheny: Varsity Football, Oct 03, 2026 at Wash High Stadium. …" */
@@ -124,7 +157,7 @@ function gallery_schema( int $id ): array {
 			'@type'         => 'ImageGallery',
 			'@id'           => $url . '#gallery',
 			'url'           => $url,
-			'name'          => gallery_seo_title( $id ),
+			'name'          => gallery_seo_title( $id, false ),
 			'description'   => gallery_seo_description( $id ),
 			'datePublished' => get_the_date( 'c', $id ),
 			'dateModified'  => get_the_modified_date( 'c', $id ),
